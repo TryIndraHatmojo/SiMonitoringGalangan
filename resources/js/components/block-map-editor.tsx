@@ -1,20 +1,24 @@
 import { Form, Link, router } from '@inertiajs/react';
+import { Redo2, Trash2, Undo2 } from 'lucide-react';
 import { useState } from 'react';
-import type { MouseEvent, PointerEvent } from 'react';
+import { BlockMapCanvas } from '@/components/block-map-canvas';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { Combobox } from '@/components/ui/combobox';
 import { Input } from '@/components/ui/input';
+import { cn } from '@/lib/utils';
 import { workspace } from '@/routes';
 import { update as updateArea } from '@/routes/projects/blockAreas';
 import { destroy, store } from '@/routes/projects/sideView';
 import type { BlockAreas, MapBlock, Point, SideView } from '@/types/monitoring';
 
-type Editing = {
+type Shape = { points: Point[]; drawing: boolean };
+
+type Editing = Shape & {
     previous: string | null;
     item: string;
-    points: Point[];
-    drawing: boolean;
+    past: Shape[];
+    future: Shape[];
 };
 
 function editingFor(block: string, areas: BlockAreas): Editing {
@@ -25,19 +29,13 @@ function editingFor(block: string, areas: BlockAreas): Editing {
         item: block,
         points: points ?? [],
         drawing: !points,
+        past: [],
+        future: [],
     };
 }
 
-/** Pointer position normalized to 0–1 of the drawing. */
-function pointAt(event: MouseEvent, svg: SVGSVGElement): Point {
-    const box = svg.getBoundingClientRect();
-    const clamp = (value: number) =>
-        Number(Math.min(1, Math.max(0, value)).toFixed(6));
-
-    return [
-        clamp((event.clientX - box.left) / box.width),
-        clamp((event.clientY - box.top) / box.height),
-    ];
+function shapeOf({ points, drawing }: Shape): Shape {
+    return { points, drawing };
 }
 
 export function BlockMapEditor({
@@ -59,10 +57,96 @@ export function BlockMapEditor({
 
         return block ? editingFor(block.id, areas) : null;
     });
-    const [zoom, setZoom] = useState('100');
+    const [selected, setSelected] = useState<number | null>(null);
+    const [focus, setFocus] = useState(() => ({
+        request: 0,
+        points: editing?.previous ? areas[editing.previous] : undefined,
+    }));
+    const [fullscreen, setFullscreen] = useState(false);
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState('');
     const names = new Map(blocks.map((block) => [block.id, block.name]));
+    const dirty =
+        editing !== null &&
+        (editing.past.length > 0 ||
+            (editing.previous !== null && editing.item !== editing.previous));
+
+    /** Switch to another area, asking first when changes would be lost. */
+    function open(next: Editing | null) {
+        if (
+            dirty &&
+            !window.confirm(
+                'Perubahan area belum disimpan. Buang perubahan tersebut?',
+            )
+        ) {
+            return false;
+        }
+
+        setEditing(next);
+        setSelected(null);
+        setError('');
+
+        return true;
+    }
+
+    function update(change: (current: Editing) => Editing) {
+        setEditing((current) => current && change(current));
+    }
+
+    function record() {
+        update((current) => ({
+            ...current,
+            past: [...current.past.slice(-99), shapeOf(current)],
+            future: [],
+        }));
+    }
+
+    function removePoint(index: number) {
+        record();
+        update((current) => {
+            const points = current.points.filter((_, i) => i !== index);
+
+            return {
+                ...current,
+                points,
+                // Fewer than three points is no longer a shape, so keep drawing.
+                drawing: current.drawing || points.length < 3,
+            };
+        });
+        setSelected(null);
+    }
+
+    function undo() {
+        update((current) => {
+            const previous = current.past.at(-1);
+
+            return previous
+                ? {
+                      ...current,
+                      ...previous,
+                      past: current.past.slice(0, -1),
+                      future: [shapeOf(current), ...current.future],
+                  }
+                : current;
+        });
+        setSelected(null);
+    }
+
+    function redo() {
+        update((current) => {
+            const [next, ...future] = current.future;
+
+            return next
+                ? {
+                      ...current,
+                      ...next,
+                      past: [...current.past, shapeOf(current)],
+                      future,
+                  }
+                : current;
+        });
+        setSelected(null);
+    }
 
     function send(data: {
         item: string;
@@ -101,25 +185,6 @@ export function BlockMapEditor({
             previous: editing.previous,
             points: editing.points,
         });
-    }
-
-    function movePoint(event: PointerEvent<SVGCircleElement>, moved: number) {
-        const svg = event.currentTarget.ownerSVGElement;
-
-        if (!svg || !event.currentTarget.hasPointerCapture(event.pointerId)) {
-            return;
-        }
-
-        const point = pointAt(event, svg);
-        setEditing(
-            (current) =>
-                current && {
-                    ...current,
-                    points: current.points.map((existing, index) =>
-                        index === moved ? point : existing,
-                    ),
-                },
-        );
     }
 
     const upload = (
@@ -189,15 +254,16 @@ export function BlockMapEditor({
         return upload;
     }
 
-    const { width, height } = sideView;
-    const scale = (points: Point[]) =>
-        points.map(([x, y]) => `${x * width},${y * height}`).join(' ');
-    const handleRadius = (width * 0.005 * 100) / Number(zoom);
-
     return (
         <>
             {upload}
-            <section className="min-w-0">
+            <section
+                className={cn(
+                    'flex min-w-0 flex-col',
+                    fullscreen &&
+                        'fixed inset-0 z-40 overflow-auto !rounded-none',
+                )}
+            >
                 <h2>Petakan area blok</h2>
                 {!blocks.length && (
                     <p>
@@ -212,157 +278,35 @@ export function BlockMapEditor({
                         .
                     </p>
                 )}
-                <div className="mb-3 flex flex-wrap items-center gap-3">
-                    <Button
-                        disabled={!blocks.length || busy}
-                        onClick={() =>
-                            setEditing({
-                                previous: null,
-                                item: '',
-                                points: [],
-                                drawing: true,
-                            })
-                        }
-                    >
-                        Gambar area baru
-                    </Button>
-                    <div className="ml-auto w-40">
-                        <Combobox
-                            label="Perbesaran"
-                            value={zoom}
-                            onValueChange={setZoom}
-                            options={['100', '200', '300'].map((value) => ({
-                                value,
-                                label: `Zoom ${value}%`,
-                            }))}
-                        />
-                    </div>
-                </div>
-                <p>
-                    {editing?.drawing
-                        ? 'Klik gambar untuk menambah titik (minimal 3), lalu geser titik untuk merapikan.'
-                        : editing
-                          ? 'Geser titik untuk mengubah bentuk, atau gambar ulang area.'
-                          : 'Klik area yang sudah ada untuk mengubahnya, atau gambar area baru.'}
-                </p>
-                <div className="max-h-[70vh] overflow-auto rounded-md border bg-white">
-                    <svg
-                        viewBox={`0 0 ${width} ${height}`}
-                        style={{ width: `${zoom}%` }}
-                        className={`block h-auto max-w-none select-none ${editing?.drawing ? 'cursor-crosshair' : ''}`}
-                        onClick={(event) => {
-                            if (editing?.drawing) {
-                                const point = pointAt(
-                                    event,
-                                    event.currentTarget,
-                                );
-                                setEditing({
-                                    ...editing,
-                                    points: [...editing.points, point],
-                                });
-                            }
-                        }}
-                    >
-                        <image
-                            href={sideView.url}
-                            width={width}
-                            height={height}
-                        />
-                        {blocks
-                            .filter(
-                                (block) =>
-                                    areas[block.id] &&
-                                    block.id !== editing?.previous,
-                            )
-                            .map((block) => (
-                                <polygon
-                                    key={block.id}
-                                    points={scale(areas[block.id])}
-                                    className="fill-sky-500/25 stroke-sky-700 hover:fill-sky-500/45"
-                                    strokeWidth={1.5}
-                                    vectorEffect="non-scaling-stroke"
-                                    onClick={() => {
-                                        // While drawing, the click bubbles up and adds a point.
-                                        if (!editing?.drawing) {
-                                            setEditing(
-                                                editingFor(block.id, areas),
-                                            );
-                                        }
-                                    }}
-                                >
-                                    <title>{block.name}</title>
-                                </polygon>
-                            ))}
-                        {editing && (
-                            <>
-                                {editing.points.length >= 3 ? (
-                                    <polygon
-                                        points={scale(editing.points)}
-                                        className="fill-fuchsia-500/30 stroke-fuchsia-700"
-                                        strokeWidth={2}
-                                        vectorEffect="non-scaling-stroke"
-                                    />
-                                ) : (
-                                    <polyline
-                                        points={scale(editing.points)}
-                                        className="fill-none stroke-fuchsia-700"
-                                        strokeWidth={2}
-                                        vectorEffect="non-scaling-stroke"
-                                    />
-                                )}
-                                {editing.points.map(([x, y], index) => (
-                                    <circle
-                                        key={index}
-                                        cx={x * width}
-                                        cy={y * height}
-                                        r={handleRadius}
-                                        className="cursor-move touch-none fill-white stroke-fuchsia-700"
-                                        strokeWidth={2}
-                                        vectorEffect="non-scaling-stroke"
-                                        onClick={(event) =>
-                                            event.stopPropagation()
-                                        }
-                                        onPointerDown={(event) =>
-                                            event.currentTarget.setPointerCapture(
-                                                event.pointerId,
-                                            )
-                                        }
-                                        onPointerMove={(event) =>
-                                            movePoint(event, index)
-                                        }
-                                    />
-                                ))}
-                            </>
-                        )}
-                    </svg>
-                </div>
-                <InputError className="mt-2" message={error} />
-                {editing && (
-                    <div className="mt-3 grid gap-3">
-                        <div className="grid max-w-md min-w-0 gap-1.5">
-                            <label htmlFor="area-block">
-                                Blok pada area ini
-                            </label>
-                            <Combobox
-                                id="area-block"
-                                label="Blok pada area ini"
-                                placeholder="Pilih blok"
-                                value={editing.item}
-                                onValueChange={(item) =>
-                                    setEditing({ ...editing, item })
-                                }
-                                options={blocks.map((block) => ({
-                                    value: block.id,
-                                    label:
-                                        block.name +
-                                        (areas[block.id]
-                                            ? ' (terpetakan)'
-                                            : ''),
-                                    group: block.group,
-                                }))}
-                            />
-                        </div>
-                        <div className="flex flex-wrap gap-2">
+                <div className="mb-3 flex flex-wrap items-end gap-2">
+                    {editing ? (
+                        <>
+                            <div className="grid w-full min-w-0 gap-1.5 sm:w-64">
+                                <label htmlFor="area-block">
+                                    Blok pada area ini
+                                </label>
+                                <Combobox
+                                    id="area-block"
+                                    label="Blok pada area ini"
+                                    placeholder="Pilih blok"
+                                    value={editing.item}
+                                    onValueChange={(item) =>
+                                        update((current) => ({
+                                            ...current,
+                                            item,
+                                        }))
+                                    }
+                                    options={blocks.map((block) => ({
+                                        value: block.id,
+                                        label:
+                                            block.name +
+                                            (areas[block.id]
+                                                ? ' (terpetakan)'
+                                                : ''),
+                                        group: block.group,
+                                    }))}
+                                />
+                            </div>
                             <Button
                                 disabled={
                                     busy ||
@@ -373,28 +317,58 @@ export function BlockMapEditor({
                             >
                                 Simpan area
                             </Button>
+                            {editing.drawing && (
+                                <Button
+                                    variant="secondary"
+                                    disabled={editing.points.length < 3}
+                                    onClick={() => {
+                                        record();
+                                        update((current) => ({
+                                            ...current,
+                                            drawing: false,
+                                        }));
+                                    }}
+                                >
+                                    Selesai menggambar
+                                </Button>
+                            )}
                             <Button
                                 variant="outline"
-                                disabled={!editing.points.length}
-                                onClick={() =>
-                                    setEditing({
-                                        ...editing,
-                                        drawing: true,
-                                        points: editing.points.slice(0, -1),
-                                    })
-                                }
+                                disabled={!editing.past.length}
+                                onClick={undo}
                             >
-                                Hapus titik terakhir
+                                <Undo2 aria-hidden="true" /> Urungkan
                             </Button>
                             <Button
                                 variant="outline"
-                                onClick={() =>
-                                    setEditing({
-                                        ...editing,
-                                        drawing: true,
+                                disabled={!editing.future.length}
+                                onClick={redo}
+                            >
+                                <Redo2 aria-hidden="true" /> Ulangi
+                            </Button>
+                            <Button
+                                variant="outline"
+                                disabled={selected === null}
+                                onClick={() => {
+                                    if (selected !== null) {
+                                        removePoint(selected);
+                                    }
+                                }}
+                            >
+                                <Trash2 aria-hidden="true" /> Hapus titik
+                            </Button>
+                            <Button
+                                variant="outline"
+                                disabled={!editing.points.length}
+                                onClick={() => {
+                                    record();
+                                    update((current) => ({
+                                        ...current,
                                         points: [],
-                                    })
-                                }
+                                        drawing: true,
+                                    }));
+                                    setSelected(null);
+                                }}
                             >
                                 Gambar ulang
                             </Button>
@@ -419,15 +393,80 @@ export function BlockMapEditor({
                                     Hapus area
                                 </Button>
                             )}
-                            <Button
-                                variant="ghost"
-                                onClick={() => setEditing(null)}
-                            >
+                            <Button variant="ghost" onClick={() => open(null)}>
                                 Batal
                             </Button>
-                        </div>
-                    </div>
-                )}
+                        </>
+                    ) : (
+                        <Button
+                            disabled={!blocks.length || busy}
+                            onClick={() =>
+                                open({
+                                    previous: null,
+                                    item: '',
+                                    points: [],
+                                    drawing: true,
+                                    past: [],
+                                    future: [],
+                                })
+                            }
+                        >
+                            Gambar area baru
+                        </Button>
+                    )}
+                </div>
+                <InputError className="mb-2" message={error} />
+                <BlockMapCanvas
+                    key={sideView.url}
+                    image={sideView}
+                    areas={blocks
+                        .filter(
+                            (block) =>
+                                areas[block.id] &&
+                                block.id !== editing?.previous,
+                        )
+                        .map((block) => ({
+                            id: block.id,
+                            name: block.name,
+                            points: areas[block.id],
+                        }))}
+                    active={
+                        editing && {
+                            points: editing.points,
+                            drawing: editing.drawing,
+                            name: names.get(editing.item) ?? '',
+                        }
+                    }
+                    selected={selected}
+                    focus={focus}
+                    fullscreen={fullscreen}
+                    onToggleFullscreen={() => setFullscreen((value) => !value)}
+                    onSelect={setSelected}
+                    onPick={(id) => open(editingFor(id, areas))}
+                    onRecord={record}
+                    onChange={(change) =>
+                        update((current) => ({
+                            ...current,
+                            points: change(current.points),
+                        }))
+                    }
+                    onRemove={removePoint}
+                    onCloseShape={() => {
+                        record();
+                        update((current) => ({ ...current, drawing: false }));
+                        setSelected(null);
+                    }}
+                    onUndo={undo}
+                    onRedo={redo}
+                />
+                <p>
+                    {editing?.drawing
+                        ? 'Klik untuk menambah titik (minimal 3). Klik titik pertama atau “Selesai menggambar” untuk menutup bentuk.'
+                        : editing
+                          ? 'Seret titik untuk memindahkan, tanda + untuk menambah titik, atau isi area untuk memindahkan seluruhnya. Klik ganda, klik kanan, atau tombol Delete menghapus titik. Panah menggeser titik terpilih.'
+                          : 'Klik area untuk mengubahnya, atau gambar area baru.'}{' '}
+                    Roda mouse untuk zoom, seret gambar untuk berpindah.
+                </p>
             </section>
             {blocks.length > 0 && (
                 <section>
@@ -439,9 +478,14 @@ export function BlockMapEditor({
                                     type="button"
                                     aria-pressed={editing?.item === block.id}
                                     className={`w-full rounded-md border p-3 text-left text-sm wrap-anywhere ${editing?.item === block.id ? 'bg-accent text-accent-foreground' : ''}`}
-                                    onClick={() =>
-                                        setEditing(editingFor(block.id, areas))
-                                    }
+                                    onClick={() => {
+                                        if (open(editingFor(block.id, areas))) {
+                                            setFocus((current) => ({
+                                                request: current.request + 1,
+                                                points: areas[block.id],
+                                            }));
+                                        }
+                                    }}
                                 >
                                     <strong className="block">
                                         {block.name}
