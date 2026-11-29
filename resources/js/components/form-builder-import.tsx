@@ -25,6 +25,7 @@ type ImportPreview = {
     groups: {
         name: string;
         item_count: number;
+        stage_count: number;
         type?: 'construction';
         cost_count?: number;
     }[];
@@ -234,6 +235,9 @@ function PreviewSummary({ preview }: { preview: ImportPreview }) {
                             {group.type === 'construction'
                                 ? `Konstruksi · ${group.item_count} blok · ${group.cost_count} biaya EE`
                                 : `${group.item_count} item`}
+                            {group.stage_count > 0
+                                ? ` · ${group.stage_count} tahap`
+                                : ' · belum ada tahap'}
                         </span>
                     </li>
                 ))}

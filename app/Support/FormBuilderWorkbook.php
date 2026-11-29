@@ -17,6 +17,8 @@ class FormBuilderWorkbook
 
     private const BLOCK_SHEET = 'Blok Konstruksi';
 
+    private const STAGE_SHEET = 'Tahap Pekerjaan';
+
     private const SPREADSHEET = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
 
     private const RELATIONSHIPS = 'http://schemas.openxmlformats.org/package/2006/relationships';
@@ -32,9 +34,9 @@ class FormBuilderWorkbook
     private const STRINGS_LIMIT = 8 * 1024 * 1024;
 
     /**
-     * `blockCells` is null when the workbook has no block sheet, as in older templates.
+     * `blockCells` and `stageCells` are null when the workbook lacks that sheet, as in older templates.
      *
-     * @return array{cells: array<string, Cell>, blockCells: array<string, Cell>|null, uses1904Dates: bool}
+     * @return array{cells: array<string, Cell>, blockCells: array<string, Cell>|null, stageCells: array<string, Cell>|null, uses1904Dates: bool}
      */
     public function read(string $path): array
     {
@@ -51,8 +53,11 @@ class FormBuilderWorkbook
             $blockCells = isset($sheets[self::BLOCK_SHEET])
                 ? $this->cells($zip, $sheets[self::BLOCK_SHEET], $strings, '/\A[B-D][1-9]\d{0,6}\z/')
                 : null;
+            $stageCells = isset($sheets[self::STAGE_SHEET])
+                ? $this->cells($zip, $sheets[self::STAGE_SHEET], $strings, '/\A[B-D][1-9]\d{0,6}\z/')
+                : null;
 
-            return ['cells' => $cells, 'blockCells' => $blockCells, 'uses1904Dates' => $uses1904Dates];
+            return ['cells' => $cells, 'blockCells' => $blockCells, 'stageCells' => $stageCells, 'uses1904Dates' => $uses1904Dates];
         } finally {
             $zip->close();
         }
@@ -116,7 +121,7 @@ class FormBuilderWorkbook
         foreach ($this->elements($zip, 'xl/workbook.xml', self::METADATA_LIMIT, self::SPREADSHEET, 'workbook', ['workbookPr' => 1, 'sheet' => 2]) as $element) {
             if ($element->localName === 'workbookPr') {
                 $uses1904Dates = in_array($element->getAttribute('date1904'), ['1', 'true'], true);
-            } elseif (in_array($element->getAttribute('name'), [self::SHEET, self::BLOCK_SHEET], true)) {
+            } elseif (in_array($element->getAttribute('name'), [self::SHEET, self::BLOCK_SHEET, self::STAGE_SHEET], true)) {
                 $ids[$element->getAttribute('name')] = $element->getAttributeNS(self::DOCUMENT_RELATIONSHIPS, 'id');
             }
         }

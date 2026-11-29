@@ -45,8 +45,8 @@ class FormBuilderImportTest extends TestCase
 
         $this->preview($project, $file)->assertOk()
             ->assertJsonCount(9, 'groups')
-            ->assertJsonPath('groups.0', ['name' => 'Design & Approval Drawing', 'item_count' => 4])
-            ->assertJsonPath('groups.2', ['name' => 'Hull Construction', 'item_count' => 12, 'type' => 'construction', 'cost_count' => 7])
+            ->assertJsonPath('groups.0', ['name' => 'Design & Approval Drawing', 'item_count' => 4, 'stage_count' => 2])
+            ->assertJsonPath('groups.2', ['name' => 'Hull Construction', 'item_count' => 12, 'stage_count' => 3, 'type' => 'construction', 'cost_count' => 7])
             ->assertJsonPath('item_count', 309)
             ->assertJsonPath('exchange_rate_idr_per_usd', '13138')
             ->assertJsonPath('exchange_rate_date', null)
@@ -71,7 +71,10 @@ class FormBuilderImportTest extends TestCase
         $this->get($builder)->assertInertia(fn (Assert $page) => $page->where('canImportFormBuilder', true));
         $preview = $this->preview($project, $file)->assertOk()
             ->assertJsonPath('item_count', 4)
-            ->assertJsonPath('groups', [['name' => 'Perpipaan', 'item_count' => 3], ['name' => 'Listrik', 'item_count' => 1]])
+            ->assertJsonPath('groups', [
+                ['name' => 'Perpipaan', 'item_count' => 3, 'stage_count' => 0],
+                ['name' => 'Listrik', 'item_count' => 1, 'stage_count' => 0],
+            ])
             ->assertJsonPath('exchange_rate_idr_per_usd', '20')
             ->assertJsonPath('exchange_rate_date', '2024-01-01')
             ->assertJsonPath('exchange_rate_is_assumption', false)
@@ -243,8 +246,8 @@ class FormBuilderImportTest extends TestCase
         $preview = $this->preview($project, $file)->assertOk()
             ->assertJsonPath('item_count', 3)
             ->assertJsonPath('groups', [
-                ['name' => 'Konstruksi Lambung', 'item_count' => 2, 'type' => 'construction', 'cost_count' => 2],
-                ['name' => 'Desain', 'item_count' => 1],
+                ['name' => 'Konstruksi Lambung', 'item_count' => 2, 'stage_count' => 0, 'type' => 'construction', 'cost_count' => 2],
+                ['name' => 'Desain', 'item_count' => 1, 'stage_count' => 0],
             ]);
         $this->applyImport($project, $file, $preview->json('preview_token'))->assertSessionHasNoErrors();
 
@@ -296,10 +299,60 @@ class FormBuilderImportTest extends TestCase
         );
 
         $preview = $this->preview($project, $file)->assertOk()
-            ->assertJsonPath('groups', [['name' => 'Kelistrikan', 'item_count' => 1]]);
+            ->assertJsonPath('groups', [['name' => 'Kelistrikan', 'item_count' => 1, 'stage_count' => 0]]);
         $this->applyImport($project, $file, $preview->json('preview_token'))->assertSessionHasNoErrors();
 
         $this->assertDatabaseHas('engineering_estimate_lines', ['description' => 'Kabel', 'source_reference' => 'Item Pekerjaan!B9:I9']);
+    }
+
+    public function test_imported_stages_keep_their_row_order_and_allow_publishing_the_baseline(): void
+    {
+        $project = $this->createProject();
+        $file = $this->workbook(
+            ['B9' => 'Perpipaan', 'D9' => 'Pipa', 'G9' => 10, 'H9' => 'Total (lump sum)'],
+            stages: [
+                'B9' => 'Perpipaan', 'C9' => 'Fabrikasi', 'D9' => 33.333333,
+                'B10' => 'Perpipaan', 'C10' => 'Instalasi', 'D10' => 66.666667,
+            ],
+        );
+
+        $preview = $this->preview($project, $file)->assertOk()->assertJsonPath('groups.0.stage_count', 2);
+        $this->applyImport($project, $file, $preview->json('preview_token'))->assertSessionHasNoErrors();
+
+        $groups = json_decode(DB::table('projects')->where('id', $project)->value('draft'), true, flags: JSON_THROW_ON_ERROR);
+        $this->assertSame(['Fabrikasi', 'Instalasi'], array_column($groups[0]['stages'], 'name'));
+        $this->assertSame([33.333333, 66.666667], array_column($groups[0]['stages'], 'weight'));
+        $this->put(route('projects.structure', $project), ['groups' => $groups, 'publish' => true])
+            ->assertSessionHasNoErrors();
+        $this->assertDatabaseCount('baselines', 1);
+    }
+
+    public function test_import_rejects_invalid_stage_rows(): void
+    {
+        $project = $this->createProject();
+        $file = $this->workbook(
+            ['B9' => 'Desain', 'D9' => 'Gambar', 'G9' => 10, 'H9' => 'Total (lump sum)'],
+            stages: [
+                'B9' => 'Tidak ada', 'C9' => 'Gambar', 'D9' => 100,
+                'B10' => 'Desain', 'D10' => 0,
+                'B11' => 'Desain', 'C11' => 'Approval', 'D11' => 100.5,
+            ],
+        );
+
+        $this->preview($project, $file)->assertUnprocessable()
+            ->assertJsonValidationErrors(['stages.B9', 'stages.C10', 'stages.D10', 'stages.D11']);
+    }
+
+    public function test_import_requires_stage_weights_of_a_group_to_total_one_hundred(): void
+    {
+        $project = $this->createProject();
+        $file = $this->workbook(
+            ['B9' => 'Desain', 'D9' => 'Gambar', 'G9' => 10, 'H9' => 'Total (lump sum)'],
+            stages: ['B9' => 'Desain', 'C9' => 'Gambar', 'D9' => 99.999999],
+        );
+
+        $this->preview($project, $file)->assertUnprocessable()
+            ->assertJsonPath('errors.file.0', 'Total bobot tahap kelompok “Desain” pada lembar Tahap Pekerjaan harus 100%.');
     }
 
     private function createProject(?User $owner = null): int
@@ -331,8 +384,9 @@ class FormBuilderImportTest extends TestCase
     /**
      * @param  array<string, string|int|float|null>  $cells
      * @param  array<string, string|int|float|null>  $blocks  Cells of the Blok Konstruksi sheet.
+     * @param  array<string, string|int|float|null>  $stages  Cells of the Tahap Pekerjaan sheet.
      */
-    private function workbook(array $cells, array $blocks = [], string $template = ''): UploadedFile
+    private function workbook(array $cells, array $blocks = [], string $template = '', array $stages = []): UploadedFile
     {
         $path = tempnam(sys_get_temp_dir(), 'form-builder-');
         $this->assertNotFalse($path);
@@ -343,6 +397,9 @@ class FormBuilderImportTest extends TestCase
         $this->fillSheet($zip, 'xl/worksheets/sheet1.xml', $cells);
         if ($blocks !== []) {
             $this->fillSheet($zip, 'xl/worksheets/sheet2.xml', $blocks);
+        }
+        if ($stages !== []) {
+            $this->fillSheet($zip, 'xl/worksheets/sheet3.xml', $stages);
         }
         $this->assertTrue($zip->close());
 

@@ -54,6 +54,8 @@ class FormBuilderImport
 
     private const BLOCK_HEADERS = ['B8' => 'Kelompok pekerjaan', 'C8' => 'Nama blok', 'D8' => 'Berat (ton)'];
 
+    private const STAGE_HEADERS = ['B8' => 'Kelompok pekerjaan', 'C8' => 'Nama tahap', 'D8' => 'Bobot tahap (%)'];
+
     private const BLANK_CELL = ['type' => '', 'value' => '', 'formula' => false];
 
     public function __construct(private FormBuilderWorkbook $workbook) {}
@@ -80,7 +82,7 @@ class FormBuilderImport
      */
     public function prepare(UploadedFile $file): array
     {
-        ['cells' => $cells, 'blockCells' => $blockCells, 'uses1904Dates' => $uses1904Dates] = $this->workbook->read($file->getPathname());
+        ['cells' => $cells, 'blockCells' => $blockCells, 'stageCells' => $stageCells, 'uses1904Dates' => $uses1904Dates] = $this->workbook->read($file->getPathname());
         $columns = trim($cells['C8']['value'] ?? '') === self::COLUMNS['type'][1] ? self::COLUMNS : self::LEGACY_COLUMNS;
         $headers = [];
         foreach ($columns as [$letter, $label]) {
@@ -179,12 +181,26 @@ class FormBuilderImport
         if ($blockCells !== null) {
             $this->addBlocks($blockCells, $groups, $blockErrors);
         }
+        $stageErrors = [];
+        if ($stageCells !== null) {
+            $this->addStages($stageCells, $groups, $stageErrors);
+        }
         // Only meaningful once every row itself is valid.
-        if ($errors === [] && $blockErrors === []) {
+        if ($errors === [] && $blockErrors === [] && $stageErrors === []) {
             foreach ($groups as $group) {
                 if (WorkBreakdown::isConstruction($group) && $group['items'] === []) {
                     throw ValidationException::withMessages([
                         'file' => "Isi minimal satu blok untuk kelompok Konstruksi “{$group['name']}” pada lembar Blok Konstruksi.",
+                    ]);
+                }
+                $stageTotal = array_reduce(
+                    $group['stages'],
+                    fn (BigDecimal $total, array $stage): BigDecimal => $total->plus((string) $stage['weight']),
+                    BigDecimal::zero(),
+                );
+                if ($group['stages'] !== [] && ! $stageTotal->isEqualTo(100)) {
+                    throw ValidationException::withMessages([
+                        'file' => "Total bobot tahap kelompok “{$group['name']}” pada lembar Tahap Pekerjaan harus 100%.",
                     ]);
                 }
             }
@@ -196,6 +212,9 @@ class FormBuilderImport
         }
         foreach ($blockErrors as $address => $message) {
             $messages["blocks.{$address}"] = "Blok Konstruksi!{$address} — {$message}";
+        }
+        foreach ($stageErrors as $address => $message) {
+            $messages["stages.{$address}"] = "Tahap Pekerjaan!{$address} — {$message}";
         }
         if ($messages !== []) {
             $summary = count($messages) > 100
@@ -290,6 +309,32 @@ class FormBuilderImport
             }
             if ($group !== null && $name !== null && $tons !== null) {
                 $groups[$group]['items'][] = ['id' => (string) Str::uuid(), 'name' => $name, 'weight_tons' => (string) $tons];
+            }
+        }
+    }
+
+    /**
+     * @param  array<string, Cell>  $cells
+     * @param  array<string, WorkGroup>  $groups
+     * @param  array<string, string>  $errors
+     */
+    private function addStages(array $cells, array &$groups, array &$errors): void
+    {
+        $this->assertHeaders($cells, self::STAGE_HEADERS, 'Tahap Pekerjaan');
+        foreach ($this->rows($cells, $errors) as $row => $columns) {
+            $group = $this->text($columns['B'] ?? self::BLANK_CELL, 255, "B{$row}", $errors, required: true);
+            $name = $this->text($columns['C'] ?? self::BLANK_CELL, 255, "C{$row}", $errors, required: true);
+            $weight = $this->number($columns['D'] ?? self::BLANK_CELL, 3, "D{$row}", $errors);
+            if ($weight?->isPositive() !== true || $weight->isGreaterThan(100)) {
+                $errors["D{$row}"] ??= 'Isi bobot tahap lebih dari 0 dan maksimal 100.';
+            }
+            if ($group !== null && ! isset($groups[$group])) {
+                $errors["B{$row}"] ??= 'Tulis nama kelompok yang ada di lembar Item Pekerjaan.';
+
+                continue;
+            }
+            if ($group !== null && $name !== null && $weight !== null) {
+                $groups[$group]['stages'][] = ['id' => (string) Str::uuid(), 'name' => $name, 'weight' => $weight->toFloat()];
             }
         }
     }

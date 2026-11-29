@@ -286,6 +286,7 @@ class MonitoringController extends Controller
             'groups' => array_map(fn (array $group): array => [
                 'name' => $group['name'],
                 'item_count' => count($group['items']),
+                'stage_count' => count($group['stages']),
             ] + (WorkBreakdown::isConstruction($group) ? [
                 'type' => 'construction',
                 'cost_count' => $costCounts[$group['id']] ?? 0,
@@ -320,7 +321,10 @@ class MonitoringController extends Controller
             EngineeringEstimate::store($project, 0, $settings, $lines);
         }, attempts: 3);
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => 'Draft Form Builder dan EE berhasil diimpor. Lengkapi tahap pengukuran sebelum menetapkan baseline.']);
+        $message = array_all($groups, fn (array $group): bool => $group['stages'] !== [])
+            ? 'Draft Form Builder dan EE berhasil diimpor beserta tahap pengukurannya.'
+            : 'Draft Form Builder dan EE berhasil diimpor. Lengkapi tahap pengukuran sebelum menetapkan baseline.';
+        Inertia::flash('toast', ['type' => 'success', 'message' => $message]);
 
         return to_route('workspace', ['section' => 'builder', 'project' => $project]);
     }
