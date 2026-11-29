@@ -326,11 +326,7 @@ export function ReportPeriodList({
                                         <td>{period.measurement_count}</td>
                                         <td>
                                             <div className="flex flex-wrap justify-end gap-2">
-                                                <Button
-                                                    asChild
-                                                    size="sm"
-                                                    variant="ghost"
-                                                >
+                                                <Button asChild size="sm">
                                                     <Link
                                                         href={workspace(
                                                             'input',
