@@ -553,7 +553,7 @@ class MonitoringController extends Controller
             $this->owned($request)->lockForUpdate()->where('id', $project)->firstOrFail();
             $baseline = DB::table('baselines')->where('project_id', $project)->orderByDesc('revision')->value('id');
             if (! $baseline) {
-                throw ValidationException::withMessages(['start' => 'Tetapkan baseline terlebih dahulu.']);
+                throw ValidationException::withMessages(['start' => 'Publish Form Builder terlebih dahulu.']);
             }
             $this->ensurePeriodRangeAvailable($project, $data['start'], $data['end']);
 

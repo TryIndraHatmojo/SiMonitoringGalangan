@@ -112,7 +112,7 @@ function WorkDetail({
     if (!group || !item)
         return (
             <section>
-                Tetapkan baseline di Form Builder untuk membuka pekerjaan.
+                Publish Form Builder untuk membuka pekerjaan.
             </section>
         );
     return (

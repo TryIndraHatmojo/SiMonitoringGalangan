@@ -595,7 +595,7 @@ export function WbsEditor({
                     Simpan draft
                 </Button>
                 <Button disabled={busy} onClick={() => save(true)}>
-                    Tetapkan baseline
+                    Publish Form Builder
                 </Button>
             </section>
             <p>Revisi baseline aktif: {revision || 'Belum ditetapkan'}</p>

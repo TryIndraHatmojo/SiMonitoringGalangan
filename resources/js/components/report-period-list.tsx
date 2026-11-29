@@ -308,7 +308,7 @@ export function ReportPeriodList({
                 <h2>Daftar periode laporan</h2>
                 <CreatePeriodDialog project={project} disabled={!canCreate} />
             </div>
-            {!canCreate && <p>Tetapkan baseline terlebih dahulu.</p>}
+            {!canCreate && <p>Publish Form Builder terlebih dahulu.</p>}
             {periods.length === 0 ? (
                 <p>Belum ada periode laporan.</p>
             ) : (
