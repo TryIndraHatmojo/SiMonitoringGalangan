@@ -11,6 +11,7 @@ import {
     DialogTrigger,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
+import { useCan } from '@/hooks/use-can';
 import { workspace } from '@/routes';
 import { period as createPeriod, update } from '@/routes/projects';
 import { destroy } from '@/routes/projects/periods';
@@ -263,6 +264,7 @@ export function ReportPeriodList({
     selected?: number;
     canCreate: boolean;
 }) {
+    const can = useCan();
     const [editing, setEditing] = useState<number | null>(null);
 
     return (
@@ -326,21 +328,23 @@ export function ReportPeriodList({
                                         <td>{period.measurement_count}</td>
                                         <td>
                                             <div className="flex flex-wrap justify-end gap-2">
-                                                <Button asChild size="sm">
-                                                    <Link
-                                                        href={workspace(
-                                                            'input',
-                                                            {
-                                                                query: {
-                                                                    project,
-                                                                    period: period.id,
+                                                {can('realisasi.manage') && (
+                                                    <Button asChild size="sm">
+                                                        <Link
+                                                            href={workspace(
+                                                                'input',
+                                                                {
+                                                                    query: {
+                                                                        project,
+                                                                        period: period.id,
+                                                                    },
                                                                 },
-                                                            },
-                                                        )}
-                                                    >
-                                                        Isi realisasi
-                                                    </Link>
-                                                </Button>
+                                                            )}
+                                                        >
+                                                            Isi realisasi
+                                                        </Link>
+                                                    </Button>
+                                                )}
                                                 {period.closed_at ? (
                                                     <Button
                                                         size="sm"

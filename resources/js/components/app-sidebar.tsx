@@ -1,34 +1,110 @@
-import { Link, usePage } from "@inertiajs/react";
+import { Link, usePage } from '@inertiajs/react';
 import {
     CalendarRange,
     ChartNoAxesCombined,
+    FolderKanban,
     Layers,
     ListChecks,
     PanelsTopLeft,
     Ship,
-} from "lucide-react";
-import { NavUser } from "@/components/nav-user";
+    ShieldCheck,
+    Users,
+    type LucideIcon,
+} from 'lucide-react';
+import { NavUser } from '@/components/nav-user';
 import {
     Sidebar,
-    SidebarHeader,
     SidebarContent,
     SidebarFooter,
+    SidebarGroup,
+    SidebarGroupLabel,
+    SidebarHeader,
     SidebarMenu,
     SidebarMenuButton,
     SidebarMenuItem,
-} from "@/components/ui/sidebar";
-import { dashboard, workspace } from "@/routes";
-import { sections, type Monitoring } from "@/types/monitoring";
+} from '@/components/ui/sidebar';
+import { useCan } from '@/hooks/use-can';
+import { dashboard, workspace } from '@/routes';
+import { index as projectsIndex } from '@/routes/projects';
+import { index as rolesIndex } from '@/routes/roles';
+import { index as usersIndex } from '@/routes/users';
+import { sections, type Monitoring } from '@/types/monitoring';
+
+type MenuLink = {
+    label: string;
+    icon: LucideIcon;
+    href: string;
+    permission: string;
+    isActive: boolean;
+};
+
+function MenuLinks({ links }: { links: MenuLink[] }) {
+    return (
+        <SidebarMenu>
+            {links.map(({ label, icon: Icon, href, isActive }) => (
+                <SidebarMenuItem key={label}>
+                    <SidebarMenuButton
+                        asChild
+                        className="h-auto min-h-8 py-1.5"
+                        isActive={isActive}
+                        tooltip={label}
+                    >
+                        <Link href={href}>
+                            <Icon />
+                            {label}
+                        </Link>
+                    </SidebarMenuButton>
+                </SidebarMenuItem>
+            ))}
+        </SidebarMenu>
+    );
+}
 
 export function AppSidebar() {
-    const { name, project, section, period } = usePage<Monitoring>().props;
-    const links = [
-        ["ringkasan", ChartNoAxesCombined],
-        ["builder", PanelsTopLeft],
-        ["wbs", Layers],
-        ["rencana", CalendarRange],
-        ["input", ListChecks],
-    ] as const;
+    const { url, props } = usePage<Monitoring>();
+    const { name, project, section, period } = props;
+    const can = useCan();
+    const isUnder = (path: string) => url.startsWith(path);
+
+    const sectionLink = (
+        id: 'ringkasan' | 'builder' | 'wbs' | 'rencana' | 'input',
+        icon: LucideIcon,
+        permission: string,
+    ): MenuLink => ({
+        label: sections[id],
+        icon,
+        permission,
+        href: workspace.url(id, {
+            query: { project: project?.id, period: period?.id },
+        }),
+        isActive: id === section && !isUnder(projectsIndex.url()),
+    });
+    const pageLink = (
+        label: string,
+        icon: LucideIcon,
+        permission: string,
+        href: string,
+    ): MenuLink => ({
+        label,
+        icon,
+        permission,
+        href,
+        isActive: isUnder(href),
+    });
+
+    const monitoringLinks = [
+        sectionLink('ringkasan', ChartNoAxesCombined, 'ringkasan.view'),
+        pageLink('Proyek', FolderKanban, 'proyek.manage', projectsIndex.url()),
+        sectionLink('builder', PanelsTopLeft, 'form-builder.manage'),
+        sectionLink('wbs', Layers, 'wbs.manage'),
+        sectionLink('rencana', CalendarRange, 'rencana.manage'),
+        sectionLink('input', ListChecks, 'realisasi.manage'),
+    ].filter((link) => can(link.permission));
+    const masterLinks = [
+        pageLink('Pengguna', Users, 'pengguna.manage', usersIndex.url()),
+        pageLink('Peran', ShieldCheck, 'peran.manage', rolesIndex.url()),
+    ].filter((link) => can(link.permission));
+
     return (
         <Sidebar collapsible="icon">
             <SidebarHeader>
@@ -47,35 +123,16 @@ export function AppSidebar() {
                     </span>
                 </Link>
             </SidebarHeader>
-            <SidebarContent className="p-2">
-                <SidebarMenu>
-                    {links.map(([id, Icon]) => (
-                        <SidebarMenuItem key={id}>
-                            <SidebarMenuButton
-                                asChild
-                                className={
-                                    ["wbs", "rencana", "input"].includes(id)
-                                        ?"h-auto min-h-8 py-1.5"
-                                        : undefined
-                                }
-                                isActive={id === section}
-                                tooltip={sections[id]}
-                            >
-                                <Link
-                                    href={workspace(id, {
-                                        query: {
-                                            project: project?.id,
-                                            period: period?.id,
-                                        },
-                                    })}
-                                >
-                                    <Icon />
-                                    {sections[id]}
-                                </Link>
-                            </SidebarMenuButton>
-                        </SidebarMenuItem>
-                    ))}
-                </SidebarMenu>
+            <SidebarContent>
+                <SidebarGroup>
+                    <MenuLinks links={monitoringLinks} />
+                </SidebarGroup>
+                {masterLinks.length > 0 && (
+                    <SidebarGroup>
+                        <SidebarGroupLabel>Data Master</SidebarGroupLabel>
+                        <MenuLinks links={masterLinks} />
+                    </SidebarGroup>
+                )}
             </SidebarContent>
             <SidebarFooter>
                 <NavUser />

@@ -11,6 +11,7 @@ import {
     ReportPeriodList,
     reopenPeriod,
 } from '@/components/report-period-list';
+import { useCan } from '@/hooks/use-can';
 import { workspace } from '@/routes';
 import { store, edit, update } from '@/routes/projects';
 import {
@@ -270,6 +271,7 @@ export default function Dashboard(props: Monitoring) {
         props;
     const PeriodFrame = section === 'input' ? 'section' : 'div';
     const { errors } = usePage().props;
+    const can = useCan();
     const pageErrors = Object.entries(errors).filter(
         ([, message]) => typeof message === 'string',
     );
@@ -295,9 +297,13 @@ export default function Dashboard(props: Monitoring) {
                                 <br />
                                 Galangan: {project.yard}
                             </p>
-                            <Button asChild variant="outline">
-                                <Link href={edit(project.id)}>Edit proyek</Link>
-                            </Button>
+                            {can('proyek.manage') && (
+                                <Button asChild variant="outline">
+                                    <Link href={edit(project.id)}>
+                                        Edit proyek
+                                    </Link>
+                                </Button>
+                            )}
                         </div>
                     )}
                     {project?.is_demo && !create && (
@@ -319,7 +325,11 @@ export default function Dashboard(props: Monitoring) {
                     </div>
                 )}
                 {create ? (
-                    <ProjectForm projects={projects} />
+                    can('proyek.manage') ? (
+                        <ProjectForm projects={projects} />
+                    ) : (
+                        <section>Belum ada proyek untuk ditampilkan.</section>
+                    )
                 ) : section === 'builder' ? (
                     <FormBuilderWorkspace
                         key={project.id}
@@ -351,17 +361,19 @@ export default function Dashboard(props: Monitoring) {
                                             Buat periode terlebih dahulu untuk
                                             mengisi realisasi.
                                         </p>
-                                        <Button asChild>
-                                            <Link
-                                                href={workspace('rencana', {
-                                                    query: {
-                                                        project: project.id,
-                                                    },
-                                                })}
-                                            >
-                                                Buka Perencanaan Progres
-                                            </Link>
-                                        </Button>
+                                        {can('rencana.manage') && (
+                                            <Button asChild>
+                                                <Link
+                                                    href={workspace('rencana', {
+                                                        query: {
+                                                            project: project.id,
+                                                        },
+                                                    })}
+                                                >
+                                                    Buka Perencanaan Progres
+                                                </Link>
+                                            </Button>
+                                        )}
                                     </section>
                                 )}
                                 {history.length > 0 && (
@@ -528,24 +540,30 @@ export default function Dashboard(props: Monitoring) {
                                                             (g) => (
                                                                 <tr key={g.id}>
                                                                     <td>
-                                                                        <Link
-                                                                            className="font-medium text-primary"
-                                                                            href={workspace(
-                                                                                'wbs',
-                                                                                {
-                                                                                    query: {
-                                                                                        project:
-                                                                                            project.id,
-                                                                                        period: period?.id,
-                                                                                        group: g.id,
+                                                                        {can(
+                                                                            'wbs.manage',
+                                                                        ) ? (
+                                                                            <Link
+                                                                                className="font-medium text-primary"
+                                                                                href={workspace(
+                                                                                    'wbs',
+                                                                                    {
+                                                                                        query: {
+                                                                                            project:
+                                                                                                project.id,
+                                                                                            period: period?.id,
+                                                                                            group: g.id,
+                                                                                        },
                                                                                     },
-                                                                                },
-                                                                            )}
-                                                                        >
-                                                                            {
-                                                                                g.name
-                                                                            }
-                                                                        </Link>
+                                                                                )}
+                                                                            >
+                                                                                {
+                                                                                    g.name
+                                                                                }
+                                                                            </Link>
+                                                                        ) : (
+                                                                            g.name
+                                                                        )}
                                                                     </td>
                                                                     <td>
                                                                         {percent(
@@ -571,15 +589,21 @@ export default function Dashboard(props: Monitoring) {
                                                     </tbody>
                                                 </table>
                                             ) : (
-                                                <Link
-                                                    href={workspace('builder', {
-                                                        query: {
-                                                            project: project.id,
-                                                        },
-                                                    })}
-                                                >
-                                                    Susun struktur pekerjaan
-                                                </Link>
+                                                can('form-builder.manage') && (
+                                                    <Link
+                                                        href={workspace(
+                                                            'builder',
+                                                            {
+                                                                query: {
+                                                                    project:
+                                                                        project.id,
+                                                                },
+                                                            },
+                                                        )}
+                                                    >
+                                                        Susun struktur pekerjaan
+                                                    </Link>
+                                                )
                                             )}
                                         </section>
                                     </>

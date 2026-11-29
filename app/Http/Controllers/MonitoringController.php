@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\AccessControl;
 use App\Support\EngineeringEstimate;
 use App\Support\FormBuilderImport;
 use App\Support\ProgressReport;
@@ -13,6 +14,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Unique;
@@ -38,9 +40,14 @@ class MonitoringController extends Controller
             ->where('b.project_id', $project)->select('p.*', 'b.revision', 'b.structure');
     }
 
-    public function index(Request $request): Response
+    public function index(Request $request): Response|RedirectResponse
     {
         $section = $request->route('section') ?? 'ringkasan';
+        if (! $request->user()->can(AccessControl::SECTIONS[$section])) {
+            abort_if($request->route('section') !== null, 403);
+
+            return $this->redirectToFirstAllowedPage($request);
+        }
         $projects = $this->owned($request)->orderBy('name')->get(['id', 'name']);
         $project = $request->filled('project') ? $this->owned($request)->where('id', $request->integer('project'))->firstOrFail() : $this->owned($request)->first();
         $sideView = null;
@@ -315,7 +322,9 @@ class MonitoringController extends Controller
         unset($data['source']);
         $id = DB::table('projects')->insertGetId($data + ['user_id' => $request->user()->id, 'draft' => $draft]);
 
-        return to_route('workspace', ['section' => 'builder', 'project' => $id]);
+        return $request->user()->can('form-builder.manage')
+            ? to_route('workspace', ['section' => 'builder', 'project' => $id])
+            : to_route('projects.index');
     }
 
     public function edit(Request $request, int $project): Response
@@ -345,7 +354,9 @@ class MonitoringController extends Controller
 
         Inertia::flash('toast', ['type' => 'success', 'message' => 'Perubahan proyek disimpan.']);
 
-        return to_route('workspace', ['section' => 'ringkasan', 'project' => $project]);
+        return $request->user()->can('ringkasan.view')
+            ? to_route('workspace', ['section' => 'ringkasan', 'project' => $project])
+            : to_route('projects.index');
     }
 
     /** @return array<string, list<string|Unique>> */
@@ -632,6 +643,13 @@ class MonitoringController extends Controller
 
     public function update(Request $request, int $project, int $period): RedirectResponse
     {
+        // One endpoint serves both the planning and the realization pages.
+        abort_unless(Gate::any(match (true) {
+            $request->boolean('reopen'), $request->boolean('close') => ['rencana.manage', 'realisasi.manage'],
+            $request->hasAny(['start', 'end', 'label', 'target']) => ['rencana.manage'],
+            default => ['realisasi.manage'],
+        }), 403);
+
         DB::transaction(function () use ($request, $project, $period) {
             $this->owned($request)->lockForUpdate()->where('id', $project)->firstOrFail();
             $report = $this->periods($project)->where('p.id', $period)->firstOrFail();
@@ -691,6 +709,22 @@ class MonitoringController extends Controller
         Inertia::flash('toast', ['type' => 'success', 'message' => 'Periode laporan dihapus.']);
 
         return to_route('workspace', ['section' => 'rencana', 'project' => $project]);
+    }
+
+    /** Send a user without access to the summary to the first menu they can open. */
+    private function redirectToFirstAllowedPage(Request $request): RedirectResponse
+    {
+        if ($request->user()->can('proyek.manage')) {
+            return to_route('projects.index');
+        }
+
+        foreach (['builder', 'wbs', 'rencana', 'input'] as $section) {
+            if ($request->user()->can(AccessControl::SECTIONS[$section])) {
+                return to_route('workspace', ['section' => $section]);
+            }
+        }
+
+        return to_route('profile.edit');
     }
 
     private function ensurePeriodRangeAvailable(int $project, string $start, string $end, ?int $ignore = null): void

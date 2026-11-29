@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\User;
+use App\Support\AccessControl;
 use Illuminate\Database\Seeder;
 
 class UserSeeder extends Seeder
@@ -13,7 +14,7 @@ class UserSeeder extends Seeder
             return;
         }
 
-        User::query()->firstOrCreate(
+        $demo = User::query()->firstOrCreate(
             ['email' => 'demo@gmail.com'],
             [
                 'name' => 'Demo Monitoring Galangan',
@@ -21,5 +22,7 @@ class UserSeeder extends Seeder
                 'password' => 'Merdeka1945!!!',
             ],
         );
+
+        $demo->syncRoles(AccessControl::ADMIN_ROLE);
     }
 }

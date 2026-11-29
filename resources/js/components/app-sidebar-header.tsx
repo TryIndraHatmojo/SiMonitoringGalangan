@@ -2,6 +2,7 @@ import { Link, router, usePage } from '@inertiajs/react';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { Combobox } from '@/components/ui/combobox';
 import { SidebarTrigger } from '@/components/ui/sidebar';
+import { useCan } from '@/hooks/use-can';
 import { workspace } from '@/routes';
 import type { BreadcrumbItem } from '@/types';
 import type { Monitoring } from '@/types/monitoring';
@@ -11,6 +12,7 @@ export function AppSidebarHeader({
     breadcrumbs?: BreadcrumbItem[];
 }) {
     const { project, projects, section } = usePage<Monitoring>().props;
+    const can = useCan();
     return (
         <header className="flex min-h-16 items-center gap-4 border-b bg-card px-4 text-card-foreground">
             <SidebarTrigger />
@@ -50,12 +52,14 @@ export function AppSidebarHeader({
                             }))}
                         />
                     </div>
-                    <Link
-                        className="ml-auto shrink-0 text-sm font-medium text-primary"
-                        href={workspace('baru')}
-                    >
-                        + Buat proyek
-                    </Link>
+                    {can('proyek.manage') && (
+                        <Link
+                            className="ml-auto shrink-0 text-sm font-medium text-primary"
+                            href={workspace('baru')}
+                        >
+                            + Buat proyek
+                        </Link>
+                    )}
                 </>
             ) : (
                 <Breadcrumbs breadcrumbs={breadcrumbs} />

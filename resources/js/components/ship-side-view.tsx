@@ -1,5 +1,6 @@
 import { Link } from '@inertiajs/react';
 import { useState } from 'react';
+import { useCan } from '@/hooks/use-can';
 import { workspace } from '@/routes';
 import {
     blockStatuses,
@@ -25,6 +26,7 @@ export function ShipSideView({
     status: BlockProgress;
 }) {
     const [selectedId, select] = useState('');
+    const can = useCan();
     const mapped = blocks.filter((block) => areas[block.id]);
     const selected = mapped.find((block) => block.id === selectedId);
     const statusOf = (block: MapBlock) =>
@@ -38,14 +40,16 @@ export function ShipSideView({
                     {sideView
                         ? 'Belum ada area blok yang dipetakan. '
                         : 'Belum ada gambar side view. '}
-                    <Link
-                        className="font-medium text-primary underline"
-                        href={workspace('builder', {
-                            query: { project, tab: 'peta' },
-                        })}
-                    >
-                        Buka Pemetaan blok kapal
-                    </Link>
+                    {can('form-builder.manage') && (
+                        <Link
+                            className="font-medium text-primary underline"
+                            href={workspace('builder', {
+                                query: { project, tab: 'peta' },
+                            })}
+                        >
+                            Buka Pemetaan blok kapal
+                        </Link>
+                    )}
                 </p>
             ) : (
                 <>

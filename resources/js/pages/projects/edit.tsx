@@ -2,8 +2,9 @@ import { Form, Head, Link } from '@inertiajs/react';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { useCan } from '@/hooks/use-can';
 import { workspace } from '@/routes';
-import { updateIdentity } from '@/routes/projects';
+import { index, updateIdentity } from '@/routes/projects';
 import type { Ship } from '@/types/monitoring';
 
 const identityFields = [
@@ -19,7 +20,10 @@ export default function EditProject({
 }: {
     project: Omit<Ship, 'is_demo'>;
 }) {
-    const summary = workspace('ringkasan', { query: { project: project.id } });
+    const can = useCan();
+    const back = can('ringkasan.view')
+        ? workspace('ringkasan', { query: { project: project.id } })
+        : index();
 
     return (
         <main className="monitoring min-h-full bg-background px-4 py-8 text-foreground md:px-8">
@@ -74,7 +78,7 @@ export default function EditProject({
                                         Simpan perubahan
                                     </Button>
                                     <Button asChild variant="outline">
-                                        <Link href={summary}>Batal</Link>
+                                        <Link href={back}>Batal</Link>
                                     </Button>
                                 </div>
                             </>
