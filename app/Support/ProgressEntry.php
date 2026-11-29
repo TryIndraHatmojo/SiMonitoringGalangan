@@ -1,0 +1,111 @@
+<?php
+
+namespace App\Support;
+
+use App\Models\User;
+use Closure;
+use Illuminate\Database\Query\Builder;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
+use stdClass;
+
+/** Progress realization rules shared by the web workspace and the mobile API. */
+class ProgressEntry
+{
+    public const array MEASUREMENT_RULES = [
+        'item' => 'required|uuid',
+        'values' => 'present|array',
+        'values.*' => 'nullable|numeric|between:0,100|decimal:0,4',
+    ];
+
+    public static function projects(User $user): Builder
+    {
+        return DB::table('projects')->where('user_id', $user->id);
+    }
+
+    public static function periods(int $project): Builder
+    {
+        return DB::table('report_periods as p')->join('baselines as b', 'b.id', '=', 'p.baseline_id')
+            ->where('b.project_id', $project)->select('p.*', 'b.revision', 'b.structure');
+    }
+
+    /**
+     * Run a write against one report period while the owner's project is locked.
+     *
+     * @template TResult
+     *
+     * @param  Closure(stdClass): TResult  $callback
+     * @return TResult
+     */
+    public static function withPeriod(User $user, int $project, int $period, Closure $callback): mixed
+    {
+        return DB::transaction(function () use ($user, $project, $period, $callback): mixed {
+            self::projects($user)->lockForUpdate()->where('id', $project)->firstOrFail();
+
+            return $callback(self::periods($project)->where('p.id', $period)->firstOrFail());
+        });
+    }
+
+    public static function ensureOpen(stdClass $period): void
+    {
+        if ($period->closed_at) {
+            throw ValidationException::withMessages(['period' => 'Periode telah ditutup.']);
+        }
+    }
+
+    public static function close(stdClass $period): void
+    {
+        self::ensureOpen($period);
+        DB::table('report_periods')->where('id', $period->id)->update(['closed_at' => now()]);
+    }
+
+    /**
+     * Store one item's stage values. A null value removes the measurement.
+     *
+     * @param  array<string, mixed>  $data  validated against MEASUREMENT_RULES
+     */
+    public static function saveMeasurements(stdClass $period, array $data): void
+    {
+        self::ensureOpen($period);
+        $groups = json_decode($period->structure, true, flags: JSON_THROW_ON_ERROR);
+        $group = array_find($groups, fn (array $group): bool => in_array($data['item'], array_column($group['items'], 'id'), true));
+        abort_if(! $group || array_diff(array_keys($data['values']), array_column($group['stages'], 'id')), 404);
+        foreach ($data['values'] as $stage => $value) {
+            $key = ['period_id' => $period->id, 'item' => $data['item'], 'stage' => $stage];
+            if ($value === null) {
+                DB::table('measurements')->where($key)->delete();
+            } else {
+                DB::table('measurements')->updateOrInsert($key, ['value' => $value]);
+            }
+        }
+    }
+
+    /**
+     * Add the progress figures to each period row and drop its raw structure.
+     *
+     * @param  Collection<int, stdClass>  $periods
+     * @return array<int, array{groups: list<array<string, mixed>>, actual: int|float|null, measured: int, expected: int}> reports keyed by period id
+     */
+    public static function summarize(Collection $periods): array
+    {
+        $records = DB::table('measurements')->whereIn('period_id', $periods->pluck('id'))->get()->groupBy('period_id');
+        $reports = [];
+        foreach ($periods as $row) {
+            $entry = ProgressReport::calculate(json_decode($row->structure, true), $records->get($row->id, collect()));
+            if ($entry['actual'] === null && $row->reported_actual !== null) {
+                $entry['actual'] = (float) $row->reported_actual;
+            }
+            $row->actual = $entry['actual'];
+            $row->measurement_count = $records->get($row->id, collect())->count();
+            $row->axis_label = filled($row->label) ? $row->label : $row->end;
+            $row->is_simulated = (bool) $row->is_simulated;
+            $row->partial = $row->reported_actual === null && $entry['measured'] < $entry['expected'];
+            $row->deviation = $row->target !== null && $row->actual !== null ? $row->actual - $row->target : null;
+            unset($row->structure);
+            $reports[$row->id] = $entry;
+        }
+
+        return $reports;
+    }
+}

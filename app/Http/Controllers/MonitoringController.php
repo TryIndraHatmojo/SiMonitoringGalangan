@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Support\AccessControl;
 use App\Support\EngineeringEstimate;
 use App\Support\FormBuilderImport;
+use App\Support\ProgressEntry;
 use App\Support\ProgressReport;
 use App\Support\WorkBreakdown;
 use Illuminate\Database\Query\Builder;
@@ -31,13 +32,12 @@ class MonitoringController extends Controller
 
     private function owned(Request $request): Builder
     {
-        return DB::table('projects')->where('user_id', $request->user()->id);
+        return ProgressEntry::projects($request->user());
     }
 
     private function periods(int $project): Builder
     {
-        return DB::table('report_periods as p')->join('baselines as b', 'b.id', '=', 'p.baseline_id')
-            ->where('b.project_id', $project)->select('p.*', 'b.revision', 'b.structure');
+        return ProgressEntry::periods($project);
     }
 
     public function index(Request $request): Response|RedirectResponse
@@ -70,23 +70,13 @@ class MonitoringController extends Controller
         $period = $request->filled('period') ? $periods->firstWhere('id', $request->integer('period')) : $defaultPeriod;
         abort_if($request->filled('period') && ! $period, 404);
         $baseline = DB::table('baselines')->where('project_id', $project->id ?? 0)->orderByDesc('revision')->first();
-        $records = DB::table('measurements')->whereIn('period_id', $periods->pluck('id'))->get()->groupBy('period_id');
         $report = ProgressReport::calculate(json_decode($baseline->structure ?? '[]', true), collect());
+        $reports = ProgressEntry::summarize($periods);
         $history = [];
         $blockStatus = [];
         $reachedPeriod = false;
         foreach ($periods as $row) {
-            $entry = ProgressReport::calculate(json_decode($row->structure, true), $records->get($row->id, collect()));
-            if ($entry['actual'] === null && $row->reported_actual !== null) {
-                $entry['actual'] = (float) $row->reported_actual;
-            }
-            $row->actual = $entry['actual'];
-            $row->measurement_count = $records->get($row->id, collect())->count();
-            $row->axis_label = filled($row->label) ? $row->label : $row->end;
-            $row->is_simulated = (bool) $row->is_simulated;
-            $row->partial = $row->reported_actual === null && $entry['measured'] < $entry['expected'];
-            $row->deviation = $row->target !== null && $row->actual !== null ? $row->actual - $row->target : null;
-            unset($row->structure);
+            $entry = $reports[$row->id];
             $history[] = $row;
             if (! $reachedPeriod) {
                 $blockStatus = array_replace($blockStatus, $this->measuredBlocks($entry['groups'], $row->axis_label));
@@ -650,19 +640,15 @@ class MonitoringController extends Controller
             default => ['realisasi.manage'],
         }), 403);
 
-        DB::transaction(function () use ($request, $project, $period) {
-            $this->owned($request)->lockForUpdate()->where('id', $project)->firstOrFail();
-            $report = $this->periods($project)->where('p.id', $period)->firstOrFail();
+        ProgressEntry::withPeriod($request->user(), $project, $period, function (stdClass $report) use ($request, $project, $period): void {
             if ($request->boolean('reopen')) {
                 DB::table('report_periods')->where('id', $period)->update(['closed_at' => null]);
 
                 return;
             }
-            if ($report->closed_at) {
-                throw ValidationException::withMessages(['period' => 'Periode telah ditutup.']);
-            }
+            ProgressEntry::ensureOpen($report);
             if ($request->boolean('close')) {
-                DB::table('report_periods')->where('id', $period)->update(['closed_at' => now()]);
+                ProgressEntry::close($report);
 
                 return;
             }
@@ -679,18 +665,7 @@ class MonitoringController extends Controller
 
                 return;
             }
-            $data = $request->validate(['item' => 'required|uuid', 'values' => 'present|array', 'values.*' => 'nullable|numeric|between:0,100|decimal:0,4']);
-            $groups = json_decode($report->structure, true, flags: JSON_THROW_ON_ERROR);
-            $group = array_find($groups, fn (array $group): bool => in_array($data['item'], array_column($group['items'], 'id'), true));
-            abort_if(! $group || array_diff(array_keys($data['values']), array_column($group['stages'], 'id')), 404);
-            foreach ($data['values'] as $stage => $value) {
-                $key = ['period_id' => $period, 'item' => $data['item'], 'stage' => $stage];
-                if ($value === null) {
-                    DB::table('measurements')->where($key)->delete();
-                } else {
-                    DB::table('measurements')->updateOrInsert($key, ['value' => $value]);
-                }
-            }
+            ProgressEntry::saveMeasurements($report, $request->validate(ProgressEntry::MEASUREMENT_RULES));
         });
 
         return back();

@@ -1,0 +1,971 @@
+{
+    "info": {
+        "_postman_id": "5f0c7d0e-2b1a-4c53-9a0e-8f6a3d1b7c21",
+        "name": "SiMonitoringGalangan - Android API",
+        "description": "API untuk aplikasi Android: mengisi realisasi progres per tahap pekerjaan.\n\n**Cara pakai di Postman**\n1. Impor koleksi ini dan environment `SiMonitoringGalangan (lokal)`, lalu isi `email` dan `password`.\n2. Jalankan **Login**. Token dan ID (`project_id`, `period_id`, `item_id`, `stage_id`) terisi otomatis dari respons.\n3. Jalankan permintaan berurutan. **Tutup periode** mengunci data periode; jalankan hanya jika memang ingin menutupnya.\n\n**Catatan untuk Android**\n- Kirim header `Accept: application/json` di setiap permintaan, dan `Authorization: Bearer <token>` setelah login.\n- Emulator Android mengakses server di komputer lewat `http://10.0.2.2:8000`; perangkat fisik memakai alamat IP komputer (jalankan `php artisan serve --host=0.0.0.0`). HTTP tanpa TLS perlu diizinkan di aplikasi; gunakan HTTPS di server produksi.\n- Persentase bernilai 0 sampai 100, maksimal 4 angka desimal. `null` pada realisasi berarti belum diukur.\n\n**Kode galat**: 401 token tidak ada/dicabut, 403 tidak punya hak akses atau email belum diverifikasi, 404 data bukan milik pengguna atau item/tahap tidak ada di periode, 422 validasi gagal, 429 terlalu banyak percobaan login.",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "auth": {
+        "type": "bearer",
+        "bearer": [
+            {
+                "key": "token",
+                "value": "{{token}}",
+                "type": "string"
+            }
+        ]
+    },
+    "variable": [
+        {
+            "key": "base_url",
+            "value": "http://127.0.0.1:8000"
+        },
+        {
+            "key": "device_name",
+            "value": "Postman"
+        },
+        {
+            "key": "token",
+            "value": ""
+        },
+        {
+            "key": "project_id",
+            "value": ""
+        },
+        {
+            "key": "period_id",
+            "value": ""
+        },
+        {
+            "key": "item_id",
+            "value": ""
+        },
+        {
+            "key": "stage_id",
+            "value": ""
+        }
+    ],
+    "item": [
+        {
+            "name": "1. Auth",
+            "item": [
+                {
+                    "name": "Login",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/login",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "login"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"email\": \"{{email}}\",\n    \"password\": \"{{password}}\",\n    \"device_name\": \"{{device_name}}\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "auth": {
+                            "type": "noauth"
+                        },
+                        "description": "Mengembalikan token Bearer. Maksimal 5 percobaan per menit per email dan IP.\n\nJika akun memakai autentikasi dua faktor, tambahkan `\"code\": \"123456\"` atau `\"recovery_code\": \"...\"` ke body."
+                    },
+                    "response": [
+                        {
+                            "name": "200 Berhasil",
+                            "originalRequest": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/api/v1/login",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "v1",
+                                        "login"
+                                    ]
+                                },
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n    \"email\": \"{{email}}\",\n    \"password\": \"{{password}}\",\n    \"device_name\": \"{{device_name}}\"\n}",
+                                    "options": {
+                                        "raw": {
+                                            "language": "json"
+                                        }
+                                    }
+                                },
+                                "auth": {
+                                    "type": "noauth"
+                                }
+                            },
+                            "code": 200,
+                            "status": "OK",
+                            "_postman_previewlanguage": "json",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"data\": {\n        \"token\": \"1|contoh-token\",\n        \"token_type\": \"Bearer\",\n        \"user\": {\n            \"id\": 1,\n            \"name\": \"Petugas Lapangan\",\n            \"email\": \"lapangan@example.test\",\n            \"permissions\": [\n                \"ringkasan.view\",\n                \"proyek.manage\",\n                \"form-builder.manage\",\n                \"wbs.manage\",\n                \"rencana.manage\",\n                \"realisasi.manage\"\n            ]\n        }\n    }\n}"
+                        },
+                        {
+                            "name": "422 Kata sandi salah",
+                            "originalRequest": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/api/v1/login",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "v1",
+                                        "login"
+                                    ]
+                                },
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n    \"email\": \"{{email}}\",\n    \"password\": \"{{password}}\",\n    \"device_name\": \"{{device_name}}\"\n}",
+                                    "options": {
+                                        "raw": {
+                                            "language": "json"
+                                        }
+                                    }
+                                },
+                                "auth": {
+                                    "type": "noauth"
+                                }
+                            },
+                            "code": 422,
+                            "status": "Unprocessable Content",
+                            "_postman_previewlanguage": "json",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"These credentials do not match our records.\",\n    \"errors\": {\n        \"email\": [\n            \"These credentials do not match our records.\"\n        ]\n    }\n}"
+                        }
+                    ],
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                                    "pm.collectionVariables.set('token', pm.response.json().data.token);"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Profil saya",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/me",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "me"
+                            ]
+                        },
+                        "description": "Data pengguna dan daftar hak aksesnya. Pakai `permissions` untuk menampilkan menu di aplikasi."
+                    },
+                    "response": [
+                        {
+                            "name": "200 Berhasil",
+                            "originalRequest": {
+                                "method": "GET",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/api/v1/me",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "v1",
+                                        "me"
+                                    ]
+                                }
+                            },
+                            "code": 200,
+                            "status": "OK",
+                            "_postman_previewlanguage": "json",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"data\": {\n        \"id\": 1,\n        \"name\": \"Petugas Lapangan\",\n        \"email\": \"lapangan@example.test\",\n        \"permissions\": [\n            \"ringkasan.view\",\n            \"proyek.manage\",\n            \"form-builder.manage\",\n            \"wbs.manage\",\n            \"rencana.manage\",\n            \"realisasi.manage\"\n        ]\n    }\n}"
+                        },
+                        {
+                            "name": "401 Tanpa token",
+                            "originalRequest": {
+                                "method": "GET",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/api/v1/me",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "v1",
+                                        "me"
+                                    ]
+                                }
+                            },
+                            "code": 401,
+                            "status": "Unauthorized",
+                            "_postman_previewlanguage": "json",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"Unauthenticated.\"\n}"
+                        }
+                    ],
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                                ]
+                            }
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "2. Data",
+            "item": [
+                {
+                    "name": "Daftar proyek",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/projects",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "projects"
+                            ]
+                        },
+                        "description": "Proyek milik pengguna. Perlu `realisasi.manage` atau `ringkasan.view`."
+                    },
+                    "response": [
+                        {
+                            "name": "200 Berhasil",
+                            "originalRequest": {
+                                "method": "GET",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/api/v1/projects",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "v1",
+                                        "projects"
+                                    ]
+                                }
+                            },
+                            "code": 200,
+                            "status": "OK",
+                            "_postman_previewlanguage": "json",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"data\": [\n        {\n            \"id\": 1,\n            \"code\": \"CONTOH-01\",\n            \"name\": \"Kapal Contoh\",\n            \"yard\": \"Galangan Contoh\",\n            \"start\": \"2026-01-01\",\n            \"end\": \"2026-12-31\"\n        }\n    ]\n}"
+                        }
+                    ],
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                                    "const data = pm.response.json().data;",
+                                    "if (data.length) { pm.collectionVariables.set('project_id', data[0].id); }"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Daftar periode",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/projects/{{project_id}}/periods",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "projects",
+                                "{{project_id}}",
+                                "periods"
+                            ]
+                        },
+                        "description": "Periode laporan sebuah proyek, urut tanggal. Periode dengan `closed: true` tidak bisa diubah."
+                    },
+                    "response": [
+                        {
+                            "name": "200 Berhasil",
+                            "originalRequest": {
+                                "method": "GET",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/api/v1/projects/{{project_id}}/periods",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "v1",
+                                        "projects",
+                                        "{{project_id}}",
+                                        "periods"
+                                    ]
+                                }
+                            },
+                            "code": 200,
+                            "status": "OK",
+                            "_postman_previewlanguage": "json",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"data\": [\n        {\n            \"id\": 1,\n            \"label\": \"2026-01-07\",\n            \"start\": \"2026-01-01\",\n            \"end\": \"2026-01-07\",\n            \"target\": 5,\n            \"actual\": null,\n            \"deviation\": null,\n            \"measurement_count\": 0,\n            \"partial\": true,\n            \"closed\": false,\n            \"closed_at\": null\n        }\n    ]\n}"
+                        }
+                    ],
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                                    "const data = pm.response.json().data;",
+                                    "const open = data.find((period) => !period.closed) || data[data.length - 1];",
+                                    "if (open) { pm.collectionVariables.set('period_id', open.id); }"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Detail periode (form input)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/projects/{{project_id}}/periods/{{period_id}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "projects",
+                                "{{project_id}}",
+                                "periods",
+                                "{{period_id}}"
+                            ]
+                        },
+                        "description": "Kelompok, item, dan tahap beserta bobot dan nilai realisasi periode ini. Perlu `realisasi.manage`."
+                    },
+                    "response": [
+                        {
+                            "name": "200 Berhasil",
+                            "originalRequest": {
+                                "method": "GET",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/api/v1/projects/{{project_id}}/periods/{{period_id}}",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "v1",
+                                        "projects",
+                                        "{{project_id}}",
+                                        "periods",
+                                        "{{period_id}}"
+                                    ]
+                                }
+                            },
+                            "code": 200,
+                            "status": "OK",
+                            "_postman_previewlanguage": "json",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"data\": {\n        \"id\": 1,\n        \"label\": \"2026-01-07\",\n        \"start\": \"2026-01-01\",\n        \"end\": \"2026-01-07\",\n        \"target\": 5,\n        \"actual\": null,\n        \"deviation\": null,\n        \"measurement_count\": 0,\n        \"partial\": true,\n        \"closed\": false,\n        \"closed_at\": null,\n        \"measured_stages\": 0,\n        \"expected_stages\": 4,\n        \"groups\": [\n            {\n                \"id\": \"0acd3c31-d4e5-4021-8546-dbffe1ba09da\",\n                \"name\": \"Lambung\",\n                \"weight\": 100,\n                \"progress\": null,\n                \"contribution\": null,\n                \"items\": [\n                    {\n                        \"id\": \"f9940629-87b9-473a-914e-79dc801fc7ca\",\n                        \"name\": \"Blok A\",\n                        \"weight\": 10,\n                        \"progress\": null,\n                        \"contribution\": null,\n                        \"stages\": [\n                            {\n                                \"id\": \"3440f2b4-5d58-4c68-827e-19b628e30c9a\",\n                                \"name\": \"Persiapan\",\n                                \"weight\": 60,\n                                \"value\": null\n                            },\n                            {\n                                \"id\": \"96582e52-d676-4b15-8427-764f325bb1d6\",\n                                \"name\": \"Pengecatan\",\n                                \"weight\": 40,\n                                \"value\": null\n                            }\n                        ]\n                    },\n                    {\n                        \"id\": \"59ee91b9-6348-4426-82dc-b2084060caf3\",\n                        \"name\": \"Blok B\",\n                        \"weight\": 90,\n                        \"progress\": null,\n                        \"contribution\": null,\n                        \"stages\": [\n                            {\n                                \"id\": \"3440f2b4-5d58-4c68-827e-19b628e30c9a\",\n                                \"name\": \"Persiapan\",\n                                \"weight\": 60,\n                                \"value\": null\n                            },\n                            {\n                                \"id\": \"96582e52-d676-4b15-8427-764f325bb1d6\",\n                                \"name\": \"Pengecatan\",\n                                \"weight\": 40,\n                                \"value\": null\n                            }\n                        ]\n                    }\n                ]\n            }\n        ]\n    }\n}"
+                        }
+                    ],
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                                    "const item = pm.response.json().data.groups.flatMap((group) => group.items)[0];",
+                                    "if (item) { pm.collectionVariables.set('item_id', item.id); pm.collectionVariables.set('stage_id', item.stages[0].id); }"
+                                ]
+                            }
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "3. Realisasi",
+            "item": [
+                {
+                    "name": "Simpan realisasi item",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/projects/{{project_id}}/periods/{{period_id}}/measurements",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "projects",
+                                "{{project_id}}",
+                                "periods",
+                                "{{period_id}}",
+                                "measurements"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"item\": \"{{item_id}}\",\n    \"values\": {\n        \"{{stage_id}}\": 50\n    }\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "description": "Menyimpan realisasi satu item. `values` adalah peta `stage_id -> persen`; kirim hanya tahap yang berubah. `null` menghapus pengukuran tahap itu. Isi posisi kumulatif sampai akhir periode.\n\nRespons berisi ringkasan periode dan progres item terbaru."
+                    },
+                    "response": [
+                        {
+                            "name": "200 Berhasil",
+                            "originalRequest": {
+                                "method": "PUT",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/api/v1/projects/{{project_id}}/periods/{{period_id}}/measurements",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "v1",
+                                        "projects",
+                                        "{{project_id}}",
+                                        "periods",
+                                        "{{period_id}}",
+                                        "measurements"
+                                    ]
+                                },
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n    \"item\": \"{{item_id}}\",\n    \"values\": {\n        \"{{stage_id}}\": 50\n    }\n}",
+                                    "options": {
+                                        "raw": {
+                                            "language": "json"
+                                        }
+                                    }
+                                }
+                            },
+                            "code": 200,
+                            "status": "OK",
+                            "_postman_previewlanguage": "json",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"data\": {\n        \"period\": {\n            \"id\": 1,\n            \"label\": \"2026-01-07\",\n            \"start\": \"2026-01-01\",\n            \"end\": \"2026-01-07\",\n            \"target\": 5,\n            \"actual\": 3,\n            \"deviation\": -2,\n            \"measurement_count\": 1,\n            \"partial\": true,\n            \"closed\": false,\n            \"closed_at\": null,\n            \"measured_stages\": 1,\n            \"expected_stages\": 4\n        },\n        \"item\": {\n            \"id\": \"f9940629-87b9-473a-914e-79dc801fc7ca\",\n            \"name\": \"Blok A\",\n            \"weight\": 10,\n            \"progress\": 30,\n            \"contribution\": 3,\n            \"stages\": [\n                {\n                    \"id\": \"3440f2b4-5d58-4c68-827e-19b628e30c9a\",\n                    \"name\": \"Persiapan\",\n                    \"weight\": 60,\n                    \"value\": 50\n                },\n                {\n                    \"id\": \"96582e52-d676-4b15-8427-764f325bb1d6\",\n                    \"name\": \"Pengecatan\",\n                    \"weight\": 40,\n                    \"value\": null\n                }\n            ]\n        }\n    }\n}"
+                        },
+                        {
+                            "name": "422 Periode sudah ditutup",
+                            "originalRequest": {
+                                "method": "PUT",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/api/v1/projects/{{project_id}}/periods/{{period_id}}/measurements",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "v1",
+                                        "projects",
+                                        "{{project_id}}",
+                                        "periods",
+                                        "{{period_id}}",
+                                        "measurements"
+                                    ]
+                                },
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n    \"item\": \"{{item_id}}\",\n    \"values\": {\n        \"{{stage_id}}\": 50\n    }\n}",
+                                    "options": {
+                                        "raw": {
+                                            "language": "json"
+                                        }
+                                    }
+                                }
+                            },
+                            "code": 422,
+                            "status": "Unprocessable Content",
+                            "_postman_previewlanguage": "json",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"Periode telah ditutup.\",\n    \"errors\": {\n        \"period\": [\n            \"Periode telah ditutup.\"\n        ]\n    }\n}"
+                        }
+                    ],
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Tutup periode",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/projects/{{project_id}}/periods/{{period_id}}/close",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "projects",
+                                "{{project_id}}",
+                                "periods",
+                                "{{period_id}}",
+                                "close"
+                            ]
+                        },
+                        "description": "Mengunci target dan realisasi periode. Membuka kembali hanya bisa dari aplikasi web."
+                    },
+                    "response": [
+                        {
+                            "name": "200 Berhasil",
+                            "originalRequest": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/api/v1/projects/{{project_id}}/periods/{{period_id}}/close",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "v1",
+                                        "projects",
+                                        "{{project_id}}",
+                                        "periods",
+                                        "{{period_id}}",
+                                        "close"
+                                    ]
+                                }
+                            },
+                            "code": 200,
+                            "status": "OK",
+                            "_postman_previewlanguage": "json",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"data\": {\n        \"id\": 1,\n        \"label\": \"2026-01-07\",\n        \"start\": \"2026-01-01\",\n        \"end\": \"2026-01-07\",\n        \"target\": 5,\n        \"actual\": 3,\n        \"deviation\": -2,\n        \"measurement_count\": 1,\n        \"partial\": true,\n        \"closed\": true,\n        \"closed_at\": \"2026-11-29 21:03:47\",\n        \"measured_stages\": 1,\n        \"expected_stages\": 4,\n        \"groups\": [\n            {\n                \"id\": \"0acd3c31-d4e5-4021-8546-dbffe1ba09da\",\n                \"name\": \"Lambung\",\n                \"weight\": 100,\n                \"progress\": 3,\n                \"contribution\": 3,\n                \"items\": [\n                    {\n                        \"id\": \"f9940629-87b9-473a-914e-79dc801fc7ca\",\n                        \"name\": \"Blok A\",\n                        \"weight\": 10,\n                        \"progress\": 30,\n                        \"contribution\": 3,\n                        \"stages\": [\n                            {\n                                \"id\": \"3440f2b4-5d58-4c68-827e-19b628e30c9a\",\n                                \"name\": \"Persiapan\",\n                                \"weight\": 60,\n                                \"value\": 50\n                            },\n                            {\n                                \"id\": \"96582e52-d676-4b15-8427-764f325bb1d6\",\n                                \"name\": \"Pengecatan\",\n                                \"weight\": 40,\n                                \"value\": null\n                            }\n                        ]\n                    },\n                    {\n                        \"id\": \"59ee91b9-6348-4426-82dc-b2084060caf3\",\n                        \"name\": \"Blok B\",\n                        \"weight\": 90,\n                        \"progress\": null,\n                        \"contribution\": null,\n                        \"stages\": [\n                            {\n                                \"id\": \"3440f2b4-5d58-4c68-827e-19b628e30c9a\",\n                                \"name\": \"Persiapan\",\n                                \"weight\": 60,\n                                \"value\": null\n                            },\n                            {\n                                \"id\": \"96582e52-d676-4b15-8427-764f325bb1d6\",\n                                \"name\": \"Pengecatan\",\n                                \"weight\": 40,\n                                \"value\": null\n                            }\n                        ]\n                    }\n                ]\n            }\n        ]\n    }\n}"
+                        },
+                        {
+                            "name": "422 Periode sudah ditutup",
+                            "originalRequest": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/api/v1/projects/{{project_id}}/periods/{{period_id}}/close",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "v1",
+                                        "projects",
+                                        "{{project_id}}",
+                                        "periods",
+                                        "{{period_id}}",
+                                        "close"
+                                    ]
+                                }
+                            },
+                            "code": 422,
+                            "status": "Unprocessable Content",
+                            "_postman_previewlanguage": "json",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"Periode telah ditutup.\",\n    \"errors\": {\n        \"period\": [\n            \"Periode telah ditutup.\"\n        ]\n    }\n}"
+                        }
+                    ],
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                                ]
+                            }
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "4. Ringkasan",
+            "item": [
+                {
+                    "name": "Ringkasan proyek",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/projects/{{project_id}}/summary",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "projects",
+                                "{{project_id}}",
+                                "summary"
+                            ]
+                        },
+                        "description": "`current` adalah periode terakhir yang sudah punya realisasi; `history` untuk Kurva S. Perlu `ringkasan.view`."
+                    },
+                    "response": [
+                        {
+                            "name": "200 Berhasil",
+                            "originalRequest": {
+                                "method": "GET",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/api/v1/projects/{{project_id}}/summary",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "v1",
+                                        "projects",
+                                        "{{project_id}}",
+                                        "summary"
+                                    ]
+                                }
+                            },
+                            "code": 200,
+                            "status": "OK",
+                            "_postman_previewlanguage": "json",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"data\": {\n        \"project\": {\n            \"id\": 1,\n            \"code\": \"CONTOH-01\",\n            \"name\": \"Kapal Contoh\",\n            \"yard\": \"Galangan Contoh\",\n            \"start\": \"2026-01-01\",\n            \"end\": \"2026-12-31\"\n        },\n        \"current\": {\n            \"id\": 1,\n            \"label\": \"2026-01-07\",\n            \"start\": \"2026-01-01\",\n            \"end\": \"2026-01-07\",\n            \"target\": 5,\n            \"actual\": 3,\n            \"deviation\": -2,\n            \"measurement_count\": 1,\n            \"partial\": true,\n            \"closed\": false,\n            \"closed_at\": null\n        },\n        \"history\": [\n            {\n                \"id\": 1,\n                \"label\": \"2026-01-07\",\n                \"start\": \"2026-01-01\",\n                \"end\": \"2026-01-07\",\n                \"target\": 5,\n                \"actual\": 3,\n                \"deviation\": -2,\n                \"measurement_count\": 1,\n                \"partial\": true,\n                \"closed\": false,\n                \"closed_at\": null\n            }\n        ]\n    }\n}"
+                        }
+                    ],
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                                ]
+                            }
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "5. Selesai",
+            "item": [
+                {
+                    "name": "Logout",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/logout",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "logout"
+                            ]
+                        },
+                        "description": "Mencabut token yang sedang dipakai."
+                    },
+                    "response": [
+                        {
+                            "name": "204 Token dicabut",
+                            "originalRequest": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/api/v1/logout",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "v1",
+                                        "logout"
+                                    ]
+                                }
+                            },
+                            "code": 204,
+                            "status": "No Content",
+                            "_postman_previewlanguage": "text",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": ""
+                        }
+                    ],
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Status 204', () => pm.response.to.have.status(204));",
+                                    "pm.collectionVariables.set('token', '');"
+                                ]
+                            }
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}
