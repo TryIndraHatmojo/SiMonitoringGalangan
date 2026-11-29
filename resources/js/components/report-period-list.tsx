@@ -117,43 +117,6 @@ function deletePeriod(project: number, period: Period): void {
     }
 }
 
-export function PeriodTabs({
-    project,
-    period,
-    active,
-}: {
-    project: number;
-    period?: number;
-    active: 'realisasi' | 'periode';
-}) {
-    return (
-        <nav aria-label="Menu input progres" className="flex gap-4 border-b">
-            {(
-                [
-                    ['realisasi', 'Isi Realisasi'],
-                    ['periode', 'Kelola Periode'],
-                ] as const
-            ).map(([tab, label]) => (
-                <Link
-                    key={tab}
-                    href={workspace('input', {
-                        query: { project, period, tab },
-                    })}
-                    preserveScroll
-                    aria-current={tab === active ? 'page' : undefined}
-                    className={`-mb-px border-b-2 px-1 py-2 text-sm font-medium ${
-                        tab === active
-                            ? 'border-primary text-foreground'
-                            : 'border-transparent text-muted-foreground hover:text-foreground'
-                    }`}
-                >
-                    {label}
-                </Link>
-            ))}
-        </nav>
-    );
-}
-
 function CreatePeriodDialog({
     project,
     disabled,

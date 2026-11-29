@@ -12,7 +12,7 @@ export type Group = {
     name: string;
     items: Item[];
     stages: WorkRow[];
-    type?: 'standard' | 'construction' | null;
+    type?: "standard" | "construction" | null;
     manual_project_weight?: Weight;
     project_weight?: Weight;
     weight?: number;
@@ -67,7 +67,7 @@ export type EstimateInput = {
     exchange_rate_is_assumption: boolean;
     lines: EstimateLineInput[];
 };
-export type EstimateDraft = Omit<EstimateInput, 'lines'> & {
+export type EstimateDraft = Omit<EstimateInput, "lines"> & {
     lines: EstimateLine[];
     equivalent_idr: string | null;
     local_idr: string | null;
@@ -85,28 +85,28 @@ export type BlockProgress = Record<
 
 export const blockStatuses = {
     unmeasured: {
-        label: 'Belum diukur',
-        description: 'Belum ada realisasi yang disimpan.',
-        shape: 'fill-slate-400/45 stroke-slate-600',
-        swatch: 'border-slate-600 bg-slate-400/60',
+        label: "Belum diukur",
+        description: "Belum ada realisasi yang disimpan.",
+        shape: "fill-slate-400/45 stroke-slate-600",
+        swatch: "border-slate-600 bg-slate-400/60",
     },
     notStarted: {
-        label: 'Belum mulai',
-        description: 'Realisasi terukur 0%.',
-        shape: 'fill-red-500/45 stroke-red-700',
-        swatch: 'border-red-700 bg-red-500/60',
+        label: "Belum mulai",
+        description: "Realisasi terukur 0%.",
+        shape: "fill-red-500/45 stroke-red-700",
+        swatch: "border-red-700 bg-red-500/60",
     },
     inProgress: {
-        label: 'Dalam pengerjaan',
-        description: 'Realisasi di atas 0% dan di bawah 100%.',
-        shape: 'fill-amber-400/50 stroke-amber-600',
-        swatch: 'border-amber-600 bg-amber-400/70',
+        label: "Dalam pengerjaan",
+        description: "Realisasi di atas 0% dan di bawah 100%.",
+        shape: "fill-amber-400/50 stroke-amber-600",
+        swatch: "border-amber-600 bg-amber-400/70",
     },
     done: {
-        label: 'Selesai',
-        description: 'Realisasi 100%.',
-        shape: 'fill-green-500/45 stroke-green-700',
-        swatch: 'border-green-700 bg-green-500/60',
+        label: "Selesai",
+        description: "Realisasi 100%.",
+        shape: "fill-green-500/45 stroke-green-700",
+        swatch: "border-green-700 bg-green-500/60",
     },
 };
 
@@ -114,14 +114,14 @@ export function blockStatusOf(
     progress: number | null | undefined,
 ): keyof typeof blockStatuses {
     if (progress == null) {
-        return 'unmeasured';
+        return "unmeasured";
     }
 
     if (progress <= 0) {
-        return 'notStarted';
+        return "notStarted";
     }
 
-    return progress >= 100 ? 'done' : 'inProgress';
+    return progress >= 100 ? "done" : "inProgress";
 }
 
 export type Monitoring = {
@@ -129,7 +129,7 @@ export type Monitoring = {
     blocks: MapBlock[];
     blockAreas: BlockAreas;
     blockStatus: BlockProgress;
-    projects: Pick<Ship, 'name' | 'id'>[];
+    projects: Pick<Ship, "name" | "id">[];
     project: Ship | null;
     draft: Group[];
     estimate: EstimateDraft | null;
@@ -139,7 +139,6 @@ export type Monitoring = {
     bac: string | null;
     revision: number;
     section: string;
-    tab: 'realisasi' | 'periode';
     period: Period | null;
     history: Period[];
     report: {
@@ -150,31 +149,32 @@ export type Monitoring = {
     };
 };
 export const sections = {
-    ringkasan: 'Ringkasan',
-    estimasi: 'Engineering Estimate',
-    wbs: 'Struktur Pekerjaan dan Pengukuran Progres',
-    builder: 'Form Builder',
-    peta: 'Peta Blok',
-    input: 'Input Progres',
-    baru: 'Buat proyek',
+    ringkasan: "Ringkasan",
+    estimasi: "Engineering Estimate",
+    wbs: "Struktur Pekerjaan dan Pengukuran Progres",
+    builder: "Form Builder",
+    peta: "Pemetaan blok kapal",
+    rencana: "Perencanaan Progres S-Curve",
+    input: "Realisasi Progres S-Curve",
+    baru: "Buat proyek",
 };
 export function money(
     value: string | null | undefined,
-    currency: 'IDR' | 'USD' = 'IDR',
+    currency: "IDR" | "USD" = "IDR",
 ) {
     if (value == null) {
-        return '—';
+        return "—";
     }
 
-    const [whole, fraction = '00'] = value.split('.');
-    const formatted = new Intl.NumberFormat('id-ID').format(BigInt(whole));
-    return (currency === 'IDR' ? 'Rp' : 'US$') + formatted + ',' + fraction;
+    const [whole, fraction = "00"] = value.split(".");
+    const formatted = new Intl.NumberFormat("id-ID").format(BigInt(whole));
+    return (currency === "IDR" ? "Rp" : "US$") + formatted + "," + fraction;
 }
 
-export function percent(value: Weight | undefined, unit = '%', precision = 2) {
+export function percent(value: Weight | undefined, unit = "%", precision = 2) {
     return value == null
-        ? 'Belum ada data'
-        : Number(value).toLocaleString('id-ID', {
+        ? "Belum ada data"
+        : Number(value).toLocaleString("id-ID", {
               minimumFractionDigits: 2,
               maximumFractionDigits: precision,
           }) + unit;

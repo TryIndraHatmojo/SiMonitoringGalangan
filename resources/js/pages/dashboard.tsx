@@ -9,7 +9,6 @@ import { Input } from '@/components/ui/input';
 import { History } from '@/components/progress-history';
 import {
     DateField,
-    PeriodTabs,
     ReportPeriodList,
     reopenPeriod,
 } from '@/components/report-period-list';
@@ -275,8 +274,6 @@ function WorkDetail({
 export default function Dashboard(props: Monitoring) {
     const { project, projects, section, period, revision, history, report } =
         props;
-    const managingPeriods = section === 'input' && props.tab === 'periode';
-    const tab = managingPeriods ? 'periode' : 'realisasi';
     const PeriodFrame = section === 'input' ? 'section' : 'div';
     const { errors } = usePage().props;
     const pageErrors = Object.entries(errors).filter(
@@ -358,14 +355,7 @@ export default function Dashboard(props: Monitoring) {
                     />
                 ) : (
                     <>
-                        {section === 'input' && (
-                            <PeriodTabs
-                                project={project.id}
-                                period={period?.id}
-                                active={tab}
-                            />
-                        )}
-                        {managingPeriods ? (
+                        {section === 'rencana' ? (
                             <ReportPeriodList
                                 key={project.id}
                                 project={project.id}
@@ -384,14 +374,13 @@ export default function Dashboard(props: Monitoring) {
                                         </p>
                                         <Button asChild>
                                             <Link
-                                                href={workspace('input', {
+                                                href={workspace('rencana', {
                                                     query: {
                                                         project: project.id,
-                                                        tab: 'periode',
                                                     },
                                                 })}
                                             >
-                                                Buka Kelola Periode
+                                                Buka Perencanaan Progres
                                             </Link>
                                         </Button>
                                     </section>

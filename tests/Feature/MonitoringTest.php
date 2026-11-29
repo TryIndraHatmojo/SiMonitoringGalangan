@@ -222,7 +222,8 @@ class MonitoringTest extends TestCase
         $this->put(route('projects.structure', $project), ['groups' => [$group], 'publish' => true])->assertSessionHasNoErrors();
         $create = route('projects.period', $project);
         $this->post($create, ['start' => '2026-01-01', 'end' => '2026-01-07'])->assertSessionHasNoErrors();
-        $this->post($create, ['start' => '2026-01-08', 'end' => '2026-01-14'])->assertSessionHasNoErrors();
+        $created = $this->post($create, ['start' => '2026-01-08', 'end' => '2026-01-14'])->assertSessionHasNoErrors();
+        $created->assertRedirectToRoute('workspace', ['section' => 'rencana', 'project' => $project, 'period' => DB::table('report_periods')->where('end', '2026-01-14')->value('id')]);
         $period = DB::table('report_periods')->where('end', '2026-01-07')->value('id');
         $update = route('projects.update', [$project, $period]);
         $destroy = route('projects.periods.destroy', [$project, $period]);
@@ -238,10 +239,8 @@ class MonitoringTest extends TestCase
             ->where('history.0.measurement_count', 1)
             ->where('history.1.measurement_count', 0));
 
-        foreach (['periode' => 'periode', 'asing' => 'realisasi', '' => 'realisasi'] as $query => $tab) {
-            $this->get(route('workspace', ['section' => 'input', 'project' => $project, 'tab' => $query]))
-                ->assertInertia(fn (Assert $page) => $page->where('tab', $tab));
-        }
+        $this->get(route('workspace', ['section' => 'rencana', 'project' => $project]))
+            ->assertInertia(fn (Assert $page) => $page->where('section', 'rencana')->has('history', 2));
 
         $this->patch($update, ['close' => true])->assertSessionHasNoErrors();
         $this->delete($destroy)->assertSessionHasErrors('period');
@@ -251,7 +250,7 @@ class MonitoringTest extends TestCase
 
         $this->actingAs(User::factory()->create())->delete($destroy)->assertNotFound();
         $this->actingAs($owner)->delete($destroy)
-            ->assertRedirectToRoute('workspace', ['section' => 'input', 'project' => $project, 'tab' => 'periode']);
+            ->assertRedirectToRoute('workspace', ['section' => 'rencana', 'project' => $project]);
         $this->assertDatabaseMissing('report_periods', ['id' => $period]);
         $this->assertDatabaseMissing('measurements', ['period_id' => $period]);
         $this->assertDatabaseCount('report_periods', 1);

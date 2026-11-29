@@ -10,7 +10,7 @@ Route::get('/', fn (Request $request): RedirectResponse => redirect()->route(
 ))->name('home');
 Route::middleware(['auth', 'verified'])->controller(MonitoringController::class)->group(function () {
     Route::get('dashboard', 'index')->name('dashboard');
-    Route::get('monitoring/{section}', 'index')->whereIn('section', ['ringkasan', 'estimasi', 'wbs', 'builder', 'input', 'baru', 'peta'])->name('workspace');
+    Route::get('monitoring/{section}', 'index')->whereIn('section', ['ringkasan', 'estimasi', 'wbs', 'builder', 'rencana', 'input', 'baru', 'peta'])->name('workspace');
     Route::get('monitoring/templates/form-builder', 'downloadFormBuilderTemplate')->name('projects.formBuilderTemplate');
     Route::get('monitoring/templates/form-builder/example', 'downloadFormBuilderExample')->name('projects.formBuilderExample');
     Route::post('projects', 'store')->name('projects.store');

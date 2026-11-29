@@ -42,7 +42,7 @@ export function ShipSideView({
                         className="font-medium text-primary underline"
                         href={workspace('peta', { query: { project } })}
                     >
-                        Buka Peta Blok
+                        Buka Pemetaan blok kapal
                     </Link>
                 </p>
             ) : (

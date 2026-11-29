@@ -1,14 +1,15 @@
-import { Link, usePage } from '@inertiajs/react';
+import { Link, usePage } from "@inertiajs/react";
 import {
     Calculator,
+    CalendarRange,
     ChartNoAxesCombined,
     Layers,
     ListChecks,
     PanelsTopLeft,
     Ship,
     Map as MapIcon,
-} from 'lucide-react';
-import { NavUser } from '@/components/nav-user';
+} from "lucide-react";
+import { NavUser } from "@/components/nav-user";
 import {
     Sidebar,
     SidebarHeader,
@@ -17,19 +18,20 @@ import {
     SidebarMenu,
     SidebarMenuButton,
     SidebarMenuItem,
-} from '@/components/ui/sidebar';
-import { dashboard, workspace } from '@/routes';
-import { sections, type Monitoring } from '@/types/monitoring';
+} from "@/components/ui/sidebar";
+import { dashboard, workspace } from "@/routes";
+import { sections, type Monitoring } from "@/types/monitoring";
 
 export function AppSidebar() {
     const { name, project, section, period } = usePage<Monitoring>().props;
     const links = [
-        ['ringkasan', ChartNoAxesCombined],
-        ['builder', PanelsTopLeft],
-        ['peta', MapIcon],
-        ['estimasi', Calculator],
-        ['wbs', Layers],
-        ['input', ListChecks],
+        ["ringkasan", ChartNoAxesCombined],
+        ["builder", PanelsTopLeft],
+        ["estimasi", Calculator],
+        ["peta", MapIcon],
+        ["wbs", Layers],
+        ["rencana", CalendarRange],
+        ["input", ListChecks],
     ] as const;
     return (
         <Sidebar collapsible="icon">
@@ -56,8 +58,8 @@ export function AppSidebar() {
                             <SidebarMenuButton
                                 asChild
                                 className={
-                                    id === 'wbs'
-                                        ? 'h-auto min-h-8 py-1.5'
+                                    ["wbs", "rencana", "input"].includes(id)
+                                        ?"h-auto min-h-8 py-1.5"
                                         : undefined
                                 }
                                 isActive={id === section}
