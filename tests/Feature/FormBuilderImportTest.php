@@ -118,7 +118,7 @@ class FormBuilderImportTest extends TestCase
             $group['stages'] = [['id' => (string) Str::uuid(), 'name' => 'Pemasangan selesai', 'weight' => 100]];
         }
         unset($group);
-        $this->from($builder)->put(route('projects.structure', $project), ['groups' => $groups, 'publish' => true])
+        $this->from($builder)->put(route('projects.formBuilder.update', $project), ['groups' => $groups, 'publish' => true])
             ->assertSessionHasNoErrors();
         $this->assertDatabaseHas('engineering_estimates', ['project_id' => $project, 'revision' => 2, 'bac_idr' => '300.00']);
         $this->assertDatabaseHas('report_periods', ['id' => $period, 'baseline_id' => $existingBaseline]);
@@ -191,7 +191,7 @@ class FormBuilderImportTest extends TestCase
         $file = $this->validWorkbook();
         $token = $this->preview($project, $file)->assertOk()->json('preview_token');
         $group = ['id' => (string) Str::uuid(), 'name' => 'Draft yang dibuat manual', 'items' => [], 'stages' => []];
-        $this->put(route('projects.structure', $project), ['groups' => [$group]])->assertSessionHasNoErrors();
+        $this->put(route('projects.formBuilder.update', $project), ['groups' => [$group]])->assertSessionHasNoErrors();
 
         $this->applyImport($project, $file, $token)->assertSessionHasErrors('file');
 
@@ -203,8 +203,9 @@ class FormBuilderImportTest extends TestCase
     {
         $project = $this->createProject();
         $file = $this->validWorkbook();
-        $this->put(route('projects.estimate.update', $project), [
-            'lines' => [], 'exchange_rate_is_assumption' => true, 'exchange_rate_idr_per_usd' => '18050',
+        $this->put(route('projects.formBuilder.update', $project), [
+            'groups' => [],
+            'estimate' => ['lines' => [], 'exchange_rate_is_assumption' => true, 'exchange_rate_idr_per_usd' => '18050'],
         ])->assertSessionHasNoErrors();
 
         $this->preview($project, $file)->assertUnprocessable()->assertJsonValidationErrors('file');
@@ -322,7 +323,7 @@ class FormBuilderImportTest extends TestCase
         $groups = json_decode(DB::table('projects')->where('id', $project)->value('draft'), true, flags: JSON_THROW_ON_ERROR);
         $this->assertSame(['Fabrikasi', 'Instalasi'], array_column($groups[0]['stages'], 'name'));
         $this->assertSame([33.333333, 66.666667], array_column($groups[0]['stages'], 'weight'));
-        $this->put(route('projects.structure', $project), ['groups' => $groups, 'publish' => true])
+        $this->put(route('projects.formBuilder.update', $project), ['groups' => $groups, 'publish' => true])
             ->assertSessionHasNoErrors();
         $this->assertDatabaseCount('baselines', 1);
     }

@@ -83,6 +83,18 @@ export type BlockProgress = Record<
     { progress: number; period_label: string }
 >;
 
+export function constructionBlocks(groups: Group[]): MapBlock[] {
+    return groups
+        .filter((group) => group.type === "construction")
+        .flatMap((group) =>
+            group.items.map((item) => ({
+                id: item.id,
+                name: item.name ?? "",
+                group: group.name ?? "",
+            })),
+        );
+}
+
 export const blockStatuses = {
     unmeasured: {
         label: "Belum diukur",
@@ -150,10 +162,8 @@ export type Monitoring = {
 };
 export const sections = {
     ringkasan: "Ringkasan",
-    estimasi: "Engineering Estimate",
     wbs: "Struktur Pekerjaan dan Pengukuran Progres",
     builder: "Form Builder",
-    peta: "Pemetaan blok kapal",
     rencana: "Perencanaan Progres S-Curve",
     input: "Realisasi Progres S-Curve",
     baru: "Buat proyek",

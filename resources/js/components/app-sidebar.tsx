@@ -1,13 +1,11 @@
 import { Link, usePage } from "@inertiajs/react";
 import {
-    Calculator,
     CalendarRange,
     ChartNoAxesCombined,
     Layers,
     ListChecks,
     PanelsTopLeft,
     Ship,
-    Map as MapIcon,
 } from "lucide-react";
 import { NavUser } from "@/components/nav-user";
 import {
@@ -27,8 +25,6 @@ export function AppSidebar() {
     const links = [
         ["ringkasan", ChartNoAxesCombined],
         ["builder", PanelsTopLeft],
-        ["estimasi", Calculator],
-        ["peta", MapIcon],
         ["wbs", Layers],
         ["rencana", CalendarRange],
         ["input", ListChecks],

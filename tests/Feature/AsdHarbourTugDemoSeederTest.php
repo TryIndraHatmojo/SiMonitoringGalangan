@@ -71,7 +71,7 @@ class AsdHarbourTugDemoSeederTest extends TestCase
                 ->where('history.14.actual', null)
                 ->where('history.15.actual', null));
 
-        $this->get(route('workspace', ['section' => 'estimasi', 'project' => $project->id]))
+        $this->get(route('workspace', ['section' => 'builder', 'project' => $project->id]))
             ->assertInertia(fn (Assert $page) => $page
                 ->has('estimate.lines', 310)
                 ->missing('estimate.source_reference')

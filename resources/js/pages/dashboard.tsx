@@ -1,7 +1,6 @@
 import { Form, Head, Link, router, usePage } from '@inertiajs/react';
 import { useId, useState } from 'react';
-import { BlockMapEditor } from '@/components/block-map-editor';
-import { EstimateEditor } from '@/components/estimate-editor';
+import { FormBuilderWorkspace } from '@/components/form-builder-workspace';
 import { ShipSideView } from '@/components/ship-side-view';
 import { Button } from '@/components/ui/button';
 import { Combobox } from '@/components/ui/combobox';
@@ -12,7 +11,6 @@ import {
     ReportPeriodList,
     reopenPeriod,
 } from '@/components/report-period-list';
-import { WbsEditor } from '@/components/wbs-editor';
 import { workspace } from '@/routes';
 import { store, edit, update } from '@/routes/projects';
 import {
@@ -109,11 +107,7 @@ function WorkDetail({
     const itemLabel = construction ? 'Nama blok' : 'Item pekerjaan';
     const canEdit = editing && period !== null && !period.closed_at;
     if (!group || !item)
-        return (
-            <section>
-                Publish Form Builder untuk membuka pekerjaan.
-            </section>
-        );
+        return <section>Publish Form Builder untuk membuka pekerjaan.</section>;
     return (
         <>
             <section>
@@ -312,7 +306,7 @@ export default function Dashboard(props: Monitoring) {
                         </span>
                     )}
                 </header>
-                {section !== 'estimasi' && pageErrors.length > 0 && (
+                {section !== 'builder' && pageErrors.length > 0 && (
                     <div
                         role="alert"
                         className="rounded border border-destructive/30 bg-destructive/10 p-3 text-destructive-foreground"
@@ -326,32 +320,17 @@ export default function Dashboard(props: Monitoring) {
                 )}
                 {create ? (
                     <ProjectForm projects={projects} />
-                ) : section === 'estimasi' ? (
-                    <EstimateEditor
-                        key={project.id}
-                        project={project.id}
-                        estimate={props.estimate}
-                        groups={props.draft}
-                        period={period?.id}
-                    />
                 ) : section === 'builder' ? (
-                    <WbsEditor
+                    <FormBuilderWorkspace
                         key={project.id}
                         project={project.id}
                         draft={props.draft}
-                        revision={revision}
-                        hasEstimate={props.hasEstimate}
+                        estimate={props.estimate}
                         estimateWeights={props.estimateWeights}
                         canImportFormBuilder={props.canImportFormBuilder}
-                        blockAreas={props.blockAreas}
-                    />
-                ) : section === 'peta' ? (
-                    <BlockMapEditor
-                        key={project.id}
-                        project={project.id}
                         sideView={props.sideView}
-                        blocks={props.blocks}
-                        areas={props.blockAreas}
+                        blockAreas={props.blockAreas}
+                        revision={revision}
                     />
                 ) : (
                     <>

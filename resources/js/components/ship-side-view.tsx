@@ -40,7 +40,9 @@ export function ShipSideView({
                         : 'Belum ada gambar side view. '}
                     <Link
                         className="font-medium text-primary underline"
-                        href={workspace('peta', { query: { project } })}
+                        href={workspace('builder', {
+                            query: { project, tab: 'peta' },
+                        })}
                     >
                         Buka Pemetaan blok kapal
                     </Link>

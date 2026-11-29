@@ -1,12 +1,8 @@
-import { Link, useForm } from '@inertiajs/react';
 import { useEffect, useRef, useState } from 'react';
-import type { FormEvent } from 'react';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { Combobox } from '@/components/ui/combobox';
 import { Input } from '@/components/ui/input';
-import { workspace } from '@/routes';
-import { update } from '@/routes/projects/estimate';
 import { money } from '@/types/monitoring';
 import type {
     EstimateDraft,
@@ -25,7 +21,7 @@ const LINE_FIELDS = [
 
 const PAGE_SIZE = 25;
 
-function draftInput(estimate: EstimateDraft | null): EstimateInput {
+export function draftInput(estimate: EstimateDraft | null): EstimateInput {
     return {
         exchange_rate_idr_per_usd: trimDecimal(
             estimate?.exchange_rate_idr_per_usd,
@@ -62,20 +58,39 @@ function mappingKey(line: EstimateLineInput) {
 }
 
 export function EstimateEditor({
-    project,
-    estimate,
+    value,
+    onChange,
+    saved,
+    changed,
+    errors,
+    onClearErrors,
     groups,
-    period,
+    onOpenWbs,
 }: {
-    project: number;
-    estimate: EstimateDraft | null;
+    value: EstimateInput;
+    onChange: (value: EstimateInput) => void;
+    saved: EstimateDraft | null;
+    changed: boolean;
+    errors: Partial<Record<string, string>>;
+    onClearErrors: () => void;
     groups: Group[];
-    period?: number;
+    onOpenWbs: () => void;
 }) {
-    const form = useForm<EstimateInput>(() => draftInput(estimate));
     const nextId = useRef(-1);
     const lineEditor = useRef<HTMLFieldSetElement>(null);
     const [editing, setEditing] = useState<number | null>(null);
+    const [seenErrors, setSeenErrors] = useState(errors);
+    // A rejected save opens the first line that needs fixing.
+    if (errors !== seenErrors) {
+        setSeenErrors(errors);
+        const path = Object.keys(errors).find((key) =>
+            /^estimate\.lines\.\d+\./.test(key),
+        );
+        const line = path ? value.lines[Number(path.split('.')[2])] : undefined;
+        if (line) {
+            setEditing(line.id);
+        }
+    }
     useEffect(() => {
         if (editing !== null) {
             lineEditor.current?.focus();
@@ -84,7 +99,7 @@ export function EstimateEditor({
     const [search, setSearch] = useState('');
     const [filter, setFilter] = useState('');
     const [page, setPage] = useState(0);
-    const draftById = new Map(estimate?.lines.map((line) => [line.id, line]));
+    const draftById = new Map(saved?.lines.map((line) => [line.id, line]));
     const targets = new Map<
         string,
         { name: string; group: Group; isGroup: boolean }
@@ -106,7 +121,7 @@ export function EstimateEditor({
             }
         }
     }
-    const rows = form.data.lines
+    const rows = value.lines
         .map((line, index) => ({
             line,
             index,
@@ -124,14 +139,21 @@ export function EstimateEditor({
         );
     const lastPage = Math.max(0, Math.ceil(rows.length / PAGE_SIZE) - 1);
     const currentPage = Math.min(page, lastPage);
-    const editingIndex = form.data.lines.findIndex(({ id }) => id === editing);
-    const editingLine = form.data.lines[editingIndex];
+    const editingIndex = value.lines.findIndex(({ id }) => id === editing);
+    const editingLine = value.lines[editingIndex];
     const editingTarget = editingLine ? mappingKey(editingLine) : '';
 
+    function setField<Key extends keyof EstimateInput>(
+        key: Key,
+        field: EstimateInput[Key],
+    ) {
+        onChange({ ...value, [key]: field });
+    }
+
     function changeLine(patch: Partial<EstimateLineInput>) {
-        form.setData(
+        setField(
             'lines',
-            form.data.lines.map((line) =>
+            value.lines.map((line) =>
                 line.id === editing ? { ...line, ...patch } : line,
             ),
         );
@@ -139,8 +161,8 @@ export function EstimateEditor({
 
     function addLine() {
         const id = nextId.current--;
-        form.setData('lines', [
-            ...form.data.lines,
+        setField('lines', [
+            ...value.lines,
             {
                 id,
                 description: '',
@@ -156,98 +178,63 @@ export function EstimateEditor({
         setEditing(id);
     }
 
-    function save(event: FormEvent<HTMLFormElement>) {
-        event.preventDefault();
-        form.transform((data) => ({
-            ...data,
-            lines: data.lines.map((line) => ({
-                ...line,
-                id: line.id > 0 ? line.id : null,
-            })),
-        }));
-        form.put(update.url(project), {
-            preserveScroll: true,
-            onSuccess: ({ props }) => {
-                const saved = draftInput(
-                    props.estimate as EstimateDraft | null,
-                );
-                form.setData(saved);
-                form.setDefaults(saved);
-                setEditing(null);
-            },
-            onError: (errors) => {
-                const path = Object.keys(errors).find((key) =>
-                    /^lines\.\d+\./.test(key),
-                );
-                const index = path ? Number(path.split('.')[1]) : -1;
-                if (form.data.lines[index]) {
-                    setEditing(form.data.lines[index].id);
-                }
-            },
-        });
-    }
-
     return (
-        <form onSubmit={save} className="grid min-w-0 gap-4" noValidate>
+        <div className="grid min-w-0 gap-4">
             <section>
                 <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
                         <h2>Kurs estimasi</h2>
                         <p>Anggaran dasar dihitung sebelum profit galangan.</p>
                     </div>
-                    <Button
-                        type="submit"
-                        disabled={form.processing || !form.isDirty}
-                    >
-                        {form.processing ? 'Menyimpan…' : 'Simpan draft EE'}
-                    </Button>
                 </div>
-                <fieldset disabled={form.processing}>
+                <div>
                     <div className="mt-3 grid gap-3 sm:grid-cols-2">
                         <label>
                             Kurs (Rp per USD)
                             <Input
                                 inputMode="decimal"
-                                value={
-                                    form.data.exchange_rate_idr_per_usd ?? ''
-                                }
+                                value={value.exchange_rate_idr_per_usd ?? ''}
                                 aria-invalid={
-                                    !!form.errors.exchange_rate_idr_per_usd
+                                    !!errors[
+                                        'estimate.exchange_rate_idr_per_usd'
+                                    ]
                                 }
                                 onChange={(event) =>
-                                    form.setData(
+                                    setField(
                                         'exchange_rate_idr_per_usd',
                                         event.target.value.replace(',', '.'),
                                     )
                                 }
                             />
                             <InputError
-                                message={form.errors.exchange_rate_idr_per_usd}
+                                message={
+                                    errors['estimate.exchange_rate_idr_per_usd']
+                                }
                             />
                         </label>
                         <label>
                             Tanggal kurs
                             <Input
                                 type="date"
-                                value={form.data.exchange_rate_date ?? ''}
+                                value={value.exchange_rate_date ?? ''}
                                 onChange={(event) =>
-                                    form.setData(
+                                    setField(
                                         'exchange_rate_date',
                                         event.target.value,
                                     )
                                 }
                             />
                             <InputError
-                                message={form.errors.exchange_rate_date}
+                                message={errors['estimate.exchange_rate_date']}
                             />
                         </label>
                     </div>
                     <label className="mt-4 flex items-center gap-2">
                         <input
                             type="checkbox"
-                            checked={form.data.exchange_rate_is_assumption}
+                            checked={value.exchange_rate_is_assumption}
                             onChange={(event) =>
-                                form.setData(
+                                setField(
                                     'exchange_rate_is_assumption',
                                     event.target.checked,
                                 )
@@ -256,16 +243,16 @@ export function EstimateEditor({
                         Kurs masih asumsi
                     </label>
                     <InputError
-                        message={form.errors.exchange_rate_is_assumption}
+                        message={errors['estimate.exchange_rate_is_assumption']}
                     />
-                </fieldset>
+                </div>
                 <div className="mt-4 grid gap-3 border-t pt-4 sm:grid-cols-3">
                     {[
-                        ['Subtotal lokal', money(estimate?.local_idr)],
-                        ['Subtotal impor', money(estimate?.import_usd, 'USD')],
+                        ['Subtotal lokal', money(saved?.local_idr)],
+                        ['Subtotal impor', money(saved?.import_usd, 'USD')],
                         [
                             'Ekuivalen rupiah (BAC)',
-                            money(estimate?.equivalent_idr),
+                            money(saved?.equivalent_idr),
                         ],
                     ].map(([label, value]) => (
                         <div key={label}>
@@ -279,51 +266,36 @@ export function EstimateEditor({
                     ))}
                 </div>
                 <div aria-live="polite">
-                    {form.hasErrors && (
-                        <p role="alert">
-                            Periksa isian estimasi yang ditandai.
-                        </p>
-                    )}
-                    {form.isDirty && (
+                    {changed && (
                         <p>Jumlah diperbarui setelah draft disimpan.</p>
-                    )}
-                    {form.recentlySuccessful && !form.isDirty && (
-                        <p>Draft EE tersimpan.</p>
                     )}
                 </div>
             </section>
             <section className="min-w-0">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                     <h2>Rincian biaya</h2>
-                    <Button
-                        type="button"
-                        variant="outline"
-                        onClick={addLine}
-                        disabled={form.processing}
-                    >
+                    <Button type="button" variant="outline" onClick={addLine}>
                         Tambah baris
                     </Button>
                 </div>
                 {groups.length === 0 && (
                     <p>
                         Buat struktur pekerjaan di{' '}
-                        <Link
+                        <button
+                            type="button"
                             className="underline"
-                            href={workspace('builder', {
-                                query: { project, period },
-                            })}
+                            onClick={onOpenWbs}
                         >
-                            Form Builder
-                        </Link>{' '}
+                            Struktur Pekerjaan (WBS)
+                        </button>{' '}
                         untuk memetakan biaya.
                     </p>
                 )}
-                <InputError message={form.errors.lines} />
+                <InputError message={errors['estimate.lines']} />
                 {editingLine && (
                     <fieldset
                         ref={lineEditor}
                         tabIndex={-1}
-                        disabled={form.processing}
                         className="my-4 rounded-lg border p-4"
                     >
                         <legend className="px-2 text-sm font-semibold">
@@ -332,7 +304,9 @@ export function EstimateEditor({
                         <div className="grid gap-3 sm:grid-cols-2">
                             {LINE_FIELDS.map(([key, label, mode]) => {
                                 const error =
-                                    form.errors[`lines.${editingIndex}.${key}`];
+                                    errors[
+                                        `estimate.lines.${editingIndex}.${key}`
+                                    ];
                                 return (
                                     <label key={key}>
                                         {label}
@@ -409,11 +383,11 @@ export function EstimateEditor({
                                 />
                                 <InputError
                                     message={
-                                        form.errors[
-                                            `lines.${editingIndex}.wbs_item_id`
+                                        errors[
+                                            `estimate.lines.${editingIndex}.wbs_item_id`
                                         ] ??
-                                        form.errors[
-                                            `lines.${editingIndex}.wbs_group_id`
+                                        errors[
+                                            `estimate.lines.${editingIndex}.wbs_group_id`
                                         ]
                                     }
                                 />
@@ -446,13 +420,13 @@ export function EstimateEditor({
                                 type="button"
                                 variant="ghost"
                                 onClick={() => {
-                                    form.setData(
+                                    setField(
                                         'lines',
-                                        form.data.lines.filter(
+                                        value.lines.filter(
                                             (line) => line.id !== editing,
                                         ),
                                     );
-                                    form.clearErrors();
+                                    onClearErrors();
                                     setEditing(null);
                                 }}
                             >
@@ -539,7 +513,6 @@ export function EstimateEditor({
                                                 type="button"
                                                 variant="ghost"
                                                 size="sm"
-                                                disabled={form.processing}
                                                 onClick={() =>
                                                     setEditing(line.id)
                                                 }
@@ -558,7 +531,7 @@ export function EstimateEditor({
                     </table>
                     {rows.length === 0 && (
                         <p>
-                            {form.data.lines.length
+                            {value.lines.length
                                 ? 'Tidak ada baris yang cocok.'
                                 : 'Belum ada rincian biaya.'}
                         </p>
@@ -592,6 +565,6 @@ export function EstimateEditor({
                     </div>
                 )}
             </section>
-        </form>
+        </div>
     );
 }

@@ -18,7 +18,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { money } from '@/types/monitoring';
-import type { Group } from '@/types/monitoring';
+import type { Monitoring } from '@/types/monitoring';
 
 type ImportPreview = {
     preview_token: string;
@@ -45,7 +45,7 @@ export function FormBuilderImport({
 }: {
     project: number;
     disabled: boolean;
-    onImported: (groups: Group[]) => void;
+    onImported: (props: Monitoring) => void;
 }) {
     const [open, setOpen] = useState(false);
     const [preview, setPreview] = useState<ImportPreview | null>(null);
@@ -91,7 +91,7 @@ export function FormBuilderImport({
                     errorBag: 'formBuilderImport',
                     onStart: () => setApplying(true),
                     onSuccess: (page) => {
-                        onImported(page.props.draft as Group[]);
+                        onImported(page.props as unknown as Monitoring);
                         setOpen(false);
                         clearImport();
                     },

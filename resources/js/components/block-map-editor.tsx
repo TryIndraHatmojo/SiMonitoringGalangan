@@ -1,14 +1,12 @@
-import { Form, Link, router } from '@inertiajs/react';
+import { Form, router } from '@inertiajs/react';
 import { Redo2, Trash2, Undo2 } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { BlockMapCanvas } from '@/components/block-map-canvas';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { Combobox } from '@/components/ui/combobox';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
-import { workspace } from '@/routes';
-import { update as updateArea } from '@/routes/projects/blockAreas';
 import { destroy, store } from '@/routes/projects/sideView';
 import type { BlockAreas, MapBlock, Point, SideView } from '@/types/monitoring';
 
@@ -43,33 +41,55 @@ export function BlockMapEditor({
     sideView,
     blocks,
     areas,
+    onChange,
+    onImageDeleted,
+    onPendingChange,
+    requested,
 }: {
     project: number;
     sideView: SideView | null;
     blocks: MapBlock[];
     areas: BlockAreas;
+    onChange: (areas: BlockAreas) => void;
+    onImageDeleted: () => void;
+    /** Reports an area that is being edited but not applied yet. */
+    onPendingChange: (pending: boolean) => void;
+    /** A new `id` opens `block` for editing. */
+    requested: { id: number; block: string | null };
 }) {
     const [editing, setEditing] = useState<Editing | null>(() => {
-        const requested = new URLSearchParams(
-            typeof window === 'undefined' ? '' : window.location.search,
-        ).get('block');
-        const block = blocks.find((block) => block.id === requested);
+        const block = blocks.find((block) => block.id === requested.block);
 
         return block ? editingFor(block.id, areas) : null;
     });
+    const [handled, setHandled] = useState(requested.id);
     const [selected, setSelected] = useState<number | null>(null);
     const [focus, setFocus] = useState(() => ({
         request: 0,
         points: editing?.previous ? areas[editing.previous] : undefined,
     }));
     const [fullscreen, setFullscreen] = useState(false);
-    const [busy, setBusy] = useState(false);
-    const [error, setError] = useState('');
     const names = new Map(blocks.map((block) => [block.id, block.name]));
     const dirty =
         editing !== null &&
         (editing.past.length > 0 ||
             (editing.previous !== null && editing.item !== editing.previous));
+
+    useEffect(() => onPendingChange(dirty), [dirty, onPendingChange]);
+
+    // An area with unapplied changes stays open instead of being replaced.
+    if (handled !== requested.id) {
+        setHandled(requested.id);
+        if (requested.block && !dirty) {
+            const block = requested.block;
+            setEditing(editingFor(block, areas));
+            setSelected(null);
+            setFocus((current) => ({
+                request: current.request + 1,
+                points: areas[block],
+            }));
+        }
+    }
 
     /** Switch to another area, asking first when changes would be lost. */
     function open(next: Editing | null) {
@@ -84,7 +104,6 @@ export function BlockMapEditor({
 
         setEditing(next);
         setSelected(null);
-        setError('');
 
         return true;
     }
@@ -148,24 +167,7 @@ export function BlockMapEditor({
         setSelected(null);
     }
 
-    function send(data: {
-        item: string;
-        previous?: string | null;
-        points: Point[] | null;
-    }) {
-        router.put(updateArea.url(project), data, {
-            preserveScroll: true,
-            onStart: () => {
-                setBusy(true);
-                setError('');
-            },
-            onSuccess: () => setEditing(null),
-            onError: (errors) => setError(Object.values(errors)[0] ?? ''),
-            onFinish: () => setBusy(false),
-        });
-    }
-
-    function save() {
+    function apply() {
         if (!editing) {
             return;
         }
@@ -180,11 +182,20 @@ export function BlockMapEditor({
             return;
         }
 
-        send({
-            item: editing.item,
-            previous: editing.previous,
-            points: editing.points,
-        });
+        const next = { ...areas };
+        if (editing.previous) {
+            delete next[editing.previous];
+        }
+        next[editing.item] = editing.points;
+        onChange(next);
+        setEditing(null);
+    }
+
+    function removeArea(block: string) {
+        const next = { ...areas };
+        delete next[block];
+        onChange(next);
+        setEditing(null);
     }
 
     const upload = (
@@ -192,7 +203,8 @@ export function BlockMapEditor({
             <h2>Gambar side view kapal</h2>
             <p>
                 Unggah satu gambar side view penuh kapal. Format PNG, JPG, atau
-                WEBP, maksimal 10 MB.
+                WEBP, maksimal 10 MB. Gambar langsung tersimpan saat diunggah
+                atau dihapus.
             </p>
             <Form
                 {...store.form(project)}
@@ -226,7 +238,10 @@ export function BlockMapEditor({
                                     ) {
                                         router.delete(destroy.url(project), {
                                             preserveScroll: true,
-                                            onSuccess: () => setEditing(null),
+                                            onSuccess: () => {
+                                                setEditing(null);
+                                                onImageDeleted();
+                                            },
                                         });
                                     }
                                 }}
@@ -267,15 +282,8 @@ export function BlockMapEditor({
                 <h2>Petakan area blok</h2>
                 {!blocks.length && (
                     <p>
-                        Belum ada blok tersimpan. Buat kelompok Konstruksi dan
-                        daftar blok di{' '}
-                        <Link
-                            className="underline"
-                            href={workspace('builder', { query: { project } })}
-                        >
-                            Form Builder
-                        </Link>
-                        .
+                        Belum ada blok. Buat kelompok Konstruksi dan daftar blok
+                        di tab Struktur Pekerjaan (WBS).
                     </p>
                 )}
                 <div className="mb-3 flex flex-wrap items-end gap-2">
@@ -309,13 +317,12 @@ export function BlockMapEditor({
                             </div>
                             <Button
                                 disabled={
-                                    busy ||
-                                    !editing.item ||
+                                    !names.has(editing.item) ||
                                     editing.points.length < 3
                                 }
-                                onClick={save}
+                                onClick={apply}
                             >
-                                Simpan area
+                                Terapkan area
                             </Button>
                             {editing.drawing && (
                                 <Button
@@ -375,7 +382,6 @@ export function BlockMapEditor({
                             {editing.previous && (
                                 <Button
                                     variant="destructive"
-                                    disabled={busy}
                                     onClick={() => {
                                         if (
                                             editing.previous &&
@@ -383,10 +389,7 @@ export function BlockMapEditor({
                                                 `Hapus area blok ${names.get(editing.previous)}?`,
                                             )
                                         ) {
-                                            send({
-                                                item: editing.previous,
-                                                points: null,
-                                            });
+                                            removeArea(editing.previous);
                                         }
                                     }}
                                 >
@@ -399,7 +402,7 @@ export function BlockMapEditor({
                         </>
                     ) : (
                         <Button
-                            disabled={!blocks.length || busy}
+                            disabled={!blocks.length}
                             onClick={() =>
                                 open({
                                     previous: null,
@@ -415,7 +418,6 @@ export function BlockMapEditor({
                         </Button>
                     )}
                 </div>
-                <InputError className="mb-2" message={error} />
                 <BlockMapCanvas
                     key={sideView.url}
                     image={sideView}

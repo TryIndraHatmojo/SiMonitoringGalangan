@@ -1,19 +1,14 @@
-import { Link, router } from '@inertiajs/react';
 import { useState } from 'react';
 import { FormBuilderImport } from '@/components/form-builder-import';
 import { Button } from '@/components/ui/button';
 import { Combobox } from '@/components/ui/combobox';
 import { Input } from '@/components/ui/input';
-import { workspace } from '@/routes';
-import {
-    formBuilderExample,
-    formBuilderTemplate,
-    structure,
-} from '@/routes/projects';
+import { formBuilderExample, formBuilderTemplate } from '@/routes/projects';
 import type {
     BlockAreas,
     Group,
     Item,
+    Monitoring,
     Weight,
 } from '@/types/monitoring';
 import { percent } from '@/types/monitoring';
@@ -51,8 +46,46 @@ function tonnage(value: number) {
     return value.toLocaleString('id-ID', { maximumFractionDigits: 6 }) + ' ton';
 }
 
-function requestWeight(value: Weight | undefined) {
+export function requestWeight(value: Weight | undefined) {
     return typeof value === 'number' ? value.toFixed(6) : value;
+}
+
+function itemWeightOf(
+    item: Item,
+    hasEstimate: boolean,
+    estimateWeights: Record<string, number> | null,
+) {
+    return hasEstimate
+        ? (estimateWeights?.['item:' + item.id.toLowerCase()] ?? null)
+        : amount(item.weight);
+}
+
+/** Total of the weights, or null while any of them is unknown. */
+export function totalWeight(weights: (number | null)[]) {
+    return weights.some((value) => value === null)
+        ? null
+        : weights.reduce<number>((sum, value) => sum + (value ?? 0), 0);
+}
+
+/** Project weight of every work group. */
+export function groupWeights(
+    groups: Group[],
+    hasEstimate: boolean,
+    estimateWeights: Record<string, number> | null,
+) {
+    return groups.map((group) => {
+        if (group.type === 'construction') {
+            return hasEstimate
+                ? (estimateWeights?.['group:' + group.id.toLowerCase()] ?? null)
+                : amount(group.manual_project_weight);
+        }
+
+        return totalWeight(
+            group.items.map((item) =>
+                itemWeightOf(item, hasEstimate, estimateWeights),
+            ),
+        );
+    });
 }
 
 function DecimalInput({
@@ -73,24 +106,30 @@ function DecimalInput({
 
 export function WbsEditor({
     project,
-    draft,
-    revision,
+    groups,
+    savedGroups,
+    onChange,
     hasEstimate,
     estimateWeights,
-    canImportFormBuilder,
-    blockAreas,
+    canImport,
+    onImported,
+    areas,
+    onOpenEstimate,
+    onMapBlock,
 }: {
     project: number;
-    draft: Group[];
-    revision: number;
+    groups: Group[];
+    savedGroups: Group[];
+    onChange: (groups: Group[]) => void;
     hasEstimate: boolean;
     estimateWeights: Record<string, number> | null;
-    canImportFormBuilder: boolean;
-    blockAreas: BlockAreas;
+    canImport: boolean;
+    onImported: (props: Monitoring) => void;
+    areas: BlockAreas;
+    onOpenEstimate: () => void;
+    onMapBlock: (block: string) => void;
 }) {
-    const [groups, setGroups] = useState(draft);
     const [index, select] = useState(0);
-    const [busy, setBusy] = useState(false);
     const group = groups[index];
     const construction = group?.type === 'construction';
     const totalBlockWeight = construction
@@ -100,62 +139,10 @@ export function WbsEditor({
           )
         : 0;
     function change(data: Partial<Group>) {
-        setGroups(groups.map((g, i) => (i === index ? { ...g, ...data } : g)));
-    }
-    function save(publish: boolean) {
-        const inputGroups = groups.map((workGroup) => {
-            const isConstruction = workGroup.type === 'construction';
-            return {
-                id: workGroup.id,
-                name: workGroup.name,
-                type: workGroup.type,
-                ...(isConstruction && {
-                    manual_project_weight: requestWeight(
-                        workGroup.manual_project_weight,
-                    ),
-                }),
-                items: workGroup.items.map(
-                    ({ id, name, weight, weight_tons }) => ({
-                        id,
-                        name,
-                        ...(isConstruction
-                            ? { weight_tons }
-                            : { weight: requestWeight(weight) }),
-                    }),
-                ),
-                stages: workGroup.stages.map((stage) => ({
-                    ...stage,
-                    weight: requestWeight(stage.weight),
-                })),
-            };
-        });
-        router.put(
-            structure.url(project),
-            { groups: inputGroups, publish },
-            {
-                preserveScroll: true,
-                onStart: () => setBusy(true),
-                onSuccess: (page) => setGroups(page.props.draft as Group[]),
-                onFinish: () => setBusy(false),
-            },
-        );
+        onChange(groups.map((g, i) => (i === index ? { ...g, ...data } : g)));
     }
     function itemWeight(item: Item) {
-        return hasEstimate
-            ? (estimateWeights?.['item:' + item.id.toLowerCase()] ?? null)
-            : amount(item.weight);
-    }
-    function groupWeight(workGroup: Group) {
-        if (workGroup.type === 'construction') {
-            return hasEstimate
-                ? (estimateWeights?.['group:' + workGroup.id.toLowerCase()] ??
-                      null)
-                : amount(workGroup.manual_project_weight);
-        }
-        const weights = workGroup.items.map(itemWeight);
-        return weights.some((value) => value === null)
-            ? null
-            : weights.reduce<number>((sum, value) => sum + (value ?? 0), 0);
+        return itemWeightOf(item, hasEstimate, estimateWeights);
     }
     function editRow(
         key: 'items' | 'stages',
@@ -168,12 +155,9 @@ export function WbsEditor({
             ),
         });
     }
-    const projectWeights = groups.map(groupWeight);
-    const totalProjectWeight = projectWeights.some((value) => value === null)
-        ? null
-        : projectWeights.reduce<number>((sum, value) => sum + (value ?? 0), 0);
-    const selectedGroupWeight = projectWeights[index] ?? null;
-    const savedConstruction = draft.find(
+    const selectedGroupWeight =
+        groupWeights(groups, hasEstimate, estimateWeights)[index] ?? null;
+    const savedConstruction = savedGroups.find(
         (saved) => saved.id === group?.id && saved.type === 'construction',
     );
     const showPublishedWeights =
@@ -203,15 +187,13 @@ export function WbsEditor({
                 </Button>
                 <FormBuilderImport
                     project={project}
-                    disabled={
-                        !canImportFormBuilder || groups.length > 0 || busy
-                    }
-                    onImported={(importedGroups) => {
-                        setGroups(importedGroups);
+                    disabled={!canImport || groups.length > 0}
+                    onImported={(props) => {
+                        onImported(props);
                         select(0);
                     }}
                 />
-                {(!canImportFormBuilder || groups.length > 0) && (
+                {(!canImport || groups.length > 0) && (
                     <p className="basis-full text-right text-sm text-muted-foreground">
                         Impor tersedia saat draft Form Builder dan EE kosong.
                     </p>
@@ -242,7 +224,7 @@ export function WbsEditor({
                         variant="outline"
                         onClick={() => {
                             select(groups.length);
-                            setGroups([
+                            onChange([
                                 ...groups,
                                 {
                                     id: newId(),
@@ -296,7 +278,7 @@ export function WbsEditor({
                         <Button
                             variant="ghost"
                             onClick={() => {
-                                setGroups(groups.filter((_, i) => i !== index));
+                                onChange(groups.filter((_, i) => i !== index));
                                 select(0);
                             }}
                         >
@@ -330,23 +312,15 @@ export function WbsEditor({
                         </div>
                         {construction && hasEstimate && (
                             <p className="mt-2 text-sm text-muted-foreground">
-                                {savedConstruction ? (
-                                    <>
-                                        Petakan biaya langsung ke kelompok ini
-                                        di{' '}
-                                        <Link
-                                            className="underline"
-                                            href={workspace('estimasi', {
-                                                query: { project },
-                                            })}
-                                        >
-                                            Engineering Estimate
-                                        </Link>
-                                        .
-                                    </>
-                                ) : (
-                                    'Simpan draft untuk memilih kelompok ini saat memetakan biaya EE.'
-                                )}
+                                Petakan biaya langsung ke kelompok ini di{' '}
+                                <button
+                                    type="button"
+                                    className="underline"
+                                    onClick={onOpenEstimate}
+                                >
+                                    Engineering Estimate
+                                </button>
+                                .
                             </p>
                         )}
                         {(['items', 'stages'] as const).map((key) => (
@@ -494,43 +468,18 @@ export function WbsEditor({
                                                 </dl>
                                             )}
                                             {key === 'items' &&
-                                                construction &&
-                                                (draft.some((saved) =>
-                                                    saved.items.some(
-                                                        (block) =>
-                                                            block.id === row.id,
-                                                    ),
-                                                ) ? (
-                                                    <Button
-                                                        asChild
-                                                        variant="outline"
-                                                    >
-                                                        <Link
-                                                            href={workspace(
-                                                                'peta',
-                                                                {
-                                                                    query: {
-                                                                        project,
-                                                                        block: row.id,
-                                                                    },
-                                                                },
-                                                            )}
-                                                        >
-                                                            {blockAreas[row.id]
-                                                                ? 'Ubah area (terpetakan)'
-                                                                : 'Petakan area'}
-                                                        </Link>
-                                                    </Button>
-                                                ) : (
+                                                construction && (
                                                     <Button
                                                         variant="outline"
-                                                        disabled
-                                                        title="Simpan draft sebelum memetakan area blok."
+                                                        onClick={() =>
+                                                            onMapBlock(row.id)
+                                                        }
                                                     >
-                                                        Simpan draft untuk
-                                                        memetakan
+                                                        {areas[row.id]
+                                                            ? 'Ubah area (terpetakan)'
+                                                            : 'Petakan area'}
                                                     </Button>
-                                                ))}
+                                                )}
                                             <Button
                                                 aria-label={'Hapus ' + row.name}
                                                 variant="outline"
@@ -549,6 +498,23 @@ export function WbsEditor({
                                         </div>
                                     );
                                 })}
+                                {key === 'stages' && (
+                                    <p>
+                                        Total bobot tahap{' '}
+                                        <strong>
+                                            {workWeight(
+                                                group.stages.reduce(
+                                                    (sum, stage) =>
+                                                        sum +
+                                                        Number(
+                                                            stage.weight ?? 0,
+                                                        ),
+                                                    0,
+                                                ),
+                                            )}
+                                        </strong>
+                                    </p>
+                                )}
                                 <Button
                                     variant="outline"
                                     onClick={() =>
@@ -576,29 +542,6 @@ export function WbsEditor({
                     </section>
                 )}
             </div>
-            <section className="flex flex-wrap items-center gap-3">
-                <strong className="mr-auto">
-                    Bobot proyek {workWeight(totalProjectWeight)} · Tahap
-                    kelompok{' '}
-                    {workWeight(
-                        group?.stages.reduce(
-                            (sum, stage) => sum + Number(stage.weight ?? 0),
-                            0,
-                        ) ?? 0,
-                    )}
-                </strong>
-                <Button
-                    variant="outline"
-                    disabled={busy}
-                    onClick={() => save(false)}
-                >
-                    Simpan draft
-                </Button>
-                <Button disabled={busy} onClick={() => save(true)}>
-                    Publish Form Builder
-                </Button>
-            </section>
-            <p>Revisi baseline aktif: {revision || 'Belum ditetapkan'}</p>
         </>
     );
 }

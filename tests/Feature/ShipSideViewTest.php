@@ -42,7 +42,7 @@ class ShipSideViewTest extends TestCase
             ],
             'stages' => [['id' => (string) Str::uuid(), 'name' => 'Erection', 'weight' => 100]],
         ];
-        $this->put(route('projects.structure', $this->project), ['groups' => [$this->group], 'publish' => true])
+        $this->put(route('projects.formBuilder.update', $this->project), ['groups' => [$this->group], 'publish' => true])
             ->assertSessionHasNoErrors();
     }
 
@@ -75,51 +75,51 @@ class ShipSideViewTest extends TestCase
 
         $this->get(route('projects.sideView.show', $this->project))->assertNotFound();
         $this->upload()->assertNotFound();
-        $this->saveArea($this->block(0), self::TRIANGLE)->assertNotFound();
+        $this->saveAreas([$this->block(0) => self::TRIANGLE])->assertNotFound();
         $this->delete(route('projects.sideView.destroy', $this->project))->assertNotFound();
         $this->assertCount(1, Storage::disk('local')->allFiles());
     }
 
-    public function test_a_block_has_one_area_which_can_be_replaced_reassigned_and_removed(): void
+    public function test_saved_areas_replace_the_previous_ones(): void
     {
         $this->upload();
-        $this->saveArea($this->block(0), self::TRIANGLE)->assertSessionHasNoErrors();
-        $this->saveArea($this->block(0), [[0, 0], [1, 0], [1, 1]])->assertSessionHasNoErrors();
+        $this->saveAreas([$this->block(0) => self::TRIANGLE])->assertSessionHasNoErrors();
+        $this->saveAreas([$this->block(0) => [[0, 0], [1, 0], [1, 1]]])->assertSessionHasNoErrors();
         $this->assertDatabaseCount('block_areas', 1);
         $this->assertSame('[[0,0],[1,0],[1,1]]', DB::table('block_areas')->value('points'));
 
-        $this->saveArea($this->block(1), self::TRIANGLE, previous: $this->block(0))->assertSessionHasNoErrors();
+        $this->saveAreas([$this->block(1) => self::TRIANGLE])->assertSessionHasNoErrors();
         $this->assertSame([$this->block(1)], DB::table('block_areas')->pluck('item')->all());
 
-        $this->saveArea($this->block(1), null)->assertSessionHasNoErrors();
+        $this->saveAreas([])->assertSessionHasNoErrors();
         $this->assertDatabaseCount('block_areas', 0);
     }
 
-    #[TestWith([[[0.1, 0.1], [0.4, 0.1]], 'points'])]
-    #[TestWith([[[0.1, 0.1], [1.4, 0.1], [0.4, 0.8]], 'points.1.0'])]
-    #[TestWith([[[0.1, 0.1], [0.4], [0.4, 0.8]], 'points.1'])]
+    #[TestWith([[[0.1, 0.1], [0.4, 0.1]], ''])]
+    #[TestWith([[[0.1, 0.1], [1.4, 0.1], [0.4, 0.8]], '.1.0'])]
+    #[TestWith([[[0.1, 0.1], [0.4], [0.4, 0.8]], '.1'])]
     public function test_invalid_polygons_are_rejected(array $points, string $error): void
     {
         $this->upload();
 
-        $this->saveArea($this->block(0), $points)->assertSessionHasErrors($error);
+        $this->saveAreas([$this->block(0) => $points])->assertSessionHasErrors('areas.'.$this->block(0).$error);
 
         $this->assertDatabaseCount('block_areas', 0);
     }
 
     public function test_areas_require_an_image_and_a_construction_block(): void
     {
-        $this->saveArea($this->block(0), self::TRIANGLE)->assertSessionHasErrors('points');
+        $this->saveAreas([$this->block(0) => self::TRIANGLE])->assertSessionHasErrors('areas');
 
         $this->upload();
-        $this->saveArea((string) Str::uuid(), self::TRIANGLE)->assertNotFound();
+        $this->saveAreas([(string) Str::uuid() => self::TRIANGLE])->assertSessionHasErrors('areas');
         $this->assertDatabaseCount('block_areas', 0);
     }
 
     public function test_deleting_the_image_removes_the_file_and_all_areas(): void
     {
         $this->upload();
-        $this->saveArea($this->block(0), self::TRIANGLE);
+        $this->saveAreas([$this->block(0) => self::TRIANGLE]);
 
         $this->delete(route('projects.sideView.destroy', $this->project))->assertSessionHasNoErrors();
 
@@ -131,7 +131,7 @@ class ShipSideViewTest extends TestCase
     public function test_summary_shows_the_latest_saved_progress_up_to_the_selected_period(): void
     {
         $this->upload();
-        $this->saveArea($this->block(0), self::TRIANGLE);
+        $this->saveAreas([$this->block(0) => self::TRIANGLE]);
         $first = $this->period('2026-10-01', '2026-10-07', 'W1', [0 => 40]);
         $second = $this->period('2026-10-08', '2026-10-14', 'W2', [1 => 0]);
         $this->period('2026-10-15', '2026-10-21', 'W3', [0 => 100]);
@@ -163,9 +163,10 @@ class ShipSideViewTest extends TestCase
         ]);
     }
 
-    private function saveArea(string $item, ?array $points, ?string $previous = null): TestResponse
+    /** @param  array<string, array<int, array<int, int|float>>>  $areas */
+    private function saveAreas(array $areas): TestResponse
     {
-        return $this->put(route('projects.blockAreas.update', $this->project), compact('item', 'points', 'previous'));
+        return $this->put(route('projects.formBuilder.update', $this->project), ['groups' => [$this->group], 'areas' => $areas]);
     }
 
     /** @param  array<int, int>  $values  Realization keyed by block index. */

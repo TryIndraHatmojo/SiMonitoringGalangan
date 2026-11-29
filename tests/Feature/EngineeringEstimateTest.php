@@ -24,8 +24,8 @@ class EngineeringEstimateTest extends TestCase
             $this->line($second, ['usd_unit_price' => '0.1']),
             $this->line($third, ['local_price_idr' => '1']),
         ];
-        $edit = route('workspace', ['section' => 'estimasi', 'project' => $project]);
-        $this->from($edit)->put(route('projects.estimate.update', $project), $this->draft($lines, '10'))
+        $edit = route('workspace', ['section' => 'builder', 'project' => $project]);
+        $this->from($edit)->saveEstimate($project, $this->draft($lines, '10'))
             ->assertRedirect($edit)->assertSessionHasNoErrors();
 
         $this->get($edit)->assertInertia(fn (Assert $page) => $page
@@ -44,7 +44,7 @@ class EngineeringEstimateTest extends TestCase
         $this->post(route('projects.period', $project), ['start' => '2026-01-01', 'end' => '2026-01-07'])->assertSessionHasNoErrors();
         $firstPeriod = DB::table('report_periods')->value('id');
 
-        $this->from($edit)->put(route('projects.estimate.update', $project), $this->draft($lines, '20'))->assertSessionHasNoErrors();
+        $this->from($edit)->saveEstimate($project, $this->draft($lines, '20'))->assertSessionHasNoErrors();
         $this->publish($project, $group)->assertSessionHasNoErrors();
         $this->post(route('projects.period', $project), ['start' => '2026-01-08', 'end' => '2026-01-14'])->assertSessionHasNoErrors();
 
@@ -64,21 +64,20 @@ class EngineeringEstimateTest extends TestCase
     {
         [$project, $group] = $this->createProject();
         $item = $group['items'][0]['id'];
-        $url = route('projects.estimate.update', $project);
 
-        $this->put($url, $this->draft([$this->line((string) Str::uuid(), ['usd_unit_price' => '1'])], '1'))
-            ->assertSessionHasErrors(['lines.0.wbs_item_id' => 'Pilih item dari draft WBS proyek ini.']);
+        $this->saveEstimate($project, $this->draft([$this->line((string) Str::uuid(), ['usd_unit_price' => '1'])], '1'))
+            ->assertSessionHasErrors(['estimate.lines.0.wbs_item_id' => 'Pilih item dari draft WBS proyek ini.']);
         $this->assertDatabaseCount('engineering_estimates', 0);
 
-        $this->put($url, $this->draft([$this->line($item, ['usd_unit_price' => '1'])], '0'))->assertSessionHasNoErrors();
+        $this->saveEstimate($project, $this->draft([$this->line($item, ['usd_unit_price' => '1'])], '0'))->assertSessionHasNoErrors();
         $this->publish($project, $group)
             ->assertSessionHasErrors(['estimate' => 'Isi kurs positif untuk biaya impor sebelum menetapkan baseline.']);
 
-        $this->put($url, $this->draft([$this->line($item, ['quantity' => null, 'local_price_idr' => '1'])]))->assertSessionHasNoErrors();
+        $this->saveEstimate($project, $this->draft([$this->line($item, ['quantity' => null, 'local_price_idr' => '1'])]))->assertSessionHasNoErrors();
         $this->publish($project, $group)
             ->assertSessionHasErrors(['estimate' => 'Lengkapi volume dan satuan untuk harga satuan pada baris EE 1.']);
 
-        $this->put($url, $this->draft([$this->line($item, ['local_price_idr' => '1'])]))->assertSessionHasNoErrors();
+        $this->saveEstimate($project, $this->draft([$this->line($item, ['local_price_idr' => '1'])]))->assertSessionHasNoErrors();
         $staleGroup = $group;
         array_shift($staleGroup['items']);
         $this->publish($project, $staleGroup)
@@ -86,7 +85,7 @@ class EngineeringEstimateTest extends TestCase
         $this->assertDatabaseCount('baselines', 0);
         $this->assertDatabaseCount('engineering_estimates', 1);
 
-        $this->put($url, $this->draft([]))->assertSessionHasNoErrors();
+        $this->saveEstimate($project, $this->draft([]))->assertSessionHasNoErrors();
         $group['items'][0]['weight'] = 100;
         $group['items'][1]['weight'] = 0;
         $group['items'][2]['weight'] = 0;
@@ -99,14 +98,13 @@ class EngineeringEstimateTest extends TestCase
     {
         [$project, $group] = $this->createProject();
         $item = $group['items'][0]['id'];
-        $url = route('projects.estimate.update', $project);
-        $this->put($url, $this->draft([$this->line($item, ['source_reference' => 'EE!10'])], '10') + [
+        $this->saveEstimate($project, $this->draft([$this->line($item, ['source_reference' => 'EE!10'])], '10') + [
             'source_reference' => 'Summary EE!F18',
             'exchange_rate_source' => 'Summary EE!A4',
         ])->assertSessionHasNoErrors();
         $lineId = DB::table('engineering_estimate_lines')->value('id');
 
-        $this->put($url, $this->draft([$this->line($item, ['id' => $lineId, 'local_price_idr' => '25'])], '10'))
+        $this->saveEstimate($project, $this->draft([$this->line($item, ['id' => $lineId, 'local_price_idr' => '25'])], '10'))
             ->assertSessionHasNoErrors();
 
         $this->assertDatabaseHas('engineering_estimates', [
@@ -123,8 +121,8 @@ class EngineeringEstimateTest extends TestCase
         [$project] = $this->createProject();
 
         $this->actingAs(User::factory()->create());
-        $this->get(route('workspace', ['section' => 'estimasi', 'project' => $project]))->assertNotFound();
-        $this->put(route('projects.estimate.update', $project), $this->draft([]))->assertNotFound();
+        $this->get(route('workspace', ['section' => 'builder', 'project' => $project]))->assertNotFound();
+        $this->saveEstimate($project, $this->draft([]))->assertNotFound();
         $this->assertDatabaseCount('engineering_estimates', 0);
     }
 
@@ -141,7 +139,7 @@ class EngineeringEstimateTest extends TestCase
             'items' => array_map(fn (string $name): array => ['id' => (string) Str::uuid(), 'name' => $name, 'weight' => null], ['A', 'B', 'C']),
             'stages' => [['id' => (string) Str::uuid(), 'name' => 'Realisasi', 'weight' => 100]],
         ];
-        $this->put(route('projects.structure', $project), ['groups' => [$group]])->assertSessionHasNoErrors();
+        $this->put(route('projects.formBuilder.update', $project), ['groups' => [$group]])->assertSessionHasNoErrors();
 
         return [$project, $group];
     }
@@ -159,8 +157,16 @@ class EngineeringEstimateTest extends TestCase
         return ['exchange_rate_is_assumption' => true, 'exchange_rate_idr_per_usd' => $rate, 'lines' => $lines];
     }
 
+    private function saveEstimate(int $project, array $estimate): TestResponse
+    {
+        return $this->put(route('projects.formBuilder.update', $project), [
+            'groups' => json_decode(DB::table('projects')->where('id', $project)->value('draft'), true, flags: JSON_THROW_ON_ERROR),
+            'estimate' => $estimate,
+        ]);
+    }
+
     private function publish(int $project, array $group): TestResponse
     {
-        return $this->put(route('projects.structure', $project), ['groups' => [$group], 'publish' => true]);
+        return $this->put(route('projects.formBuilder.update', $project), ['groups' => [$group], 'publish' => true]);
     }
 }

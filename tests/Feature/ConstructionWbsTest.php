@@ -121,11 +121,11 @@ class ConstructionWbsTest extends TestCase
         $group = ['wbs_group_id' => $construction['id']];
 
         $this->saveEstimate($project, [$this->cost('1', ['wbs_item_id' => $construction['items'][0]['id']])])
-            ->assertSessionHasErrors(['lines.0.wbs_item_id']);
+            ->assertSessionHasErrors(['estimate.lines.0.wbs_item_id']);
         $this->saveEstimate($project, [$this->cost('1', ['wbs_group_id' => $standard['id']])])
-            ->assertSessionHasErrors(['lines.0.wbs_group_id']);
+            ->assertSessionHasErrors(['estimate.lines.0.wbs_group_id']);
         $this->saveEstimate($project, [$this->cost('1', $group + $item)])
-            ->assertSessionHasErrors(['lines.0.wbs_group_id']);
+            ->assertSessionHasErrors(['estimate.lines.0.wbs_group_id']);
         $this->assertDatabaseCount('engineering_estimates', 0);
 
         $this->saveEstimate($project, [$this->cost('1', $item), $this->cost('0', $group)])->assertSessionHasNoErrors();
@@ -194,11 +194,14 @@ class ConstructionWbsTest extends TestCase
 
     private function saveStructure(int $project, array $groups, bool $publish = false): TestResponse
     {
-        return $this->put(route('projects.structure', $project), ['groups' => $groups, 'publish' => $publish]);
+        return $this->put(route('projects.formBuilder.update', $project), ['groups' => $groups, 'publish' => $publish]);
     }
 
     private function saveEstimate(int $project, array $lines): TestResponse
     {
-        return $this->put(route('projects.estimate.update', $project), ['exchange_rate_is_assumption' => true, 'lines' => $lines]);
+        return $this->put(route('projects.formBuilder.update', $project), [
+            'groups' => json_decode(DB::table('projects')->where('id', $project)->value('draft'), true, flags: JSON_THROW_ON_ERROR),
+            'estimate' => ['exchange_rate_is_assumption' => true, 'lines' => $lines],
+        ]);
     }
 }

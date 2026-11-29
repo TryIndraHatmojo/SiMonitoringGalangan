@@ -95,22 +95,20 @@ class MonitoringController extends Controller
         $bac = null;
         $hasEstimate = false;
         $canImportFormBuilder = false;
-        if ($project && in_array($section, ['estimasi', 'builder'], true)) {
+        if ($project && $section === 'builder') {
             $estimateDraft = EngineeringEstimate::find($project->id, 0);
-            if ($section === 'estimasi' && $estimateDraft) {
+            $lines = $estimateDraft ? EngineeringEstimate::lines($estimateDraft->id) : [];
+            $hasEstimate = $lines !== [];
+            $canImportFormBuilder = FormBuilderImport::draftIsEmpty($draft, $estimateDraft, $hasEstimate);
+            if ($estimateDraft) {
                 $settings = EngineeringEstimate::settings($estimateDraft);
                 $estimate = Arr::except($settings, ['source_reference', 'exchange_rate_source']) + EngineeringEstimate::preview(
-                    EngineeringEstimate::lines($estimateDraft->id),
+                    $lines,
                     $settings['exchange_rate_idr_per_usd'],
                 );
-            }
-            if ($section === 'builder') {
-                $lines = $estimateDraft ? EngineeringEstimate::lines($estimateDraft->id) : [];
-                $hasEstimate = $lines !== [];
-                $canImportFormBuilder = FormBuilderImport::draftIsEmpty($draft, $estimateDraft, $hasEstimate);
-                if ($estimateDraft && $hasEstimate) {
+                if ($hasEstimate) {
                     try {
-                        $estimateWeights = EngineeringEstimate::costWeights($draft, $lines, EngineeringEstimate::settings($estimateDraft)['exchange_rate_idr_per_usd'])['weights'];
+                        $estimateWeights = EngineeringEstimate::costWeights($draft, $lines, $settings['exchange_rate_idr_per_usd'])['weights'];
                     } catch (ValidationException) {
                         $estimateWeights = null;
                     }
@@ -181,39 +179,6 @@ class MonitoringController extends Controller
         }
 
         Inertia::flash('toast', ['type' => 'success', 'message' => 'Gambar side view dan area blok dihapus.']);
-
-        return back();
-    }
-
-    public function updateBlockArea(Request $request, int $project): RedirectResponse
-    {
-        DB::transaction(function () use ($request, $project): void {
-            $owned = $this->owned($request)->where('id', $project)->lockForUpdate()->firstOrFail();
-            $data = $request->validate([
-                'item' => 'required|uuid',
-                'previous' => 'nullable|uuid',
-                'points' => 'present|nullable|array|list|min:3|max:200',
-                'points.*' => 'required|array|list|size:2',
-                'points.*.*' => 'required|numeric|between:0,1',
-            ], [
-                'points.min' => 'Tandai minimal tiga titik untuk membentuk area.',
-            ]);
-            $key = ['project_id' => $project, 'item' => $data['item']];
-            if ($data['points'] === null) {
-                DB::table('block_areas')->where($key)->delete();
-
-                return;
-            }
-            if ($owned->side_view_path === null) {
-                throw ValidationException::withMessages(['points' => 'Unggah gambar side view terlebih dahulu.']);
-            }
-            $blocks = $this->constructionBlocks(json_decode($owned->draft, true, flags: JSON_THROW_ON_ERROR));
-            abort_unless(in_array($data['item'], array_column($blocks, 'id'), true), 404);
-            if (isset($data['previous']) && $data['previous'] !== $data['item']) {
-                DB::table('block_areas')->where(['project_id' => $project, 'item' => $data['previous']])->delete();
-            }
-            DB::table('block_areas')->updateOrInsert($key, ['points' => json_encode($data['points'], JSON_THROW_ON_ERROR)]);
-        });
 
         return back();
     }
@@ -400,79 +365,52 @@ class MonitoringController extends Controller
         ];
     }
 
-    public function updateEstimate(Request $request, int $project): RedirectResponse
+    /** Save the WBS, Engineering Estimate, and block areas together, optionally publishing a baseline. */
+    public function updateFormBuilder(Request $request, int $project): RedirectResponse
     {
-        DB::transaction(function () use ($request, $project): void {
-            $owned = $this->owned($request)->where('id', $project)->lockForUpdate()->firstOrFail();
-            $quantity = ['nullable', 'regex:/\A\d{1,10}(?:\.\d{1,6})?\z/'];
-            $price = ['nullable', 'regex:/\A\d{1,14}(?:\.\d{1,6})?\z/'];
-            $data = $request->validate([
-                'exchange_rate_idr_per_usd' => $quantity,
-                'exchange_rate_date' => 'nullable|date_format:Y-m-d',
-                'exchange_rate_source' => 'nullable|string|max:255',
-                'exchange_rate_is_assumption' => 'required|boolean',
-                'source_reference' => 'nullable|string|max:255',
-                'lines' => 'present|array|list',
-                'lines.*' => 'array:id,description,quantity,unit,local_price_idr,local_price_is_lump_sum,usd_unit_price,wbs_item_id,wbs_group_id,source_reference',
-                'lines.*.id' => 'nullable|integer|distinct',
-                'lines.*.description' => 'required|string|max:255',
-                'lines.*.quantity' => $quantity,
-                'lines.*.unit' => 'nullable|string|max:50',
-                'lines.*.local_price_idr' => $price,
-                'lines.*.local_price_is_lump_sum' => 'required|boolean',
-                'lines.*.usd_unit_price' => $price,
-                'lines.*.wbs_item_id' => 'nullable|uuid',
-                'lines.*.wbs_group_id' => 'nullable|uuid',
-                'lines.*.source_reference' => 'nullable|string|max:255',
-            ], [
+        $this->owned($request)->where('id', $project)->firstOrFail();
+        $publish = $request->boolean('publish');
+        $savesEstimate = $request->has('estimate');
+        $savesAreas = $request->has('areas');
+        $data = $request->validate(
+            $this->structureRules($publish)
+                + ($savesEstimate ? $this->estimateRules() : [])
+                + ($savesAreas ? $this->areaRules() : []),
+            [
                 'regex' => 'Masukkan angka nonnegatif dengan maksimal enam angka desimal dan tanpa pemisah ribuan.',
-                'lines.*.description.required' => 'Isi uraian biaya.',
-            ]);
+                'groups.*.items.*.weight_tons.regex' => 'Isi berat dalam ton dengan maksimal enam angka desimal dan tanpa pemisah ribuan.',
+                'estimate.lines.*.description.required' => 'Isi uraian biaya.',
+                'areas.*.min' => 'Tandai minimal tiga titik untuk membentuk area.',
+            ],
+        );
+        $groups = $this->normalizeGroups($data['groups']);
 
-            $groups = json_decode($owned->draft, true, flags: JSON_THROW_ON_ERROR);
-            $targets = EngineeringEstimate::mappingTargets($groups);
-            $draft = EngineeringEstimate::find($project, 0);
-            $original = $draft ? array_column(EngineeringEstimate::lines($draft->id), null, 'id') : [];
-            $lines = [];
-            foreach ($data['lines'] as $index => $line) {
-                $id = $line['id'] ?? null;
-                if ($id !== null && ! isset($original[$id])) {
-                    throw ValidationException::withMessages(['lines' => 'Draft EE telah berubah. Muat ulang sebelum menyimpan perubahan Anda.']);
-                }
-                $item = isset($line['wbs_item_id']) ? strtolower($line['wbs_item_id']) : null;
-                $group = isset($line['wbs_group_id']) ? strtolower($line['wbs_group_id']) : null;
-                if ($group !== null && ($item !== null || ! isset($targets['group:'.$group]))) {
-                    throw ValidationException::withMessages(["lines.$index.wbs_group_id" => 'Pilih satu kelompok Konstruksi dari draft WBS proyek ini.']);
-                }
-                if ($item !== null && ! isset($targets['item:'.$item])) {
-                    throw ValidationException::withMessages(["lines.$index.wbs_item_id" => 'Pilih item dari draft WBS proyek ini.']);
-                }
-                $lines[] = [
-                    ...Arr::except($line, ['id', 'wbs_item_id', 'wbs_group_id']),
-                    'wbs_item_id' => $item,
-                    'wbs_group_id' => $group,
-                    'source_work_group' => $original[$id]['source_work_group'] ?? null,
-                ] + ['source_reference' => $original[$id]['source_reference'] ?? null]
-                    + array_fill_keys(['quantity', 'unit', 'local_price_idr', 'usd_unit_price'], null);
+        $revision = DB::transaction(function () use ($request, $project, $data, $groups, $publish, $savesEstimate, $savesAreas): ?int {
+            $owned = $this->owned($request)->lockForUpdate()->where('id', $project)->firstOrFail();
+            if ($savesEstimate) {
+                $this->storeEstimateDraft($project, $groups, $data['estimate']);
             }
-            $settings = Arr::except($data, ['lines']) + array_fill_keys([
-                'exchange_rate_idr_per_usd', 'exchange_rate_date',
-            ], null);
-            EngineeringEstimate::store($project, 0, $settings, $lines);
+            if ($savesAreas) {
+                $this->replaceBlockAreas($owned, $groups, $data['areas'] ?? []);
+            }
+
+            return $this->storeStructure($project, $groups, $publish);
         });
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => $revision === null
+            ? 'Draft Form Builder disimpan.'
+            : "Form Builder dipublish (revisi $revision)."]);
 
         return back();
     }
 
-    public function structure(Request $request, int $project): RedirectResponse
+    /** @return array<string, string|list<string>> */
+    private function structureRules(bool $publish): array
     {
-        $this->owned($request)->where('id', $project)->firstOrFail();
-        $publish = $request->boolean('publish');
         $list = $publish ? 'required|array|list|min:1' : 'present|array|list';
         $name = ($publish ? 'required' : 'nullable').'|string|max:255';
         $weight = ($publish ? 'required' : 'nullable').'|numeric|between:0,100|decimal:0,6';
         $optionalWeight = 'nullable|numeric|between:0,100|decimal:0,6';
-        $tonnage = ['nullable', 'regex:/\A\d{1,10}(?:\.\d{1,6})?\z/'];
         $rules = [
             'groups' => $list,
             'groups.*' => 'array:id,name,items,stages,type,ship_weight_tons,manual_project_weight,project_weight',
@@ -482,7 +420,7 @@ class MonitoringController extends Controller
             'groups.*.ship_weight_tons' => 'exclude',
             'groups.*.manual_project_weight' => $optionalWeight,
             'groups.*.project_weight' => 'exclude',
-            'groups.*.items.*.weight_tons' => $tonnage,
+            'groups.*.items.*.weight_tons' => ['nullable', 'regex:/\A\d{1,10}(?:\.\d{1,6})?\z/'],
             'groups.*.items.*.group_weight' => 'exclude',
         ];
         foreach (['items', 'stages'] as $key) {
@@ -495,9 +433,57 @@ class MonitoringController extends Controller
                 "$path.*.weight" => $key === 'items' ? $optionalWeight : $weight,
             ];
         }
-        $groups = $request->validate($rules, [
-            'regex' => 'Isi berat dalam ton dengan maksimal enam angka desimal dan tanpa pemisah ribuan.',
-        ])['groups'];
+
+        return $rules;
+    }
+
+    /** @return array<string, string|list<string>> */
+    private function estimateRules(): array
+    {
+        $quantity = ['nullable', 'regex:/\A\d{1,10}(?:\.\d{1,6})?\z/'];
+        $price = ['nullable', 'regex:/\A\d{1,14}(?:\.\d{1,6})?\z/'];
+
+        return [
+            'estimate' => 'array',
+            'estimate.exchange_rate_idr_per_usd' => $quantity,
+            'estimate.exchange_rate_date' => 'nullable|date_format:Y-m-d',
+            'estimate.exchange_rate_source' => 'nullable|string|max:255',
+            'estimate.exchange_rate_is_assumption' => 'required|boolean',
+            'estimate.source_reference' => 'nullable|string|max:255',
+            'estimate.lines' => 'present|array|list',
+            'estimate.lines.*' => 'array:id,description,quantity,unit,local_price_idr,local_price_is_lump_sum,usd_unit_price,wbs_item_id,wbs_group_id,source_reference',
+            'estimate.lines.*.id' => 'nullable|integer|distinct',
+            'estimate.lines.*.description' => 'required|string|max:255',
+            'estimate.lines.*.quantity' => $quantity,
+            'estimate.lines.*.unit' => 'nullable|string|max:50',
+            'estimate.lines.*.local_price_idr' => $price,
+            'estimate.lines.*.local_price_is_lump_sum' => 'required|boolean',
+            'estimate.lines.*.usd_unit_price' => $price,
+            'estimate.lines.*.wbs_item_id' => 'nullable|uuid',
+            'estimate.lines.*.wbs_group_id' => 'nullable|uuid',
+            'estimate.lines.*.source_reference' => 'nullable|string|max:255',
+        ];
+    }
+
+    /** @return array<string, string> */
+    private function areaRules(): array
+    {
+        return [
+            'areas' => 'present|array',
+            'areas.*' => 'required|array|list|min:3|max:200',
+            'areas.*.*' => 'required|array|list|size:2',
+            'areas.*.*.*' => 'required|numeric|between:0,1',
+        ];
+    }
+
+    /**
+     * Construction groups weigh blocks by tonnage; standard groups weigh items directly.
+     *
+     * @param  list<array<string, mixed>>  $groups
+     * @return list<array<string, mixed>>
+     */
+    private function normalizeGroups(array $groups): array
+    {
         foreach ($groups as &$group) {
             $construction = WorkBreakdown::isConstruction($group);
             if (! $construction) {
@@ -513,35 +499,113 @@ class MonitoringController extends Controller
             unset($item);
         }
         unset($group);
-        DB::transaction(function () use ($request, $project, $groups, $publish): void {
-            $this->owned($request)->lockForUpdate()->where('id', $project)->firstOrFail();
-            $estimate = $publish ? EngineeringEstimate::find($project, 0) : null;
-            $lines = $estimate ? EngineeringEstimate::lines($estimate->id) : [];
-            $bac = null;
-            if ($publish) {
-                WorkBreakdown::validateBaseline($groups, $lines === []);
-                if ($estimate && $lines !== []) {
-                    $result = EngineeringEstimate::baseline($groups, $lines, EngineeringEstimate::settings($estimate)['exchange_rate_idr_per_usd']);
-                    $groups = $result['groups'];
-                    $bac = $result['bac'];
-                } else {
-                    $groups = WorkBreakdown::weightConstructionBlocks($groups, useManualWeights: true);
-                }
-            }
 
-            $json = json_encode($groups, JSON_THROW_ON_ERROR);
-            DB::table('projects')->where('id', $project)->update(['draft' => $json]);
-            if ($publish) {
-                $query = DB::table('baselines')->where('project_id', $project);
-                $revision = 1 + $query->max('revision');
-                $query->insert(['project_id' => $project, 'revision' => $revision, 'structure' => $json]);
-                if ($estimate && $bac !== null) {
-                    EngineeringEstimate::store($project, $revision, EngineeringEstimate::settings($estimate), $lines, $bac);
-                }
-            }
-        });
+        return $groups;
+    }
 
-        return back();
+    /**
+     * Mapping targets come from the groups being saved. A stored line may keep the target it already had,
+     * so removing a WBS row never blocks a draft; publishing still rejects it.
+     * The caller holds the project lock inside a transaction.
+     *
+     * @param  list<array<string, mixed>>  $groups
+     * @param  array<string, mixed>  $data
+     */
+    private function storeEstimateDraft(int $project, array $groups, array $data): void
+    {
+        $targets = EngineeringEstimate::mappingTargets($groups);
+        $draft = EngineeringEstimate::find($project, 0);
+        $original = $draft ? array_column(EngineeringEstimate::lines($draft->id), null, 'id') : [];
+        $lines = [];
+        foreach ($data['lines'] as $index => $line) {
+            $id = $line['id'] ?? null;
+            if ($id !== null && ! isset($original[$id])) {
+                throw ValidationException::withMessages(['estimate.lines' => 'Draft EE telah berubah. Muat ulang sebelum menyimpan perubahan Anda.']);
+            }
+            $item = isset($line['wbs_item_id']) ? strtolower($line['wbs_item_id']) : null;
+            $group = isset($line['wbs_group_id']) ? strtolower($line['wbs_group_id']) : null;
+            $unchanged = $id !== null
+                && $item === ($original[$id]['wbs_item_id'] ?? null)
+                && $group === ($original[$id]['wbs_group_id'] ?? null);
+            if (! $unchanged && $group !== null && ($item !== null || ! isset($targets['group:'.$group]))) {
+                throw ValidationException::withMessages(["estimate.lines.$index.wbs_group_id" => 'Pilih satu kelompok Konstruksi dari draft WBS proyek ini.']);
+            }
+            if (! $unchanged && $item !== null && ! isset($targets['item:'.$item])) {
+                throw ValidationException::withMessages(["estimate.lines.$index.wbs_item_id" => 'Pilih item dari draft WBS proyek ini.']);
+            }
+            $lines[] = [
+                ...Arr::except($line, ['id', 'wbs_item_id', 'wbs_group_id']),
+                'wbs_item_id' => $item,
+                'wbs_group_id' => $group,
+                'source_work_group' => $original[$id]['source_work_group'] ?? null,
+            ] + ['source_reference' => $original[$id]['source_reference'] ?? null]
+                + array_fill_keys(['quantity', 'unit', 'local_price_idr', 'usd_unit_price'], null);
+        }
+        $settings = Arr::except($data, ['lines']) + array_fill_keys([
+            'exchange_rate_idr_per_usd', 'exchange_rate_date',
+        ], null);
+        EngineeringEstimate::store($project, 0, $settings, $lines);
+    }
+
+    /**
+     * The caller holds the project lock inside a transaction.
+     *
+     * @param  list<array<string, mixed>>  $groups
+     * @param  array<string, list<list<int|float|string>>>  $areas
+     */
+    private function replaceBlockAreas(stdClass $project, array $groups, array $areas): void
+    {
+        if ($areas !== [] && $project->side_view_path === null) {
+            throw ValidationException::withMessages(['areas' => 'Unggah gambar side view terlebih dahulu.']);
+        }
+        $blocks = array_column($this->constructionBlocks($groups), 'id');
+        $rows = [];
+        foreach ($areas as $item => $points) {
+            if (! in_array($item, $blocks, true)) {
+                throw ValidationException::withMessages(['areas' => 'Area hanya dapat dipetakan pada blok kelompok Konstruksi.']);
+            }
+            $rows[] = ['project_id' => $project->id, 'item' => $item, 'points' => json_encode($points, JSON_THROW_ON_ERROR)];
+        }
+        DB::table('block_areas')->where('project_id', $project->id)->delete();
+        DB::table('block_areas')->insert($rows);
+    }
+
+    /**
+     * The caller holds the project lock inside a transaction.
+     *
+     * @param  list<array<string, mixed>>  $groups
+     * @return int|null The published baseline revision, or null when only the draft was saved.
+     */
+    private function storeStructure(int $project, array $groups, bool $publish): ?int
+    {
+        $estimate = $publish ? EngineeringEstimate::find($project, 0) : null;
+        $lines = $estimate ? EngineeringEstimate::lines($estimate->id) : [];
+        $bac = null;
+        if ($publish) {
+            WorkBreakdown::validateBaseline($groups, $lines === []);
+            if ($estimate && $lines !== []) {
+                $result = EngineeringEstimate::baseline($groups, $lines, EngineeringEstimate::settings($estimate)['exchange_rate_idr_per_usd']);
+                $groups = $result['groups'];
+                $bac = $result['bac'];
+            } else {
+                $groups = WorkBreakdown::weightConstructionBlocks($groups, useManualWeights: true);
+            }
+        }
+
+        $json = json_encode($groups, JSON_THROW_ON_ERROR);
+        DB::table('projects')->where('id', $project)->update(['draft' => $json]);
+        if (! $publish) {
+            return null;
+        }
+
+        $query = DB::table('baselines')->where('project_id', $project);
+        $revision = 1 + $query->max('revision');
+        $query->insert(['project_id' => $project, 'revision' => $revision, 'structure' => $json]);
+        if ($estimate && $bac !== null) {
+            EngineeringEstimate::store($project, $revision, EngineeringEstimate::settings($estimate), $lines, $bac);
+        }
+
+        return $revision;
     }
 
     public function period(Request $request, int $project): RedirectResponse

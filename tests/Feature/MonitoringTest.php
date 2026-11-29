@@ -59,7 +59,7 @@ class MonitoringTest extends TestCase
         $item = $this->row('Lambung', 100);
         $stage = $this->row('Pengecatan', 100);
         $group = ['id' => (string) Str::uuid(), 'name' => 'Pengecatan', 'items' => [$item], 'stages' => [$stage]];
-        $this->put(route('projects.structure', $project), ['groups' => [$group], 'publish' => true])->assertSessionHasNoErrors();
+        $this->put(route('projects.formBuilder.update', $project), ['groups' => [$group], 'publish' => true])->assertSessionHasNoErrors();
         $this->post(route('projects.period', $project), ['start' => '2026-01-01', 'end' => '2026-01-07', 'target' => 20])->assertSessionHasNoErrors();
         $period = DB::table('report_periods')->value('id');
         $this->patch(route('projects.update', [$project, $period]), ['item' => $item['id'], 'values' => [$stage['id'] => 15]])->assertSessionHasNoErrors();
@@ -136,7 +136,7 @@ class MonitoringTest extends TestCase
         $prep = $this->row('Persiapan', 60);
         $paint = $this->row('Pengecatan', 40);
         $group = ['id' => (string) Str::uuid(), 'name' => 'Painting', 'items' => [$item], 'stages' => [$prep, $paint]];
-        $structure = route('projects.structure', $a);
+        $structure = route('projects.formBuilder.update', $a);
         $this->put($structure, ['groups' => [$group]])->assertSessionHasNoErrors();
         $this->put($structure, ['groups' => [$group], 'publish' => true])->assertSessionHasErrors('groups');
         $group['items'][] = $this->row('Dek', 90);
@@ -160,7 +160,7 @@ class MonitoringTest extends TestCase
         $b = $this->vessel('Ferry', $a);
         $this->get(route('workspace', ['section' => 'builder', 'project' => $b]))->assertInertia(fn (Assert $page) => $page->where('draft.0.stages.0.name', 'Persiapan')->where('report.measured', 0));
         $group['stages'] = [$this->row('Pengujian mesin', 100)];
-        $this->put(route('projects.structure', $b), ['groups' => [$group], 'publish' => true])->assertSessionHasNoErrors();
+        $this->put(route('projects.formBuilder.update', $b), ['groups' => [$group], 'publish' => true])->assertSessionHasNoErrors();
         $this->get(route('dashboard', ['project' => $b]))->assertInertia(fn (Assert $page) => $page->where('report.groups.0.stages.0.name', 'Pengujian mesin'));
         $this->patch(route('projects.update', [$b, $p]), ['target' => 1])->assertNotFound();
         $this->put($structure, ['groups' => [$group], 'publish' => true])->assertSessionHasNoErrors();
@@ -183,7 +183,7 @@ class MonitoringTest extends TestCase
             'items' => [$this->row('Lambung', 100)],
             'stages' => [$this->row('Persiapan', 100)],
         ];
-        $this->put(route('projects.structure', $project), ['groups' => [$group], 'publish' => true])->assertSessionHasNoErrors();
+        $this->put(route('projects.formBuilder.update', $project), ['groups' => [$group], 'publish' => true])->assertSessionHasNoErrors();
         $create = route('projects.period', $project);
         $this->post($create, ['start' => '2026-01-01', 'end' => '2026-01-07', 'target' => 20, 'label' => ' Minggu 1 '])
             ->assertSessionHasNoErrors();
@@ -219,7 +219,7 @@ class MonitoringTest extends TestCase
         $item = $this->row('Lambung', 100);
         $stage = $this->row('Persiapan', 100);
         $group = ['id' => (string) Str::uuid(), 'name' => 'Pengecatan', 'items' => [$item], 'stages' => [$stage]];
-        $this->put(route('projects.structure', $project), ['groups' => [$group], 'publish' => true])->assertSessionHasNoErrors();
+        $this->put(route('projects.formBuilder.update', $project), ['groups' => [$group], 'publish' => true])->assertSessionHasNoErrors();
         $create = route('projects.period', $project);
         $this->post($create, ['start' => '2026-01-01', 'end' => '2026-01-07'])->assertSessionHasNoErrors();
         $created = $this->post($create, ['start' => '2026-01-08', 'end' => '2026-01-14'])->assertSessionHasNoErrors();
