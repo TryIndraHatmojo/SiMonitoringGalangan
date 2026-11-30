@@ -112,7 +112,7 @@ export function EstimateEditor({
                 isGroup: true,
             });
         } else {
-            for (const item of group.items) {
+            for (const item of group.items.filter((row) => !row.cancelled)) {
                 targets.set('item:' + item.id.toLowerCase(), {
                     name: item.name || 'Item baru',
                     group,

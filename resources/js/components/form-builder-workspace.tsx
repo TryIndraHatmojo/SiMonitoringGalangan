@@ -65,6 +65,7 @@ export function FormBuilderWorkspace({
     sideView,
     blockAreas,
     revision,
+    measuredItems,
 }: Pick<
     Monitoring,
     | 'draft'
@@ -74,6 +75,7 @@ export function FormBuilderWorkspace({
     | 'sideView'
     | 'blockAreas'
     | 'revision'
+    | 'measuredItems'
 > & { project: number }) {
     // `setDefaults` is unavailable when `useForm` receives a function.
     const [initial] = useState(() =>
@@ -135,9 +137,10 @@ export function FormBuilderWorkspace({
                         ),
                     }),
                     items: group.items.map(
-                        ({ id, name, weight, weight_tons }) => ({
+                        ({ id, name, weight, weight_tons, cancelled }) => ({
                             id,
                             name,
+                            ...(cancelled && { cancelled }),
                             ...(construction
                                 ? { weight_tons }
                                 : { weight: requestWeight(weight) }),
@@ -234,6 +237,7 @@ export function FormBuilderWorkspace({
                             project={project}
                             groups={groups}
                             savedGroups={draft}
+                            measuredItems={measuredItems}
                             onChange={(next) =>
                                 form.setData((data) => ({
                                     ...data,

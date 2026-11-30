@@ -2,6 +2,7 @@ export type Weight = string | number | null;
 export type WorkRow = { id: string; name: string; weight?: Weight };
 export type Item = WorkRow & {
     weight_tons?: Weight;
+    cancelled?: boolean;
     group_weight?: Weight;
     values?: Record<string, Weight>;
     progress?: number | null;
@@ -150,6 +151,7 @@ export type Monitoring = {
     canImportFormBuilder: boolean;
     bac: string | null;
     revision: number;
+    measuredItems: string[];
     section: string;
     period: Period | null;
     history: Period[];

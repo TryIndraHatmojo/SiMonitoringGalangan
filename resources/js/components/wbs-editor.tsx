@@ -55,6 +55,10 @@ function itemWeightOf(
     hasEstimate: boolean,
     estimateWeights: Record<string, number> | null,
 ) {
+    if (item.cancelled) {
+        return 0;
+    }
+
     return hasEstimate
         ? (estimateWeights?.['item:' + item.id.toLowerCase()] ?? null)
         : amount(item.weight);
@@ -91,12 +95,15 @@ export function groupWeights(
 function DecimalInput({
     value,
     onChange,
+    disabled,
 }: {
     value: Weight | undefined;
     onChange: (value: string) => void;
+    disabled?: boolean;
 }) {
     return (
         <Input
+            disabled={disabled}
             inputMode="decimal"
             value={value ?? ''}
             onChange={(event) => onChange(event.target.value.replace(',', '.'))}
@@ -108,6 +115,7 @@ export function WbsEditor({
     project,
     groups,
     savedGroups,
+    measuredItems,
     onChange,
     hasEstimate,
     estimateWeights,
@@ -120,6 +128,7 @@ export function WbsEditor({
     project: number;
     groups: Group[];
     savedGroups: Group[];
+    measuredItems: string[];
     onChange: (groups: Group[]) => void;
     hasEstimate: boolean;
     estimateWeights: Record<string, number> | null;
@@ -134,10 +143,14 @@ export function WbsEditor({
     const construction = group?.type === 'construction';
     const totalBlockWeight = construction
         ? group.items.reduce(
-              (sum, block) => sum + (amount(block.weight_tons) ?? 0),
+              (sum, block) =>
+                  sum +
+                  (block.cancelled ? 0 : (amount(block.weight_tons) ?? 0)),
               0,
           )
         : 0;
+    const groupHasRealization =
+        group?.items.some((item) => measuredItems.includes(item.id)) ?? false;
     function change(data: Partial<Group>) {
         onChange(groups.map((g, i) => (i === index ? { ...g, ...data } : g)));
     }
@@ -168,6 +181,8 @@ export function WbsEditor({
         savedConstruction.items.every(
             (block, i) =>
                 block.id === group.items[i].id &&
+                Boolean(block.cancelled) ===
+                    Boolean(group.items[i].cancelled) &&
                 amount(block.weight_tons) ===
                     amount(group.items[i].weight_tons),
         );
@@ -277,6 +292,7 @@ export function WbsEditor({
                         </label>
                         <Button
                             variant="ghost"
+                            disabled={groupHasRealization}
                             onClick={() => {
                                 onChange(groups.filter((_, i) => i !== index));
                                 select(0);
@@ -284,6 +300,12 @@ export function WbsEditor({
                         >
                             Hapus kelompok
                         </Button>
+                        {groupHasRealization && (
+                            <p className="text-sm text-muted-foreground">
+                                Kelompok ini tidak bisa dihapus karena sudah
+                                punya realisasi.
+                            </p>
+                        )}
                         <div className="mt-3 grid gap-3 sm:grid-cols-2">
                             {construction && (
                                 <p>
@@ -346,7 +368,14 @@ export function WbsEditor({
                                 {group[key].map((row: Item, i) => {
                                     const blockWeight = amount(row.weight_tons);
                                     const projectWeight = itemWeight(row);
-                                    const inGroup = showPublishedWeights
+                                    const cancelled = row.cancelled === true;
+                                    const measured =
+                                        key === 'items' &&
+                                        measuredItems.includes(row.id);
+                                    const rowKind = construction
+                                        ? 'blok'
+                                        : 'item';
+                                    const activeInGroup = showPublishedWeights
                                         ? amount(row.group_weight)
                                         : construction
                                           ? totalBlockWeight > 0 &&
@@ -359,7 +388,10 @@ export function WbsEditor({
                                             ? (100 * projectWeight) /
                                               selectedGroupWeight
                                             : null;
-                                    const inProject = showPublishedWeights
+                                    const inGroup = cancelled
+                                        ? 0
+                                        : activeInGroup;
+                                    const activeInProject = showPublishedWeights
                                         ? amount(row.weight)
                                         : construction
                                           ? inGroup !== null &&
@@ -369,6 +401,9 @@ export function WbsEditor({
                                                 100
                                               : null
                                           : projectWeight;
+                                    const inProject = cancelled
+                                        ? 0
+                                        : activeInProject;
                                     return (
                                         <div
                                             key={row.id}
@@ -400,6 +435,7 @@ export function WbsEditor({
                                                     <label className="w-32">
                                                         Berat (ton)
                                                         <DecimalInput
+                                                            disabled={cancelled}
                                                             value={
                                                                 row.weight_tons
                                                             }
@@ -429,6 +465,7 @@ export function WbsEditor({
                                                         min="0"
                                                         max="100"
                                                         step="any"
+                                                        disabled={cancelled}
                                                         value={row.weight ?? ''}
                                                         onChange={(e) =>
                                                             editRow(key, i, {
@@ -480,21 +517,56 @@ export function WbsEditor({
                                                             : 'Petakan area'}
                                                     </Button>
                                                 )}
-                                            <Button
-                                                aria-label={'Hapus ' + row.name}
-                                                variant="outline"
-                                                onClick={() =>
-                                                    change({
-                                                        [key]: group[
-                                                            key
-                                                        ].filter(
-                                                            (_, j) => j !== i,
-                                                        ),
-                                                    })
-                                                }
-                                            >
-                                                ×
-                                            </Button>
+                                            {key === 'items' && (
+                                                <Button
+                                                    variant="outline"
+                                                    className="cursor-pointer max-sm:min-h-11"
+                                                    aria-label={`${cancelled ? 'Aktifkan lagi' : `Batalkan ${rowKind}`} ${row.name}`}
+                                                    onClick={() =>
+                                                        editRow(key, i, {
+                                                            cancelled:
+                                                                !cancelled,
+                                                        })
+                                                    }
+                                                >
+                                                    {cancelled
+                                                        ? 'Aktifkan lagi'
+                                                        : `Batalkan ${rowKind}`}
+                                                </Button>
+                                            )}
+                                            {!measured && (
+                                                <Button
+                                                    aria-label={
+                                                        'Hapus ' + row.name
+                                                    }
+                                                    variant="outline"
+                                                    className="cursor-pointer max-sm:min-h-11 max-sm:min-w-11"
+                                                    onClick={() =>
+                                                        change({
+                                                            [key]: group[
+                                                                key
+                                                            ].filter(
+                                                                (_, j) =>
+                                                                    j !== i,
+                                                            ),
+                                                        })
+                                                    }
+                                                >
+                                                    ×
+                                                </Button>
+                                            )}
+                                            {cancelled && (
+                                                <p className="basis-full text-sm text-muted-foreground">
+                                                    Dibatalkan. Bobotnya 0% saat
+                                                    diterbitkan.
+                                                </p>
+                                            )}
+                                            {measured && (
+                                                <p className="basis-full text-sm text-muted-foreground">
+                                                    Sudah punya realisasi, jadi
+                                                    tidak bisa dihapus.
+                                                </p>
+                                            )}
                                         </div>
                                     );
                                 })}

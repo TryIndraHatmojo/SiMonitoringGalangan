@@ -106,9 +106,12 @@ function WorkDetail({
     const item = group?.items.find((i) => i.id === iid) ?? group?.items[0];
     const construction = group?.type === 'construction';
     const itemLabel = construction ? 'Nama blok' : 'Item pekerjaan';
-    const canEdit = editing && period !== null && !period.closed_at;
+    const canEdit =
+        editing && period !== null && !period.closed_at && !item?.cancelled;
     if (!group || !item)
-        return <section>Terbitkan Form Builder untuk membuka pekerjaan.</section>;
+        return (
+            <section>Terbitkan Form Builder untuk membuka pekerjaan.</section>
+        );
     return (
         <>
             <section>
@@ -143,7 +146,9 @@ function WorkDetail({
                             }}
                             options={group.items.map((item) => ({
                                 value: item.id,
-                                label: item.name,
+                                label: item.cancelled
+                                    ? `${item.name} (dibatalkan)`
+                                    : item.name,
                             }))}
                         />
                     </div>
@@ -157,6 +162,13 @@ function WorkDetail({
                 <h2>{item.name}</h2>
                 <p>Bobot dalam kelompok {percent(item.group_weight, '%', 6)}</p>
                 <p>Bobot dalam proyek {percent(item.weight, '%', 6)}</p>
+                {item.cancelled && (
+                    <p>
+                        {construction ? 'Blok' : 'Item'} ini dibatalkan pada
+                        revisi periode ini. Bobotnya 0% dan realisasinya tidak
+                        bisa diubah.
+                    </p>
+                )}
                 {canEdit && (
                     <p id={realizationHintId}>
                         Isi 0 jika hasil pengukuran nol. Biarkan kosong jika
@@ -338,6 +350,7 @@ export default function Dashboard(props: Monitoring) {
                         sideView={props.sideView}
                         blockAreas={props.blockAreas}
                         revision={revision}
+                        measuredItems={props.measuredItems}
                     />
                 ) : (
                     <>
