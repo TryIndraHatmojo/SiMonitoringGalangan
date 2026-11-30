@@ -56,18 +56,44 @@ if errorlevel 1 (
     goto :failed
 )
 
+set "STEP=Memilih mode instalasi dependensi"
+echo.
+echo   1. Cepat   : tanpa composer install dan npm install
+echo   2. Lengkap : dengan composer install dan npm install, bisa sangat lama
+echo Pilih 2 untuk pemasangan pertama atau jika composer.lock / package-lock.json berubah.
+choice /c 12 /n /m "Pilihan [1/2]: "
+if errorlevel 3 goto :failed
+if errorlevel 2 (set "INSTALL_DEPS=1") else if errorlevel 1 (set "INSTALL_DEPS=") else goto :failed
+if defined INSTALL_DEPS goto :mode_ready
+if not exist "vendor\autoload.php" goto :deps_missing
+if not exist "node_modules" goto :deps_missing
+goto :mode_ready
+
+:deps_missing
+echo Folder vendor atau node_modules belum ada. Jalankan lagi dan pilih 2.
+goto :failed
+
+:mode_ready
 set "STEP=Memperbarui kode dari Git"
 echo [1/5] %STEP%...
 git pull --ff-only || goto :failed
 
 set "STEP=Memasang dependensi PHP dan membersihkan cache konfigurasi"
 echo [2/5] %STEP%...
-call composer install --no-interaction --prefer-dist --no-dev --optimize-autoloader || goto :failed
+if defined INSTALL_DEPS (
+    call composer install --no-interaction --prefer-dist --no-dev --optimize-autoloader || goto :failed
+) else (
+    echo composer install dilewati.
+)
 php artisan config:clear --no-interaction || goto :failed
 
 set "STEP=Memasang dependensi frontend dan membangun aset"
 echo [3/5] %STEP%...
-call npm ci --include=dev || goto :failed
+if defined INSTALL_DEPS (
+    call npm ci --include=dev || goto :failed
+) else (
+    echo npm install dilewati.
+)
 call npm run build || goto :failed
 if exist "public\hot" del /q "public\hot"
 if exist "public\hot" goto :failed
