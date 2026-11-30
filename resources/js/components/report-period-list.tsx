@@ -2,6 +2,7 @@ import { Form, Link, router, useHttp } from '@inertiajs/react';
 import { useId, useState } from 'react';
 import type { FormEvent } from 'react';
 import InputError from '@/components/input-error';
+import { PlanCurve } from '@/components/plan-curve';
 import { Button } from '@/components/ui/button';
 import { Combobox } from '@/components/ui/combobox';
 import {
@@ -221,10 +222,9 @@ const intervalOptions = [
     { value: 'M', label: 'Bulanan' },
 ];
 
-const planNumberFields = [
-    { name: 'periods', label: 'Jumlah periode', min: 1, max: 200, step: 1 },
-    { name: 'alpha', label: 'Alpha (opsional)', min: 0.1, max: 50, step: 0.1 },
-    { name: 'beta', label: 'Beta (opsional)', min: 0.1, max: 50, step: 0.1 },
+const planShapeFields = [
+    { name: 'alpha', label: 'Alpha' },
+    { name: 'beta', label: 'Beta' },
 ] as const;
 
 function GeneratePlanDialog({
@@ -344,20 +344,45 @@ function GeneratePlanDialog({
                         />
                         <InputError message={plan.errors.interval} />
                     </div>
-                    {planNumberFields.map(({ name, label, ...limits }) => (
+                    <div className="grid gap-1 sm:col-span-2">
+                        <label>
+                            Jumlah periode
+                            <Input
+                                type="number"
+                                name="periods"
+                                required
+                                min="1"
+                                max="200"
+                                step="1"
+                                value={plan.data.periods}
+                                onChange={(event) =>
+                                    change('periods', event.target.value)
+                                }
+                                aria-invalid={!!plan.errors.periods}
+                            />
+                        </label>
+                        <InputError message={plan.errors.periods} />
+                    </div>
+                    {planShapeFields.map(({ name, label }) => (
                         <div key={name} className="grid gap-1">
                             <label>
-                                {label}
-                                <Input
-                                    {...limits}
-                                    type="number"
+                                <span className="flex justify-between gap-2">
+                                    {label}
+                                    <output className="tabular-nums">
+                                        {Number(plan.data[name]).toFixed(1)}
+                                    </output>
+                                </span>
+                                <input
+                                    type="range"
                                     name={name}
-                                    required={name === 'periods'}
+                                    min="0.5"
+                                    max="10"
+                                    step="0.1"
+                                    className="w-full accent-primary"
                                     value={plan.data[name]}
                                     onChange={(event) =>
                                         change(name, event.target.value)
                                     }
-                                    aria-invalid={!!plan.errors[name]}
                                 />
                             </label>
                             <InputError message={plan.errors[name]} />
@@ -370,6 +395,11 @@ function GeneratePlanDialog({
                     {failure && (
                         <div className="sm:col-span-2">
                             <InputError message={failure} />
+                        </div>
+                    )}
+                    {rows && (
+                        <div className="min-w-0 sm:col-span-2">
+                            <PlanCurve rows={rows} />
                         </div>
                     )}
                     {rows && (
