@@ -106,7 +106,9 @@ class EngineeringEstimate
                 continue;
             }
             foreach ($group['items'] as $item) {
-                $targets['item:'.strtolower($item['id'])] = true;
+                if (! WorkBreakdown::isCancelled($item)) {
+                    $targets['item:'.strtolower($item['id'])] = true;
+                }
             }
         }
 
@@ -151,7 +153,7 @@ class EngineeringEstimate
                 continue;
             }
             foreach ($group['items'] as &$item) {
-                $item['weight'] = $weights['item:'.strtolower($item['id'])];
+                $item['weight'] = $weights['item:'.strtolower($item['id'])] ?? 0;
             }
             unset($item);
         }

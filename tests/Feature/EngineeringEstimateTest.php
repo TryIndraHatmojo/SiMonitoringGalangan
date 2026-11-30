@@ -43,6 +43,7 @@ class EngineeringEstimateTest extends TestCase
             ->assertInertia(fn (Assert $page) => $page->where('period', null)->where('bac', '3.00'));
         $this->post(route('projects.period', $project), ['start' => '2026-01-01', 'end' => '2026-01-07'])->assertSessionHasNoErrors();
         $firstPeriod = DB::table('report_periods')->value('id');
+        $this->patch(route('projects.update', [$project, $firstPeriod]), ['close' => true])->assertSessionHasNoErrors();
 
         $this->from($edit)->saveEstimate($project, $this->draft($lines, '20'))->assertSessionHasNoErrors();
         $this->publish($project, $group)->assertSessionHasNoErrors();

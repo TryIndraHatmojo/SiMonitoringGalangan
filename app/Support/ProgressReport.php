@@ -35,12 +35,13 @@ class ProgressReport
                 }
                 $item['values'] = [];
                 $item['progress'] = null;
+                $active = ! WorkBreakdown::isCancelled($item);
                 foreach ($group['stages'] as $stage) {
-                    $expected++;
+                    $expected += (int) $active;
                     $value = $values->get($item['id'])?->get($stage['id']);
                     $item['values'][$stage['id']] = $value;
                     if ($value !== null) {
-                        $measured++;
+                        $measured += (int) $active;
                         $item['progress'] += ($stage['weight'] ?? 0) * $value / 100;
                     }
                 }

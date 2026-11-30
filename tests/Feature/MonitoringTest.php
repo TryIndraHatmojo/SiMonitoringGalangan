@@ -157,13 +157,14 @@ class MonitoringTest extends TestCase
         $this->get($summary)->assertInertia(fn (Assert $page) => $page->where('report.actual', 6)->where('period.partial', true)->where('period.deviation', -14));
         $this->patch($url, ['close' => true])->assertSessionHasNoErrors();
         $this->patch($url, ['target' => 75])->assertSessionHasErrors('period');
+        $publishedGroup = $group;
         $b = $this->vessel('Ferry', $a);
         $this->get(route('workspace', ['section' => 'builder', 'project' => $b]))->assertInertia(fn (Assert $page) => $page->where('draft.0.stages.0.name', 'Persiapan')->where('report.measured', 0));
         $group['stages'] = [$this->row('Pengujian mesin', 100)];
         $this->put(route('projects.formBuilder.update', $b), ['groups' => [$group], 'publish' => true])->assertSessionHasNoErrors();
         $this->get(route('dashboard', ['project' => $b]))->assertInertia(fn (Assert $page) => $page->where('report.groups.0.stages.0.name', 'Pengujian mesin'));
         $this->patch(route('projects.update', [$b, $p]), ['target' => 1])->assertNotFound();
-        $this->put($structure, ['groups' => [$group], 'publish' => true])->assertSessionHasNoErrors();
+        $this->put($structure, ['groups' => [$publishedGroup], 'publish' => true])->assertSessionHasNoErrors();
         $this->post(route('projects.period', $a), ['start' => '2026-01-08', 'end' => '2026-01-14'])->assertSessionHasNoErrors();
         $this->get($summary)->assertInertia(fn (Assert $page) => $page->where('period.revision', 1)->where('report.actual', 6)->where('history.1.revision', 2)->where('history.1.actual', null));
         $this->actingAs(User::factory()->create());

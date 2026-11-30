@@ -121,7 +121,9 @@ class FormBuilderImportTest extends TestCase
         $this->from($builder)->put(route('projects.formBuilder.update', $project), ['groups' => $groups, 'publish' => true])
             ->assertSessionHasNoErrors();
         $this->assertDatabaseHas('engineering_estimates', ['project_id' => $project, 'revision' => 2, 'bac_idr' => '300.00']);
-        $this->assertDatabaseHas('report_periods', ['id' => $period, 'baseline_id' => $existingBaseline]);
+        $this->assertDatabaseHas('report_periods', [
+            'id' => $period, 'baseline_id' => DB::table('baselines')->where('project_id', $project)->where('revision', 2)->value('id'),
+        ]);
     }
 
     public function test_preview_reports_the_excel_cells_that_need_correction(): void

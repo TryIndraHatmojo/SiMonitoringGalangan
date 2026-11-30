@@ -93,7 +93,9 @@ class MonitoringController extends Controller
         $bac = null;
         $hasEstimate = false;
         $canImportFormBuilder = false;
+        $measuredItems = [];
         if ($project && $section === 'builder') {
+            $measuredItems = ProgressEntry::measuredStages($project->id)->pluck('item')->unique()->values()->all();
             $estimateDraft = EngineeringEstimate::find($project->id, 0);
             $lines = $estimateDraft ? EngineeringEstimate::lines($estimateDraft->id) : [];
             $hasEstimate = $lines !== [];
@@ -125,7 +127,7 @@ class MonitoringController extends Controller
             ->map(fn (string $points): array => json_decode($points, true, flags: JSON_THROW_ON_ERROR))->all();
         $blockStatus = (object) $blockStatus;
 
-        return Inertia::render('dashboard', compact('projects', 'project', 'draft', 'period', 'history', 'section', 'report', 'estimate', 'estimateWeights', 'bac', 'hasEstimate', 'canImportFormBuilder', 'sideView', 'blocks', 'blockAreas', 'blockStatus') + ['revision' => $baseline->revision ?? 0]);
+        return Inertia::render('dashboard', compact('projects', 'project', 'draft', 'period', 'history', 'section', 'report', 'estimate', 'estimateWeights', 'bac', 'hasEstimate', 'canImportFormBuilder', 'sideView', 'blocks', 'blockAreas', 'blockStatus', 'measuredItems') + ['revision' => $baseline->revision ?? 0]);
     }
 
     public function showSideView(Request $request, int $project): StreamedResponse
@@ -387,7 +389,7 @@ class MonitoringController extends Controller
         );
         $groups = $this->normalizeGroups($data['groups']);
 
-        $revision = DB::transaction(function () use ($request, $project, $data, $groups, $publish, $savesEstimate, $savesAreas): ?int {
+        $published = DB::transaction(function () use ($request, $project, $data, $groups, $publish, $savesEstimate, $savesAreas): ?array {
             $owned = $this->owned($request)->lockForUpdate()->where('id', $project)->firstOrFail();
             if ($savesEstimate) {
                 $this->storeEstimateDraft($project, $groups, $data['estimate']);
@@ -399,9 +401,14 @@ class MonitoringController extends Controller
             return $this->storeStructure($project, $groups, $publish);
         });
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => $revision === null
-            ? 'Draft Form Builder disimpan.'
-            : "Form Builder diterbitkan (revisi $revision)."]);
+        $message = 'Draft Form Builder disimpan.';
+        if ($published !== null) {
+            $message = "Form Builder diterbitkan (revisi {$published['revision']}).";
+            if ($published['moved'] > 0) {
+                $message .= " {$published['moved']} periode kosong kini memakai revisi ini. Periksa target periode tersebut.";
+            }
+        }
+        Inertia::flash('toast', ['type' => 'success', 'message' => $message]);
 
         return back();
     }
@@ -429,12 +436,14 @@ class MonitoringController extends Controller
             $path = "groups.*.$key";
             $rules += [
                 $path => $list,
-                "$path.*" => $key === 'items' ? 'array:id,name,weight,weight_tons,group_weight' : 'array:id,name,weight',
+                "$path.*" => $key === 'items' ? 'array:id,name,weight,weight_tons,group_weight,cancelled' : 'array:id,name,weight',
                 "$path.*.id" => 'required|uuid|distinct:ignore_case',
                 "$path.*.name" => $name,
                 "$path.*.weight" => $key === 'items' ? $optionalWeight : $weight,
             ];
         }
+
+        $rules['groups.*.items.*.cancelled'] = 'boolean';
 
         return $rules;
     }
@@ -496,6 +505,11 @@ class MonitoringController extends Controller
                     unset($item['weight']);
                 } else {
                     unset($item['weight_tons']);
+                }
+                if (WorkBreakdown::isCancelled($item)) {
+                    $item['cancelled'] = true;
+                } else {
+                    unset($item['cancelled']);
                 }
             }
             unset($item);
@@ -576,21 +590,24 @@ class MonitoringController extends Controller
      * The caller holds the project lock inside a transaction.
      *
      * @param  list<array<string, mixed>>  $groups
-     * @return int|null The published baseline revision, or null when only the draft was saved.
+     * @return array{revision: int, moved: int}|null null when only the draft was saved.
      */
-    private function storeStructure(int $project, array $groups, bool $publish): ?int
+    private function storeStructure(int $project, array $groups, bool $publish): ?array
     {
         $estimate = $publish ? EngineeringEstimate::find($project, 0) : null;
         $lines = $estimate ? EngineeringEstimate::lines($estimate->id) : [];
         $bac = null;
         if ($publish) {
             WorkBreakdown::validateBaseline($groups, $lines === []);
+            $this->ensureMeasuredWorkKept($project, $groups);
             if ($estimate && $lines !== []) {
                 $result = EngineeringEstimate::baseline($groups, $lines, EngineeringEstimate::settings($estimate)['exchange_rate_idr_per_usd']);
                 $groups = $result['groups'];
                 $bac = $result['bac'];
             } else {
-                $groups = WorkBreakdown::weightConstructionBlocks($groups, useManualWeights: true);
+                $groups = WorkBreakdown::clearCancelledWeights(
+                    WorkBreakdown::weightConstructionBlocks($groups, useManualWeights: true),
+                );
             }
         }
 
@@ -602,12 +619,69 @@ class MonitoringController extends Controller
 
         $query = DB::table('baselines')->where('project_id', $project);
         $revision = 1 + $query->max('revision');
-        $query->insert(['project_id' => $project, 'revision' => $revision, 'structure' => $json]);
+        $baseline = $query->insertGetId(['project_id' => $project, 'revision' => $revision, 'structure' => $json]);
         if ($estimate && $bac !== null) {
             EngineeringEstimate::store($project, $revision, EngineeringEstimate::settings($estimate), $lines, $bac);
         }
 
-        return $revision;
+        return ['revision' => $revision, 'moved' => $this->moveEmptyPeriods($project, $baseline)];
+    }
+
+    /**
+     * Publishing may not drop an item or stage of the current baseline that already has a realization.
+     *
+     * @param  list<array<string, mixed>>  $groups
+     */
+    private function ensureMeasuredWorkKept(int $project, array $groups): void
+    {
+        $current = DB::table('baselines')->where('project_id', $project)->orderByDesc('revision')->value('structure');
+        if ($current === null) {
+            return;
+        }
+        $currentNames = [];
+        foreach (json_decode($current, true, flags: JSON_THROW_ON_ERROR) as $group) {
+            foreach ([...$group['items'], ...$group['stages']] as $row) {
+                $currentNames[$row['id']] = $row['name'];
+            }
+        }
+        $stages = [];
+        foreach ($groups as $group) {
+            foreach ($group['items'] as $item) {
+                $stages[$item['id']] = array_column($group['stages'], 'id');
+            }
+        }
+
+        foreach (ProgressEntry::measuredStages($project) as $measured) {
+            // Work that an earlier revision already dropped must not block every later publish.
+            if (! isset($currentNames[$measured->item], $currentNames[$measured->stage])) {
+                continue;
+            }
+            if (! isset($stages[$measured->item])) {
+                throw ValidationException::withMessages(['groups' => 'Item '.$currentNames[$measured->item].' sudah punya realisasi. Tandai dibatalkan, jangan dihapus.']);
+            }
+            if (! in_array($measured->stage, $stages[$measured->item], true)) {
+                throw ValidationException::withMessages(['groups' => 'Tahap '.$currentNames[$measured->stage].' sudah punya realisasi dan tidak bisa dihapus. Ubah bobotnya menjadi 0%.']);
+            }
+        }
+    }
+
+    /**
+     * Move the periods after the last one that is closed or holds data to the new baseline,
+     * so revisions never go back and forth along the timeline.
+     *
+     * @return int the number of periods moved
+     */
+    private function moveEmptyPeriods(int $project, int $baseline): int
+    {
+        $periods = $this->periods($project)->orderBy('p.end')->get();
+        $measured = DB::table('measurements')->whereIn('period_id', $periods->pluck('id'))->distinct()->pluck('period_id')->flip();
+        $empty = $periods->reverse()->takeUntil(
+            fn (stdClass $period): bool => $period->closed_at !== null
+                || $period->reported_actual !== null
+                || $measured->has($period->id),
+        );
+
+        return DB::table('report_periods')->whereIn('id', $empty->pluck('id'))->update(['baseline_id' => $baseline]);
     }
 
     public function period(Request $request, int $project): RedirectResponse

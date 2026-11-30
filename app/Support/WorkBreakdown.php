@@ -8,7 +8,7 @@ use Illuminate\Validation\ValidationException;
 
 /**
  * @phpstan-type Weight int|float|numeric-string|null
- * @phpstan-type WorkRow array{id: string, name: ?string, weight?: Weight, weight_tons?: Weight, group_weight?: Weight}
+ * @phpstan-type WorkRow array{id: string, name: ?string, weight?: Weight, weight_tons?: Weight, group_weight?: Weight, cancelled?: bool}
  * @phpstan-type WorkGroup array{id: string, name: ?string, items: list<WorkRow>, stages: list<WorkRow>, type?: ?string, manual_project_weight?: Weight, project_weight?: Weight}
  */
 class WorkBreakdown
@@ -28,6 +28,35 @@ class WorkBreakdown
         return $units / self::UNITS_PER_PERCENT;
     }
 
+    /**
+     * A cancelled item stays in the structure so its realization is kept, but it carries no weight.
+     *
+     * @param  array<string, mixed>  $item
+     */
+    public static function isCancelled(array $item): bool
+    {
+        return (bool) ($item['cancelled'] ?? false);
+    }
+
+    /**
+     * @param  list<WorkGroup>  $groups
+     * @return list<WorkGroup>
+     */
+    public static function clearCancelledWeights(array $groups): array
+    {
+        foreach ($groups as &$group) {
+            foreach ($group['items'] as &$item) {
+                if (self::isCancelled($item)) {
+                    $item['weight'] = 0;
+                }
+            }
+            unset($item);
+        }
+        unset($group);
+
+        return $groups;
+    }
+
     /** @param Weight $weight */
     private static function units(int|float|string|null $weight): int
     {
@@ -44,6 +73,10 @@ class WorkBreakdown
             if (array_sum(array_map(self::units(...), array_column($group['stages'], 'weight'))) !== self::FULL_WEIGHT) {
                 throw ValidationException::withMessages(['groups' => 'Total bobot tahap '.$name.' harus 100%.']);
             }
+            $activeItems = array_filter($group['items'], fn (array $item): bool => ! self::isCancelled($item));
+            if ($activeItems === []) {
+                throw ValidationException::withMessages(['groups' => 'Kelompok '.$name.' harus punya minimal satu item aktif.']);
+            }
 
             if (self::isConstruction($group)) {
                 $hasConstruction = true;
@@ -59,7 +92,7 @@ class WorkBreakdown
             }
 
             if ($useManualWeights) {
-                foreach ($group['items'] as $item) {
+                foreach ($activeItems as $item) {
                     if (! isset($item['weight'])) {
                         throw ValidationException::withMessages(['groups' => 'Isi bobot setiap item untuk menetapkan baseline tanpa EE.']);
                     }
@@ -89,12 +122,15 @@ class WorkBreakdown
 
             $tons = [];
             $blockTotal = BigDecimal::zero();
-            foreach ($group['items'] as $block) {
+            foreach ($group['items'] as $index => $block) {
+                if (self::isCancelled($block)) {
+                    continue;
+                }
                 $blockWeight = BigDecimal::of((string) ($block['weight_tons'] ?? 0));
                 if (! $blockWeight->isPositive()) {
                     throw ValidationException::withMessages(['groups' => 'Isi estimasi berat lebih dari nol untuk blok '.$block['name'].'.']);
                 }
-                $tons[] = $blockWeight;
+                $tons[$index] = $blockWeight;
                 $blockTotal = $blockTotal->plus($blockWeight);
             }
             $projectUnits = self::units($group[$useManualWeights ? 'manual_project_weight' : 'project_weight'] ?? null);
@@ -102,8 +138,8 @@ class WorkBreakdown
             $groupUnits = self::allocate($tons, $blockTotal, self::FULL_WEIGHT);
             $blockProjectUnits = self::allocate($tons, $blockTotal, $projectUnits);
             foreach ($group['items'] as $index => &$block) {
-                $block['group_weight'] = self::percent($groupUnits[$index]);
-                $block['weight'] = self::percent($blockProjectUnits[$index]);
+                $block['group_weight'] = self::percent($groupUnits[$index] ?? 0);
+                $block['weight'] = self::percent($blockProjectUnits[$index] ?? 0);
             }
             unset($block);
         }

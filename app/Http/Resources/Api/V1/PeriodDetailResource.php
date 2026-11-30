@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources\Api\V1;
 
+use App\Support\WorkBreakdown;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use stdClass;
@@ -67,6 +68,7 @@ class PeriodDetailResource extends JsonResource
         return [
             'id' => $item['id'],
             'name' => $item['name'],
+            'cancelled' => WorkBreakdown::isCancelled($item),
             'weight' => PeriodResource::percent($item['weight'] ?? 0),
             'progress' => PeriodResource::percent($item['progress']),
             'contribution' => PeriodResource::percent($item['contribution']),

@@ -71,6 +71,10 @@ class ProgressEntry
         $groups = json_decode($period->structure, true, flags: JSON_THROW_ON_ERROR);
         $group = array_find($groups, fn (array $group): bool => in_array($data['item'], array_column($group['items'], 'id'), true));
         abort_if(! $group || array_diff(array_keys($data['values']), array_column($group['stages'], 'id')), 404);
+        $item = array_find($group['items'], fn (array $item): bool => $item['id'] === $data['item']);
+        if (WorkBreakdown::isCancelled($item)) {
+            throw ValidationException::withMessages(['item' => 'Item ini dibatalkan pada revisi periode ini.']);
+        }
         foreach ($data['values'] as $stage => $value) {
             $key = ['period_id' => $period->id, 'item' => $data['item'], 'stage' => $stage];
             if ($value === null) {
@@ -79,6 +83,17 @@ class ProgressEntry
                 DB::table('measurements')->updateOrInsert($key, ['value' => $value]);
             }
         }
+    }
+
+    /**
+     * Every item and stage that has a stored value in any period of the project.
+     *
+     * @return Collection<int, stdClass>
+     */
+    public static function measuredStages(int $project): Collection
+    {
+        return DB::table('measurements')->whereIn('period_id', self::periods($project)->pluck('p.id'))
+            ->distinct()->get(['item', 'stage']);
     }
 
     /**
