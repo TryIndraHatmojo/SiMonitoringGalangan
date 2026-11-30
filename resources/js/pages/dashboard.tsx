@@ -108,7 +108,7 @@ function WorkDetail({
     const itemLabel = construction ? 'Nama blok' : 'Item pekerjaan';
     const canEdit = editing && period !== null && !period.closed_at;
     if (!group || !item)
-        return <section>Publish Form Builder untuk membuka pekerjaan.</section>;
+        return <section>Terbitkan Form Builder untuk membuka pekerjaan.</section>;
     return (
         <>
             <section>
@@ -258,7 +258,7 @@ function WorkDetail({
                             </strong>
                         )}
                         <span>
-                            Kontribusi {percent(item.contribution, ' pp')}
+                            Kontribusi {percent(item.contribution, ' poin %')}
                         </span>
                     </div>
                 </form>
@@ -284,14 +284,13 @@ export default function Dashboard(props: Monitoring) {
             <Head title={title} />
             <div className="mx-auto grid max-w-6xl gap-4">
                 <header>
-                    <small>MONITORING PEMBANGUNAN</small>
                     <h1 className="mt-1 text-3xl font-bold tracking-tight">
                         {title}
                     </h1>
                     {!create && (
                         <div className="flex flex-wrap items-start justify-between gap-3">
                             <p>
-                                Nama Project: {project.name}
+                                Nama proyek: {project.name}
                                 <br />
                                 Kode: {project.code}
                                 <br />
@@ -318,9 +317,7 @@ export default function Dashboard(props: Monitoring) {
                         className="rounded border border-destructive/30 bg-destructive/10 p-3 text-destructive-foreground"
                     >
                         {pageErrors.map(([k, v]) => (
-                            <div key={k}>
-                                {k}: {String(v)}
-                            </div>
+                            <div key={k}>{String(v)}</div>
                         ))}
                     </div>
                 )}
@@ -425,11 +422,15 @@ export default function Dashboard(props: Monitoring) {
                                             {period?.partial ? ', Parsial' : ''}
                                         </p>
                                         {period?.is_simulated && (
-                                            <p>Realisasi tahap simulasi</p>
+                                            <p>
+                                                Realisasi tahap pada periode ini
+                                                adalah data simulasi.
+                                            </p>
                                         )}
                                         {period?.reported_actual != null && (
                                             <p>
-                                                Realisasi dari ringkasan proyek
+                                                Angka realisasi diambil dari
+                                                ringkasan proyek.
                                             </p>
                                         )}
                                         {section === 'input' && period && (
@@ -489,7 +490,7 @@ export default function Dashboard(props: Monitoring) {
                                                     'Deviasi jadwal',
                                                     percent(
                                                         period?.deviation,
-                                                        ' pp',
+                                                        ' poin %',
                                                     ),
                                                 ],
                                                 [
@@ -581,7 +582,7 @@ export default function Dashboard(props: Monitoring) {
                                                                     <td>
                                                                         {percent(
                                                                             g.contribution,
-                                                                            ' pp',
+                                                                            ' poin %',
                                                                         )}
                                                                     </td>
                                                                 </tr>

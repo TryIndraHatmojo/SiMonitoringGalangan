@@ -23,18 +23,16 @@ export default function TwoFactorChallenge() {
     }>(() => {
         if (showRecoveryInput) {
             return {
-                title: 'Recovery code',
-                description:
-                    'Please confirm access to your account by entering one of your emergency recovery codes.',
-                toggleText: 'login using an authentication code',
+                title: 'Kode pemulihan',
+                description: 'Masukkan salah satu kode pemulihan akun Anda.',
+                toggleText: 'masuk dengan kode autentikasi',
             };
         }
 
         return {
-            title: 'Authentication code',
-            description:
-                'Enter the 6-digit code from your authenticator app.',
-            toggleText: 'login using a recovery code',
+            title: 'Kode autentikasi',
+            description: 'Masukkan 6 digit kode dari aplikasi autentikator.',
+            toggleText: 'masuk dengan kode pemulihan',
         };
     }, [showRecoveryInput]);
 
@@ -51,7 +49,7 @@ export default function TwoFactorChallenge() {
 
     return (
         <>
-            <Head title="Two-factor authentication" />
+            <Head title="Autentikasi dua faktor" />
 
             <div className="space-y-6">
                 <Form
@@ -67,7 +65,7 @@ export default function TwoFactorChallenge() {
                                     <Input
                                         name="recovery_code"
                                         type="text"
-                                        placeholder="Enter recovery code"
+                                        placeholder="Masukkan kode pemulihan"
                                         autoFocus={showRecoveryInput}
                                         required
                                     />
@@ -82,7 +80,7 @@ export default function TwoFactorChallenge() {
                                             name="code"
                                             maxLength={OTP_MAX_LENGTH}
                                             placeholder={'·'.repeat(OTP_MAX_LENGTH)}
-                                            aria-label="6-digit authentication code"
+                                            aria-label="Kode autentikasi 6 digit"
                                             value={code}
                                             onChange={(value) => setCode(value)}
                                             disabled={processing}
@@ -111,11 +109,11 @@ export default function TwoFactorChallenge() {
                                 className="w-full"
                                 disabled={processing}
                             >
-                                Continue
+                                Lanjutkan
                             </Button>
 
                             <div className="text-center text-sm text-muted-foreground">
-                                <span>or you can </span>
+                                <span>atau </span>
                                 <button
                                     type="button"
                                     className="cursor-pointer text-foreground underline decoration-neutral-300 underline-offset-4 transition-colors duration-300 ease-out hover:decoration-current! dark:decoration-neutral-500"

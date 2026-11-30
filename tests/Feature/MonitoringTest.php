@@ -240,13 +240,13 @@ class MonitoringTest extends TestCase
         $store = route('projects.periodPlan.store', $project);
         $input = ['start' => '2026-03-01', 'interval' => 'M', 'periods' => 3];
 
-        $this->post($store, $input)->assertSessionHasErrors(['start' => 'Publish Form Builder terlebih dahulu.']);
+        $this->post($store, $input)->assertSessionHasErrors(['start' => 'Terbitkan Form Builder terlebih dahulu.']);
         $this->assertDatabaseEmpty('report_periods');
 
         DB::table('baselines')->insert(['project_id' => $project, 'revision' => 1, 'structure' => '[]']);
         $this->post(route('projects.period', $project), ['start' => '2026-01-01', 'end' => '2026-01-07'])->assertSessionHasNoErrors();
 
-        $this->post($store, $input)->assertSessionHasErrors(['start' => 'Generate rencana hanya tersedia jika proyek belum memiliki periode laporan.']);
+        $this->post($store, $input)->assertSessionHasErrors(['start' => 'Rencana otomatis hanya tersedia jika proyek belum memiliki periode laporan.']);
         $this->assertDatabaseCount('report_periods', 1);
     }
 

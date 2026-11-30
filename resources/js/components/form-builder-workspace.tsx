@@ -347,7 +347,7 @@ export function FormBuilderWorkspace({
                     disabled={form.processing || pendingArea}
                     onClick={() => save(true)}
                 >
-                    Publish Form Builder
+                    Terbitkan Form Builder
                 </Button>
             </section>
             <p>Revisi baseline aktif: {revision || 'Belum ditetapkan'}</p>

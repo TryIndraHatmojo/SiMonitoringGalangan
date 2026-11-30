@@ -177,12 +177,12 @@ export function WbsEditor({
             <div className="flex flex-wrap items-center justify-end gap-2">
                 <Button asChild variant="outline">
                     <a href={formBuilderTemplate.url()} download>
-                        Unduh Template Excel
+                        Unduh template Excel
                     </a>
                 </Button>
                 <Button asChild variant="outline">
                     <a href={formBuilderExample.url()} download>
-                        Unduh Contoh Template Excel Terisi
+                        Unduh contoh template terisi
                     </a>
                 </Button>
                 <FormBuilderImport

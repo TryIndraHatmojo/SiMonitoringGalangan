@@ -401,7 +401,7 @@ class MonitoringController extends Controller
 
         Inertia::flash('toast', ['type' => 'success', 'message' => $revision === null
             ? 'Draft Form Builder disimpan.'
-            : "Form Builder dipublish (revisi $revision)."]);
+            : "Form Builder diterbitkan (revisi $revision)."]);
 
         return back();
     }
@@ -646,7 +646,7 @@ class MonitoringController extends Controller
             $this->owned($request)->lockForUpdate()->where('id', $project)->firstOrFail();
             $baseline = $this->latestBaselineId($project);
             if ($this->periods($project)->exists()) {
-                throw ValidationException::withMessages(['start' => 'Generate rencana hanya tersedia jika proyek belum memiliki periode laporan.']);
+                throw ValidationException::withMessages(['start' => 'Rencana otomatis hanya tersedia jika proyek belum memiliki periode laporan.']);
             }
             DB::table('report_periods')->insert(array_map(
                 fn (array $row): array => Arr::only($row, ['start', 'end', 'label', 'target']) + ['baseline_id' => $baseline],
@@ -663,7 +663,7 @@ class MonitoringController extends Controller
     {
         $baseline = DB::table('baselines')->where('project_id', $project)->orderByDesc('revision')->value('id');
         if (! $baseline) {
-            throw ValidationException::withMessages(['start' => 'Publish Form Builder terlebih dahulu.']);
+            throw ValidationException::withMessages(['start' => 'Terbitkan Form Builder terlebih dahulu.']);
         }
 
         return $baseline;

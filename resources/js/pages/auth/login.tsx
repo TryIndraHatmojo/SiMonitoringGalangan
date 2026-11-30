@@ -17,7 +17,7 @@ export default function Login({ status, canResetPassword }: Props) {
                 <section className="login-main" aria-labelledby="login-title">
                     <GalanganBrand />
                     <div className="login-card">
-                        <h1 id="login-title">Login</h1>
+                        <h1 id="login-title">Masuk</h1>
                         {status && (
                             <p
                                 role="status"
@@ -100,7 +100,10 @@ export default function Login({ status, canResetPassword }: Props) {
                         <span className="eyebrow">
                             <i /> Monitoring Pembangunan Kapal
                         </span>
-                        <p>Setiap tahap pembangunan, tercatat.</p>
+                        <p>
+                            Catat dan pantau progres setiap tahap pembangunan
+                            kapal.
+                        </p>
                     </div>
                 </aside>
             </div>

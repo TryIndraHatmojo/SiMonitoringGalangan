@@ -164,8 +164,8 @@ export const sections = {
     ringkasan: "Ringkasan",
     wbs: "Struktur Pekerjaan dan Pengukuran Progres",
     builder: "Form Builder",
-    rencana: "Perencanaan Progres S-Curve",
-    input: "Realisasi Progres S-Curve",
+    rencana: "Perencanaan Progres Kurva S",
+    input: "Realisasi Progres Kurva S",
     baru: "Buat proyek",
 };
 export function money(
@@ -173,7 +173,7 @@ export function money(
     currency: "IDR" | "USD" = "IDR",
 ) {
     if (value == null) {
-        return "—";
+        return "Belum ada data";
     }
 
     const [whole, fraction = "00"] = value.split(".");

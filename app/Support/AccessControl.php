@@ -16,8 +16,8 @@ class AccessControl
         'proyek.manage' => 'Proyek',
         'form-builder.manage' => 'Form Builder',
         'wbs.manage' => 'Struktur Pekerjaan dan Pengukuran Progres',
-        'rencana.manage' => 'Perencanaan Progres S-Curve',
-        'realisasi.manage' => 'Realisasi Progres S-Curve',
+        'rencana.manage' => 'Perencanaan Progres Kurva S',
+        'realisasi.manage' => 'Realisasi Progres Kurva S',
     ];
 
     /** Data Master permissions, which only the Administrator role holds. */

@@ -53,6 +53,12 @@ class UserManagementTest extends TestCase
         $this->assertDatabaseCount('users', 1);
     }
 
+    public function test_validation_messages_are_written_in_indonesian(): void
+    {
+        $this->post(route('users.store'), $this->payload(['name' => '']))
+            ->assertSessionHasErrors(['name' => 'Nama wajib diisi.']);
+    }
+
     public function test_the_last_administrator_cannot_be_demoted_or_delete_itself(): void
     {
         $this->put(route('users.update', $this->admin), $this->payload())

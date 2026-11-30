@@ -92,7 +92,7 @@ function PeriodLabelField({
                 aria-describedby={error ? hintId + ' ' + errorId : hintId}
             />
             <span id={hintId} className="text-xs text-muted-foreground">
-                Label ini tampil pada sumbu X S Curve. Jika dikosongkan, grafik
+                Label ini tampil pada sumbu X Kurva S. Jika dikosongkan, grafik
                 menampilkan tanggal akhir periode.
             </span>
             <InputError id={errorId} message={error} />
@@ -312,15 +312,15 @@ function GeneratePlanDialog({
         <Dialog open={open} onOpenChange={changeOpen}>
             <DialogTrigger asChild>
                 <Button type="button" variant="outline">
-                    Generate rencana
+                    Buat rencana otomatis
                 </Button>
             </DialogTrigger>
             <DialogContent className="max-h-[85dvh] overflow-y-auto sm:max-w-3xl">
                 <DialogHeader>
-                    <DialogTitle>Generate rencana progres</DialogTitle>
+                    <DialogTitle>Buat rencana progres otomatis</DialogTitle>
                     <DialogDescription>
-                        Buat semua periode beserta target kumulatif kurva S
-                        (Beta CDF). Tinjau hasilnya sebelum menyimpan.
+                        Buat semua periode beserta target kumulatif Kurva S.
+                        Tinjau hasilnya sebelum menyimpan.
                     </DialogDescription>
                 </DialogHeader>
                 <form
@@ -389,8 +389,8 @@ function GeneratePlanDialog({
                         </div>
                     ))}
                     <p className="text-xs text-muted-foreground sm:col-span-2">
-                        Alpha = Beta menghasilkan kurva S simetris. Beta lebih
-                        besar dari Alpha memajukan progres ke awal proyek.
+                        Jika Alpha sama dengan Beta, Kurva S simetris. Jika Beta
+                        lebih besar, progres lebih banyak di awal proyek.
                     </p>
                     {failure && (
                         <div className="sm:col-span-2">
@@ -535,7 +535,7 @@ export function ReportPeriodList({
                     />
                 </div>
             </div>
-            {!canCreate && <p>Publish Form Builder terlebih dahulu.</p>}
+            {!canCreate && <p>Terbitkan Form Builder terlebih dahulu.</p>}
             {periods.length === 0 ? (
                 <p>Belum ada periode laporan.</p>
             ) : (
