@@ -29,6 +29,8 @@ class PermissionAccessTest extends TestCase
     #[TestWith(['post', 'projects.store', []])]
     #[TestWith(['put', 'projects.formBuilder.update', [1]])]
     #[TestWith(['post', 'projects.period', [1]])]
+    #[TestWith(['post', 'projects.periodPlan.preview', [1]])]
+    #[TestWith(['post', 'projects.periodPlan.store', [1]])]
     #[TestWith(['patch', 'projects.update', [1, 1]])]
     public function test_menus_outside_the_role_are_forbidden(string $method, string $route, array $parameters): void
     {

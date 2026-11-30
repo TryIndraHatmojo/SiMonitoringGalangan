@@ -6,6 +6,7 @@ use App\Support\AccessControl;
 use App\Support\EngineeringEstimate;
 use App\Support\FormBuilderImport;
 use App\Support\ProgressEntry;
+use App\Support\ProgressPlan;
 use App\Support\ProgressReport;
 use App\Support\WorkBreakdown;
 use Illuminate\Database\Query\Builder;
@@ -619,16 +620,53 @@ class MonitoringController extends Controller
         ]);
         $id = DB::transaction(function () use ($request, $project, $data) {
             $this->owned($request)->lockForUpdate()->where('id', $project)->firstOrFail();
-            $baseline = DB::table('baselines')->where('project_id', $project)->orderByDesc('revision')->value('id');
-            if (! $baseline) {
-                throw ValidationException::withMessages(['start' => 'Publish Form Builder terlebih dahulu.']);
-            }
+            $baseline = $this->latestBaselineId($project);
             $this->ensurePeriodRangeAvailable($project, $data['start'], $data['end']);
 
             return DB::table('report_periods')->insertGetId($data + ['baseline_id' => $baseline]);
         });
 
         return to_route('workspace', ['section' => 'rencana', 'project' => $project, 'period' => $id]);
+    }
+
+    public function previewPeriodPlan(Request $request, int $project): JsonResponse
+    {
+        $this->owned($request)->where('id', $project)->firstOrFail();
+
+        return response()->json(['rows' => ProgressPlan::schedule($request->validate(ProgressPlan::RULES))]);
+    }
+
+    /** Create every report period of a new plan at once. The rows are recalculated here, never taken from the client. */
+    public function generatePeriodPlan(Request $request, int $project): RedirectResponse
+    {
+        $this->owned($request)->where('id', $project)->firstOrFail();
+        $rows = ProgressPlan::schedule($request->validate(ProgressPlan::RULES));
+
+        DB::transaction(function () use ($request, $project, $rows): void {
+            $this->owned($request)->lockForUpdate()->where('id', $project)->firstOrFail();
+            $baseline = $this->latestBaselineId($project);
+            if ($this->periods($project)->exists()) {
+                throw ValidationException::withMessages(['start' => 'Generate rencana hanya tersedia jika proyek belum memiliki periode laporan.']);
+            }
+            DB::table('report_periods')->insert(array_map(
+                fn (array $row): array => Arr::only($row, ['start', 'end', 'label', 'target']) + ['baseline_id' => $baseline],
+                $rows,
+            ));
+        });
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => count($rows).' periode rencana dibuat.']);
+
+        return to_route('workspace', ['section' => 'rencana', 'project' => $project]);
+    }
+
+    private function latestBaselineId(int $project): int
+    {
+        $baseline = DB::table('baselines')->where('project_id', $project)->orderByDesc('revision')->value('id');
+        if (! $baseline) {
+            throw ValidationException::withMessages(['start' => 'Publish Form Builder terlebih dahulu.']);
+        }
+
+        return $baseline;
     }
 
     public function update(Request $request, int $project, int $period): RedirectResponse

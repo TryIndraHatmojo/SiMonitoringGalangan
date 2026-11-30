@@ -351,6 +351,7 @@ export default function Dashboard(props: Monitoring) {
                                 periods={history}
                                 selected={period?.id}
                                 canCreate={!!revision}
+                                defaultStart={project.start}
                             />
                         ) : (
                             <>

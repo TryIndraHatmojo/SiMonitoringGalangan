@@ -35,6 +35,8 @@ Route::middleware(['auth', 'verified'])->controller(MonitoringController::class)
 
     Route::middleware('can:rencana.manage')->group(function () {
         Route::post('projects/{project}/periods', 'period')->name('projects.period');
+        Route::post('projects/{project}/periods/plan/preview', 'previewPeriodPlan')->whereNumber('project')->name('projects.periodPlan.preview');
+        Route::post('projects/{project}/periods/plan', 'generatePeriodPlan')->whereNumber('project')->name('projects.periodPlan.store');
         Route::delete('projects/{project}/periods/{period}', 'destroyPeriod')->whereNumber(['project', 'period'])->name('projects.periods.destroy');
     });
 });

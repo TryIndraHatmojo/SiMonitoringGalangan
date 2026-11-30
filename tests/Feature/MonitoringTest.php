@@ -211,6 +211,73 @@ class MonitoringTest extends TestCase
         $this->patch($update, ['label' => 'Minggu 1'])->assertSessionHasErrors('period');
     }
 
+    public function test_progress_plan_is_previewed_and_then_saved_as_report_periods(): void
+    {
+        $this->actingAs(User::factory()->create());
+        $project = $this->vessel('Rencana');
+        $baseline = DB::table('baselines')->insertGetId(['project_id' => $project, 'revision' => 1, 'structure' => '[]']);
+        $input = ['start' => '2026-01-05', 'interval' => 'W', 'periods' => 5];
+
+        $this->postJson(route('projects.periodPlan.preview', $project), $input)
+            ->assertOk()
+            ->assertJsonCount(5, 'rows')
+            ->assertJsonPath('rows.1.target', 35.2);
+        $this->assertDatabaseEmpty('report_periods');
+
+        $this->post(route('projects.periodPlan.store', $project), $input)
+            ->assertSessionHasNoErrors()
+            ->assertRedirectToRoute('workspace', ['section' => 'rencana', 'project' => $project]);
+
+        $this->assertDatabaseCount('report_periods', 5);
+        $this->assertDatabaseHas('report_periods', ['baseline_id' => $baseline, 'start' => '2026-01-12', 'end' => '2026-01-18', 'label' => 'Minggu 2', 'target' => 35.2]);
+        $this->assertDatabaseHas('report_periods', ['baseline_id' => $baseline, 'start' => '2026-02-02', 'end' => '2026-02-08', 'label' => 'Minggu 5', 'target' => 100]);
+    }
+
+    public function test_progress_plan_requires_a_baseline_and_a_project_without_periods(): void
+    {
+        $this->actingAs(User::factory()->create());
+        $project = $this->vessel('Rencana');
+        $store = route('projects.periodPlan.store', $project);
+        $input = ['start' => '2026-03-01', 'interval' => 'M', 'periods' => 3];
+
+        $this->post($store, $input)->assertSessionHasErrors(['start' => 'Publish Form Builder terlebih dahulu.']);
+        $this->assertDatabaseEmpty('report_periods');
+
+        DB::table('baselines')->insert(['project_id' => $project, 'revision' => 1, 'structure' => '[]']);
+        $this->post(route('projects.period', $project), ['start' => '2026-01-01', 'end' => '2026-01-07'])->assertSessionHasNoErrors();
+
+        $this->post($store, $input)->assertSessionHasErrors(['start' => 'Generate rencana hanya tersedia jika proyek belum memiliki periode laporan.']);
+        $this->assertDatabaseCount('report_periods', 1);
+    }
+
+    #[TestWith(['start', '01-01-2026'])]
+    #[TestWith(['interval', 'D'])]
+    #[TestWith(['periods', 0])]
+    #[TestWith(['periods', 201])]
+    #[TestWith(['alpha', 0])]
+    #[TestWith(['beta', 51])]
+    public function test_progress_plan_rejects_invalid_input(string $field, string|int $value): void
+    {
+        $this->actingAs(User::factory()->create());
+        $project = $this->vessel('Rencana');
+        $input = [$field => $value] + ['start' => '2026-01-01', 'interval' => 'W', 'periods' => 4];
+
+        $this->postJson(route('projects.periodPlan.preview', $project), $input)->assertJsonValidationErrors($field);
+        $this->post(route('projects.periodPlan.store', $project), $input)->assertSessionHasErrors($field);
+    }
+
+    #[TestWith(['projects.periodPlan.preview'])]
+    #[TestWith(['projects.periodPlan.store'])]
+    public function test_progress_plan_is_limited_to_the_project_owner(string $route): void
+    {
+        $this->actingAs(User::factory()->create());
+        $project = $this->vessel('Rencana');
+
+        $this->actingAs(User::factory()->create())
+            ->post(route($route, $project), ['start' => '2026-01-01', 'interval' => 'W', 'periods' => 4])
+            ->assertNotFound();
+    }
+
     public function test_report_periods_can_be_rescheduled_reopened_and_deleted(): void
     {
         $owner = User::factory()->create();

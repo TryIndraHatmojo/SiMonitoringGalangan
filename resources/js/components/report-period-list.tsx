@@ -1,7 +1,9 @@
-import { Form, Link, router } from '@inertiajs/react';
+import { Form, Link, router, useHttp } from '@inertiajs/react';
 import { useId, useState } from 'react';
+import type { FormEvent } from 'react';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
+import { Combobox } from '@/components/ui/combobox';
 import {
     Dialog,
     DialogContent,
@@ -15,6 +17,10 @@ import { useCan } from '@/hooks/use-can';
 import { workspace } from '@/routes';
 import { period as createPeriod, update } from '@/routes/projects';
 import { destroy } from '@/routes/projects/periods';
+import {
+    preview as previewPlan,
+    store as storePlan,
+} from '@/routes/projects/periodPlan';
 import { percent, type Period } from '@/types/monitoring';
 
 const targetPlaceholder = '98.5';
@@ -25,12 +31,14 @@ export function DateField({
     example,
     defaultValue,
     error,
+    onChange,
 }: {
     name: 'start' | 'end';
     label: string;
     example?: string;
     defaultValue?: string;
     error?: string;
+    onChange?: (value: string) => void;
 }) {
     const id = useId();
     const hintId = id + '-hint';
@@ -45,6 +53,7 @@ export function DateField({
                     required
                     type="date"
                     defaultValue={defaultValue}
+                    onChange={(event) => onChange?.(event.target.value)}
                     aria-invalid={!!error}
                     aria-describedby={error ? hintId + ' ' + errorId : hintId}
                 />
@@ -191,6 +200,216 @@ function CreatePeriodDialog({
     );
 }
 
+type PlanInput = {
+    start: string;
+    interval: string;
+    periods: string;
+    alpha: string;
+    beta: string;
+};
+
+type PlanRow = {
+    start: string;
+    end: string;
+    label: string;
+    period: number;
+    target: number;
+};
+
+const intervalOptions = [
+    { value: 'W', label: 'Mingguan' },
+    { value: 'M', label: 'Bulanan' },
+];
+
+const planNumberFields = [
+    { name: 'periods', label: 'Jumlah periode', min: 1, max: 200, step: 1 },
+    { name: 'alpha', label: 'Alpha (opsional)', min: 0.1, max: 50, step: 0.1 },
+    { name: 'beta', label: 'Beta (opsional)', min: 0.1, max: 50, step: 0.1 },
+] as const;
+
+function GeneratePlanDialog({
+    project,
+    defaultStart,
+}: {
+    project: number;
+    defaultStart: string;
+}) {
+    const [open, setOpen] = useState(false);
+    const [rows, setRows] = useState<PlanRow[] | null>(null);
+    const [failure, setFailure] = useState<string | null>(null);
+    const [saving, setSaving] = useState(false);
+    const plan = useHttp<PlanInput, { rows: PlanRow[] }>({
+        start: defaultStart,
+        interval: 'W',
+        periods: '',
+        alpha: '2',
+        beta: '2',
+    });
+    const processing = saving || plan.processing;
+
+    function changeOpen(nextOpen: boolean) {
+        if (processing) {
+            return;
+        }
+
+        setOpen(nextOpen);
+        if (!nextOpen) {
+            plan.reset();
+            plan.clearErrors();
+            setRows(null);
+            setFailure(null);
+        }
+    }
+
+    // A preview only stays valid for the exact input it was calculated from.
+    function change(field: keyof PlanInput, value: string) {
+        plan.setData(field, value);
+        setRows(null);
+        setFailure(null);
+    }
+
+    function submit(event: FormEvent<HTMLFormElement>) {
+        event.preventDefault();
+        if (processing) {
+            return;
+        }
+
+        setFailure(null);
+        if (rows) {
+            router.post(storePlan.url(project), plan.data, {
+                errorBag: 'periodPlan',
+                preserveScroll: true,
+                onStart: () => setSaving(true),
+                onSuccess: () => setOpen(false),
+                onError: (errors) => {
+                    setFailure(Object.values(errors).flat().join(' '));
+                    setRows(null);
+                },
+                onFinish: () => setSaving(false),
+            });
+
+            return;
+        }
+
+        void plan
+            .post(previewPlan.url(project), {
+                onSuccess: (response) => setRows(response.rows),
+                onHttpException: () => {
+                    setFailure('Pratinjau gagal dimuat. Coba lagi.');
+
+                    return false;
+                },
+                onNetworkError: () => {
+                    setFailure('Koneksi terputus. Coba lagi.');
+
+                    return false;
+                },
+            })
+            .catch(() => undefined);
+    }
+
+    return (
+        <Dialog open={open} onOpenChange={changeOpen}>
+            <DialogTrigger asChild>
+                <Button type="button" variant="outline">
+                    Generate rencana
+                </Button>
+            </DialogTrigger>
+            <DialogContent className="max-h-[85dvh] overflow-y-auto sm:max-w-3xl">
+                <DialogHeader>
+                    <DialogTitle>Generate rencana progres</DialogTitle>
+                    <DialogDescription>
+                        Buat semua periode beserta target kumulatif kurva S
+                        (Beta CDF). Tinjau hasilnya sebelum menyimpan.
+                    </DialogDescription>
+                </DialogHeader>
+                <form
+                    className="monitoring grid min-w-0 items-start gap-3 sm:grid-cols-2"
+                    onSubmit={submit}
+                >
+                    <DateField
+                        name="start"
+                        label="Tanggal mulai"
+                        defaultValue={defaultStart}
+                        error={plan.errors.start}
+                        onChange={(value) => change('start', value)}
+                    />
+                    <div className="grid min-w-0 gap-1">
+                        <span>Interval</span>
+                        <Combobox
+                            label="Interval"
+                            options={intervalOptions}
+                            value={plan.data.interval}
+                            onValueChange={(value) => change('interval', value)}
+                        />
+                        <InputError message={plan.errors.interval} />
+                    </div>
+                    {planNumberFields.map(({ name, label, ...limits }) => (
+                        <div key={name} className="grid gap-1">
+                            <label>
+                                {label}
+                                <Input
+                                    {...limits}
+                                    type="number"
+                                    name={name}
+                                    required={name === 'periods'}
+                                    value={plan.data[name]}
+                                    onChange={(event) =>
+                                        change(name, event.target.value)
+                                    }
+                                    aria-invalid={!!plan.errors[name]}
+                                />
+                            </label>
+                            <InputError message={plan.errors[name]} />
+                        </div>
+                    ))}
+                    <p className="text-xs text-muted-foreground sm:col-span-2">
+                        Alpha = Beta menghasilkan kurva S simetris. Beta lebih
+                        besar dari Alpha memajukan progres ke awal proyek.
+                    </p>
+                    {failure && (
+                        <div className="sm:col-span-2">
+                            <InputError message={failure} />
+                        </div>
+                    )}
+                    {rows && (
+                        <div className="max-h-72 overflow-auto sm:col-span-2">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Label</th>
+                                        <th>Periode</th>
+                                        <th>Bobot periode</th>
+                                        <th>Target kumulatif</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {rows.map((row) => (
+                                        <tr key={row.start}>
+                                            <td>{row.label}</td>
+                                            <td>
+                                                {row.start} s.d. {row.end}
+                                            </td>
+                                            <td>{percent(row.period)}</td>
+                                            <td>{percent(row.target)}</td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+                    )}
+                    <Button
+                        className="justify-self-start"
+                        disabled={processing}
+                    >
+                        {rows ? 'Simpan rencana' : 'Pratinjau'}
+                    </Button>
+                </form>
+            </DialogContent>
+        </Dialog>
+    );
+}
+
 function EditPeriodForm({
     project,
     period,
@@ -258,11 +477,13 @@ export function ReportPeriodList({
     periods,
     selected,
     canCreate,
+    defaultStart,
 }: {
     project: number;
     periods: Period[];
     selected?: number;
     canCreate: boolean;
+    defaultStart: string;
 }) {
     const can = useCan();
     const [editing, setEditing] = useState<number | null>(null);
@@ -271,7 +492,18 @@ export function ReportPeriodList({
         <section>
             <div className="flex flex-wrap items-center justify-between gap-3">
                 <h2>Daftar periode laporan</h2>
-                <CreatePeriodDialog project={project} disabled={!canCreate} />
+                <div className="flex flex-wrap gap-2">
+                    {canCreate && periods.length === 0 && (
+                        <GeneratePlanDialog
+                            project={project}
+                            defaultStart={defaultStart}
+                        />
+                    )}
+                    <CreatePeriodDialog
+                        project={project}
+                        disabled={!canCreate}
+                    />
+                </div>
             </div>
             {!canCreate && <p>Publish Form Builder terlebih dahulu.</p>}
             {periods.length === 0 ? (
