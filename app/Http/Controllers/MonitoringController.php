@@ -88,6 +88,10 @@ class MonitoringController extends Controller
             }
         }
 
+        if ($period) {
+            $report['groups'] = ProgressEntry::withPrevious($report['groups'], ProgressEntry::previousValues($project->id, $period));
+        }
+
         $estimate = null;
         $estimateWeights = null;
         $bac = null;

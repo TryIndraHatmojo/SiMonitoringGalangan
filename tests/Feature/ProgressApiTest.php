@@ -189,6 +189,44 @@ class ProgressApiTest extends TestCase
             ->assertJsonPath('data.groups.0.items.0.stages.1.value', null);
     }
 
+    public function test_period_detail_shows_the_latest_value_filled_before_it(): void
+    {
+        $user = User::factory()->create();
+        $ids = $this->vessel($user);
+        $baseline = DB::table('baselines')->find(DB::table('report_periods')->where('id', $ids['period'])->value('baseline_id'));
+        $structure = json_decode($baseline->structure, true);
+        $structure[0]['stages'][0]['weight'] = 20;
+        $structure[0]['stages'][1]['weight'] = 80;
+        $revised = DB::table('baselines')->insertGetId(['project_id' => $ids['project'], 'revision' => 2, 'structure' => json_encode($structure)]);
+        $week = fn (string $start, string $end, ?string $label = null): int => DB::table('report_periods')
+            ->insertGetId(['baseline_id' => $revised, 'start' => $start, 'end' => $end, 'label' => $label]);
+        $empty = $week('2026-01-08', '2026-01-14');
+        $current = $week('2026-01-15', '2026-01-21');
+        $later = $week('2026-01-22', '2026-01-28');
+        DB::table('report_periods')->where('id', $ids['period'])->update(['label' => 'Minggu 1']);
+        DB::table('measurements')->insert([
+            ['period_id' => $ids['period'], 'item' => $ids['item'], 'stage' => $ids['prep'], 'value' => 50],
+            ['period_id' => $later, 'item' => $ids['item'], 'stage' => $ids['prep'], 'value' => 90],
+        ]);
+        Sanctum::actingAs($user);
+        $expected = ['value' => 50, 'period_id' => $ids['period'], 'period_label' => 'Minggu 1'];
+
+        $this->getJson(route('api.v1.periods.show', [$ids['project'], $ids['period']]))
+            ->assertOk()
+            ->assertJsonPath('data.groups.0.items.0.previous_progress', null)
+            ->assertJsonPath('data.groups.0.items.0.stages.0.previous', null);
+        $this->getJson(route('api.v1.periods.show', [$ids['project'], $current]))
+            ->assertOk()
+            ->assertJsonPath('data.groups.0.items.0.previous_progress', 10)
+            ->assertJsonPath('data.groups.0.items.0.stages.0.previous', $expected)
+            ->assertJsonPath('data.groups.0.items.0.stages.0.value', null)
+            ->assertJsonPath('data.groups.0.items.0.stages.1.previous', null);
+        $this->putJson(route('api.v1.periods.measurements.store', [$ids['project'], $empty]), ['item' => $ids['item'], 'values' => [$ids['prep'] => 60]])
+            ->assertOk()
+            ->assertJsonPath('data.item.previous_progress', 10)
+            ->assertJsonPath('data.item.stages.0.previous', $expected);
+    }
+
     public function test_returns_404_for_a_stage_outside_the_period_baseline(): void
     {
         $user = User::factory()->create();

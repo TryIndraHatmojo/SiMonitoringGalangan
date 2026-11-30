@@ -94,6 +94,9 @@ class ProgressController extends Controller
         $row = ProgressEntry::periods($project)->where('p.id', $period)->firstOrFail();
         $reports = ProgressEntry::summarize(new Collection([$row]));
 
-        return new PeriodDetailResource($row, $reports[$row->id]);
+        $report = $reports[$row->id];
+        $report['groups'] = ProgressEntry::withPrevious($report['groups'], ProgressEntry::previousValues($project, $row));
+
+        return new PeriodDetailResource($row, $report);
     }
 }

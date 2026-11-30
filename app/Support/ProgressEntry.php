@@ -97,6 +97,60 @@ class ProgressEntry
     }
 
     /**
+     * The latest value each stage received in a period before the given one.
+     *
+     * @return array<string, array<string, array{value: float, period_id: int, period_label: string}>> keyed by item, then stage
+     */
+    public static function previousValues(int $project, stdClass $period): array
+    {
+        $rows = self::periods($project)
+            ->join('measurements as m', 'm.period_id', '=', 'p.id')
+            ->where('p.end', '<', $period->start)
+            ->orderBy('p.end')
+            ->select('m.item', 'm.stage', 'm.value', 'p.id as period_id', 'p.label', 'p.end')
+            ->get();
+        $previous = [];
+        foreach ($rows as $row) {
+            $previous[$row->item][$row->stage] = [
+                'value' => (float) $row->value,
+                'period_id' => (int) $row->period_id,
+                'period_label' => filled($row->label) ? $row->label : $row->end,
+            ];
+        }
+
+        return $previous;
+    }
+
+    /**
+     * Attach the earlier values to calculated report items. The previous item progress uses this
+     * period's stage weights, so it compares directly with the progress being filled in.
+     *
+     * @param  list<array<string, mixed>>  $groups  ProgressReport groups of the period
+     * @param  array<string, array<string, array{value: float, period_id: int, period_label: string}>>  $previous
+     * @return list<array<string, mixed>>
+     */
+    public static function withPrevious(array $groups, array $previous): array
+    {
+        foreach ($groups as &$group) {
+            foreach ($group['items'] as &$item) {
+                $item['previous'] = [];
+                $item['previous_progress'] = null;
+                foreach ($group['stages'] as $stage) {
+                    $earlier = $previous[$item['id']][$stage['id']] ?? null;
+                    if ($earlier !== null) {
+                        $item['previous'][$stage['id']] = $earlier;
+                        $item['previous_progress'] += ($stage['weight'] ?? 0) * $earlier['value'] / 100;
+                    }
+                }
+            }
+            unset($item);
+        }
+        unset($group);
+
+        return $groups;
+    }
+
+    /**
      * Add the progress figures to each period row and drop its raw structure.
      *
      * @param  Collection<int, stdClass>  $periods

@@ -72,11 +72,13 @@ class PeriodDetailResource extends JsonResource
             'weight' => PeriodResource::percent($item['weight'] ?? 0),
             'progress' => PeriodResource::percent($item['progress']),
             'contribution' => PeriodResource::percent($item['contribution']),
+            'previous_progress' => PeriodResource::percent($item['previous_progress']),
             'stages' => array_map(fn (array $stage): array => [
                 'id' => $stage['id'],
                 'name' => $stage['name'],
                 'weight' => PeriodResource::percent($stage['weight'] ?? 0),
                 'value' => PeriodResource::percent($item['values'][$stage['id']]),
+                'previous' => $item['previous'][$stage['id']] ?? null,
             ], $group['stages']),
         ];
     }

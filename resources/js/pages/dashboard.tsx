@@ -218,11 +218,12 @@ function WorkDetail({
                         }
                     }}
                 >
-                    <table>
+                    <table className="max-sm:[&_td]:px-1 max-sm:[&_th]:px-1">
                         <thead>
                             <tr>
                                 <th>Tahap pengukuran</th>
                                 <th>Bobot tahap</th>
+                                {period && <th>Sebelumnya</th>}
                                 <th>Realisasi (%)</th>
                             </tr>
                         </thead>
@@ -231,10 +232,30 @@ function WorkDetail({
                                 <tr key={s.id}>
                                     <td>{s.name}</td>
                                     <td>{percent(s.weight)}</td>
+                                    {period && (
+                                        <td>
+                                            {item.previous?.[s.id] ? (
+                                                <>
+                                                    {percent(
+                                                        item.previous[s.id]
+                                                            .value,
+                                                    )}
+                                                    <small className="block text-muted-foreground">
+                                                        {
+                                                            item.previous[s.id]
+                                                                .period_label
+                                                        }
+                                                    </small>
+                                                </>
+                                            ) : (
+                                                'Belum ada'
+                                            )}
+                                        </td>
+                                    )}
                                     <td>
                                         {canEdit ? (
                                             <Input
-                                                className="ml-auto max-w-28"
+                                                className="ml-auto max-w-28 max-sm:max-w-20"
                                                 type="number"
                                                 min="0"
                                                 max="100"
@@ -268,6 +289,11 @@ function WorkDetail({
                                 {construction ? 'Progres blok' : 'Progres item'}{' '}
                                 {percent(item.progress)}
                             </strong>
+                        )}
+                        {period && (
+                            <span>
+                                Sebelumnya {percent(item.previous_progress)}
+                            </span>
                         )}
                         <span>
                             Kontribusi {percent(item.contribution, ' poin %')}

@@ -167,6 +167,10 @@ class MonitoringTest extends TestCase
         $this->put($structure, ['groups' => [$publishedGroup], 'publish' => true])->assertSessionHasNoErrors();
         $this->post(route('projects.period', $a), ['start' => '2026-01-08', 'end' => '2026-01-14'])->assertSessionHasNoErrors();
         $this->get($summary)->assertInertia(fn (Assert $page) => $page->where('period.revision', 1)->where('report.actual', 6)->where('history.1.revision', 2)->where('history.1.actual', null));
+        $this->get(route('workspace', ['section' => 'input', 'project' => $a]))->assertInertia(fn (Assert $page) => $page
+            ->where('report.groups.0.items.0.previous_progress', 60)
+            ->where('report.groups.0.items.0.previous.'.$prep['id'].'.value', 100)
+            ->where('report.groups.0.items.0.previous.'.$prep['id'].'.period_id', $p));
         $this->actingAs(User::factory()->create());
         $this->get($summary)->assertNotFound();
         $this->put($structure, ['groups' => []])->assertNotFound();

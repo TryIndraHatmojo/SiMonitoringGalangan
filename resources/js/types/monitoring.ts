@@ -7,6 +7,11 @@ export type Item = WorkRow & {
     values?: Record<string, Weight>;
     progress?: number | null;
     contribution?: number | null;
+    previous_progress?: number | null;
+    previous?: Record<
+        string,
+        { value: number; period_id: number; period_label: string }
+    >;
 };
 export type Group = {
     id: string;
