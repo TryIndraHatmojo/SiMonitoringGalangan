@@ -181,6 +181,7 @@ class ShipSideViewTest extends TestCase
                 'item' => $this->block($index),
                 'values' => [$this->group['stages'][0]['id'] => $value],
             ])->assertSessionHasNoErrors();
+            $this->approvePendingSubmissions();
         }
 
         return $period;

@@ -5,6 +5,8 @@ import { ShipSideView } from '@/components/ship-side-view';
 import { Button } from '@/components/ui/button';
 import { Combobox } from '@/components/ui/combobox';
 import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { ApprovalQueue, SubmissionList } from '@/components/submission-list';
 import { History } from '@/components/progress-history';
 import {
     DateField,
@@ -21,6 +23,7 @@ import {
     type Monitoring,
     type Group,
     type Period,
+    type Submission,
 } from '@/types/monitoring';
 
 function ProjectForm({ projects }: Pick<Monitoring, 'projects'>) {
@@ -86,13 +89,16 @@ function WorkDetail({
     project,
     period,
     editing,
+    submissions,
 }: {
     groups: Group[];
     project: number;
     period: Period | null;
     editing: boolean;
+    submissions: Submission[];
 }) {
     const realizationHintId = useId();
+    const { auth } = usePage().props;
     const [gid, setGroup] = useState(
         new URLSearchParams(
             typeof window === 'undefined' ? '' : window.location.search,
@@ -113,6 +119,17 @@ function WorkDetail({
         return (
             <section>Terbitkan Form Builder untuk membuka pekerjaan.</section>
         );
+    const itemSubmissions = submissions.filter(
+        (submission) => submission.item === item.id,
+    );
+    const ownPending = itemSubmissions.find(
+        (submission) =>
+            submission.status === 'pending' &&
+            submission.submitted_by === auth.user.id,
+    );
+    const stageNames = Object.fromEntries(
+        group.stages.map((stage) => [stage.id, stage.name]),
+    );
     return (
         <>
             <section>
@@ -177,7 +194,7 @@ function WorkDetail({
                     </p>
                 )}
                 <form
-                    key={item.id}
+                    key={`${item.id}-${ownPending?.id ?? 0}-${ownPending?.submitted_at ?? ''}`}
                     onInput={(event) => {
                         const values = new FormData(event.currentTarget);
                         let progress: number | null = null;
@@ -210,6 +227,9 @@ function WorkDetail({
                                             ];
                                         }),
                                     ),
+                                    notes: entries.get('notes') ?? '',
+                                    photos: files(entries, 'photos'),
+                                    documents: files(entries, 'documents'),
                                 },
                                 {
                                     preserveScroll: true,
@@ -267,7 +287,13 @@ function WorkDetail({
                                                 }
                                                 name={s.id}
                                                 defaultValue={
-                                                    item.values?.[s.id] ?? ''
+                                                    (ownPending
+                                                        ? ownPending.values[
+                                                              s.id
+                                                          ]
+                                                        : item.values?.[
+                                                              s.id
+                                                          ]) ?? ''
                                                 }
                                                 placeholder="95"
                                             />
@@ -279,8 +305,64 @@ function WorkDetail({
                             ))}
                         </tbody>
                     </table>
+                    {canEdit && (
+                        <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                            <div className="grid gap-1.5 sm:col-span-2">
+                                <label htmlFor="submission-notes">
+                                    Catatan
+                                </label>
+                                <Textarea
+                                    id="submission-notes"
+                                    name="notes"
+                                    maxLength={2000}
+                                    defaultValue={ownPending?.notes ?? ''}
+                                    placeholder="Kondisi pekerjaan, kendala, atau keterangan pengukuran"
+                                />
+                            </div>
+                            <div className="grid min-w-0 gap-1.5">
+                                <label htmlFor="submission-photos">
+                                    Foto dokumentasi
+                                </label>
+                                <Input
+                                    id="submission-photos"
+                                    name="photos"
+                                    type="file"
+                                    accept="image/jpeg,image/png,image/webp"
+                                    multiple
+                                />
+                                <small className="text-muted-foreground">
+                                    JPG, PNG, atau WEBP. Maksimal 10 foto, 10 MB
+                                    per foto.
+                                </small>
+                            </div>
+                            <div className="grid min-w-0 gap-1.5">
+                                <label htmlFor="submission-documents">
+                                    Dokumen pendukung
+                                </label>
+                                <Input
+                                    id="submission-documents"
+                                    name="documents"
+                                    type="file"
+                                    accept=".pdf,.doc,.docx,.xls,.xlsx"
+                                    multiple
+                                />
+                                <small className="text-muted-foreground">
+                                    PDF, Word, atau Excel. Maksimal 10 dokumen,
+                                    20 MB per dokumen.
+                                </small>
+                            </div>
+                            {ownPending && (
+                                <p className="sm:col-span-2">
+                                    Anda masih punya pengajuan yang menunggu
+                                    persetujuan. Mengirim lagi akan menggantikan
+                                    nilai dan catatannya, dan menambah lampiran
+                                    baru.
+                                </p>
+                            )}
+                        </div>
+                    )}
                     <div className="mt-4 flex flex-wrap items-center gap-4">
-                        {canEdit && <Button>Simpan progres</Button>}
+                        {canEdit && <Button>Ajukan realisasi</Button>}
                         {preview?.item === item.id ? (
                             <strong aria-live="polite">
                                 Pratinjau progres {percent(preview.progress)}
@@ -302,8 +384,27 @@ function WorkDetail({
                     </div>
                 </form>
             </section>
+            {editing && period && (
+                <section>
+                    <h2>4. Riwayat pengajuan</h2>
+                    <SubmissionList
+                        submissions={itemSubmissions}
+                        project={project}
+                        stageNames={stageNames}
+                    />
+                </section>
+            )}
         </>
     );
+}
+
+/** The files chosen in a file input, without the empty placeholder a browser sends when none is chosen. */
+function files(entries: FormData, name: string): File[] {
+    return entries
+        .getAll(name)
+        .filter(
+            (entry): entry is File => entry instanceof File && entry.size > 0,
+        );
 }
 export default function Dashboard(props: Monitoring) {
     const { project, projects, section, period, revision, history, report } =
@@ -326,7 +427,7 @@ export default function Dashboard(props: Monitoring) {
                     <h1 className="mt-1 text-3xl font-bold tracking-tight">
                         {title}
                     </h1>
-                    {!create && (
+                    {!create && section !== 'approval' && (
                         <div className="flex flex-wrap items-start justify-between gap-3">
                             <p>
                                 Nama proyek: {project.name}
@@ -346,7 +447,7 @@ export default function Dashboard(props: Monitoring) {
                             )}
                         </div>
                     )}
-                    {project?.is_demo && !create && (
+                    {project?.is_demo && !create && section !== 'approval' && (
                         <span className="inline-block rounded-full bg-accent px-3 py-1 text-xs font-medium text-accent-foreground">
                             Data demo ASD Harbour Tug
                         </span>
@@ -368,6 +469,8 @@ export default function Dashboard(props: Monitoring) {
                     ) : (
                         <section>Belum ada proyek untuk ditampilkan.</section>
                     )
+                ) : section === 'approval' ? (
+                    <ApprovalQueue approvals={props.approvals} />
                 ) : section === 'builder' ? (
                     <FormBuilderWorkspace
                         key={project.id}
@@ -667,6 +770,7 @@ export default function Dashboard(props: Monitoring) {
                                         project={project.id}
                                         period={period}
                                         editing={section === 'input'}
+                                        submissions={props.submissions}
                                     />
                                 )}
                             </>

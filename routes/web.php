@@ -13,14 +13,22 @@ Route::get('/', fn (Request $request): RedirectResponse => redirect()->route(
 ))->name('home');
 Route::middleware(['auth', 'verified'])->controller(MonitoringController::class)->group(function () {
     Route::get('dashboard', 'index')->name('dashboard');
-    Route::get('monitoring/{section}', 'index')->whereIn('section', ['ringkasan', 'wbs', 'builder', 'rencana', 'input', 'baru'])->name('workspace');
+    Route::get('monitoring/{section}', 'index')->whereIn('section', ['ringkasan', 'wbs', 'builder', 'rencana', 'input', 'approval', 'baru'])->name('workspace');
     Route::get('projects/{project}/side-view', 'showSideView')->whereNumber('project')->name('projects.sideView.show');
     Route::patch('projects/{project}/periods/{period}', 'update')->name('projects.update');
+    Route::get('submission-attachments/{attachment}', 'showAttachment')->whereNumber('attachment')->name('submissions.attachments.show');
+
+    Route::middleware('can:realisasi.approve')->group(function () {
+        Route::post('projects/{project}/submissions/{submission}/approve', 'approveSubmission')->whereNumber(['project', 'submission'])->name('projects.submissions.approve');
+        Route::post('projects/{project}/submissions/{submission}/reject', 'rejectSubmission')->whereNumber(['project', 'submission'])->name('projects.submissions.reject');
+    });
 
     Route::middleware('can:proyek.manage')->group(function () {
         Route::post('projects', 'store')->name('projects.store');
         Route::get('projects/{project}/edit', 'edit')->whereNumber('project')->name('projects.edit');
         Route::patch('projects/{project}', 'updateIdentity')->whereNumber('project')->name('projects.updateIdentity');
+        Route::post('projects/{project}/members', 'storeMember')->whereNumber('project')->name('projects.members.store');
+        Route::delete('projects/{project}/members/{user}', 'destroyMember')->whereNumber(['project', 'user'])->name('projects.members.destroy');
     });
 
     Route::middleware('can:form-builder.manage')->group(function () {

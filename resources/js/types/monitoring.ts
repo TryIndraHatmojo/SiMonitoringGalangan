@@ -18,7 +18,7 @@ export type Group = {
     name: string;
     items: Item[];
     stages: WorkRow[];
-    type?: "standard" | "construction" | null;
+    type?: 'standard' | 'construction' | null;
     manual_project_weight?: Weight;
     project_weight?: Weight;
     weight?: number;
@@ -74,7 +74,7 @@ export type EstimateInput = {
     exchange_rate_is_assumption: boolean;
     lines: EstimateLineInput[];
 };
-export type EstimateDraft = Omit<EstimateInput, "lines"> & {
+export type EstimateDraft = Omit<EstimateInput, 'lines'> & {
     lines: EstimateLine[];
     equivalent_idr: string | null;
     local_idr: string | null;
@@ -101,12 +101,12 @@ export type BlockProgress = Record<
 
 export function constructionBlocks(groups: Group[]): MapBlock[] {
     return groups
-        .filter((group) => group.type === "construction")
+        .filter((group) => group.type === 'construction')
         .flatMap((group) =>
             group.items.map((item) => ({
                 id: item.id,
-                name: item.name ?? "",
-                group: group.name ?? "",
+                name: item.name ?? '',
+                group: group.name ?? '',
                 stages: group.stages.map((stage) => stage.name),
             })),
         );
@@ -114,28 +114,28 @@ export function constructionBlocks(groups: Group[]): MapBlock[] {
 
 export const blockStatuses = {
     unmeasured: {
-        label: "Belum diukur",
-        description: "Belum ada realisasi yang disimpan.",
-        shape: "fill-slate-400/45 stroke-slate-600",
-        swatch: "border-slate-600 bg-slate-400/60",
+        label: 'Belum diukur',
+        description: 'Belum ada realisasi yang disimpan.',
+        shape: 'fill-slate-400/45 stroke-slate-600',
+        swatch: 'border-slate-600 bg-slate-400/60',
     },
     low: {
-        label: "0–30%",
-        description: "Realisasi 0% sampai 30%.",
-        shape: "fill-red-500/45 stroke-red-700",
-        swatch: "border-red-700 bg-red-500/60",
+        label: '0–30%',
+        description: 'Realisasi 0% sampai 30%.',
+        shape: 'fill-red-500/45 stroke-red-700',
+        swatch: 'border-red-700 bg-red-500/60',
     },
     mid: {
-        label: "31–70%",
-        description: "Realisasi di atas 30% sampai 70%.",
-        shape: "fill-amber-400/50 stroke-amber-600",
-        swatch: "border-amber-600 bg-amber-400/70",
+        label: '31–70%',
+        description: 'Realisasi di atas 30% sampai 70%.',
+        shape: 'fill-amber-400/50 stroke-amber-600',
+        swatch: 'border-amber-600 bg-amber-400/70',
     },
     high: {
-        label: "71–100%",
-        description: "Realisasi di atas 70% sampai 100%.",
-        shape: "fill-green-500/45 stroke-green-700",
-        swatch: "border-green-700 bg-green-500/60",
+        label: '71–100%',
+        description: 'Realisasi di atas 70% sampai 100%.',
+        shape: 'fill-green-500/45 stroke-green-700',
+        swatch: 'border-green-700 bg-green-500/60',
     },
 };
 
@@ -143,22 +143,56 @@ export function blockStatusOf(
     progress: number | null | undefined,
 ): keyof typeof blockStatuses {
     if (progress == null) {
-        return "unmeasured";
+        return 'unmeasured';
     }
 
     if (progress <= 30) {
-        return "low";
+        return 'low';
     }
 
-    return progress <= 70 ? "mid" : "high";
+    return progress <= 70 ? 'mid' : 'high';
 }
 
+export type SubmissionStatus = 'pending' | 'approved' | 'rejected';
+export type SubmissionAttachment = {
+    id: number;
+    kind: 'photo' | 'document';
+    name: string;
+    mime: string | null;
+    size: number;
+    url: string;
+};
+export type Submission = {
+    id: number;
+    period_id: number;
+    item: string;
+    status: SubmissionStatus;
+    values: Record<string, Weight>;
+    notes: string | null;
+    submitted_by: number | null;
+    submitted_by_name: string | null;
+    submitted_at: string;
+    reviewed_by_name: string | null;
+    reviewed_at: string | null;
+    review_note: string | null;
+    attachments: SubmissionAttachment[];
+};
+export type PendingSubmission = Submission & {
+    project_id: number;
+    project_name: string;
+    period_label: string;
+    item_name: string;
+    stages: Record<string, string>;
+};
+
 export type Monitoring = {
+    submissions: Submission[];
+    approvals: PendingSubmission[];
     sideView: SideView | null;
     blocks: MapBlock[];
     blockAreas: BlockAreas;
     blockStatus: BlockProgress;
-    projects: Pick<Ship, "name" | "id" | "owner">[];
+    projects: Pick<Ship, 'name' | 'id' | 'owner'>[];
     project: Ship | null;
     draft: Group[];
     estimate: EstimateDraft | null;
@@ -179,30 +213,31 @@ export type Monitoring = {
     };
 };
 export const sections = {
-    ringkasan: "Ringkasan",
-    wbs: "Struktur Pekerjaan dan Pengukuran Progres",
-    builder: "Form Builder",
-    rencana: "Perencanaan Progres Kurva S",
-    input: "Realisasi Progres Kurva S",
-    baru: "Buat proyek",
+    ringkasan: 'Ringkasan',
+    wbs: 'Struktur Pekerjaan dan Pengukuran Progres',
+    builder: 'Form Builder',
+    rencana: 'Perencanaan Progres Kurva S',
+    input: 'Realisasi Progres Kurva S',
+    approval: 'Persetujuan Realisasi',
+    baru: 'Buat proyek',
 };
 export function money(
     value: string | null | undefined,
-    currency: "IDR" | "USD" = "IDR",
+    currency: 'IDR' | 'USD' = 'IDR',
 ) {
     if (value == null) {
-        return "Belum ada data";
+        return 'Belum ada data';
     }
 
-    const [whole, fraction = "00"] = value.split(".");
-    const formatted = new Intl.NumberFormat("id-ID").format(BigInt(whole));
-    return (currency === "IDR" ? "Rp" : "US$") + formatted + "," + fraction;
+    const [whole, fraction = '00'] = value.split('.');
+    const formatted = new Intl.NumberFormat('id-ID').format(BigInt(whole));
+    return (currency === 'IDR' ? 'Rp' : 'US$') + formatted + ',' + fraction;
 }
 
-export function percent(value: Weight | undefined, unit = "%", precision = 2) {
+export function percent(value: Weight | undefined, unit = '%', precision = 2) {
     return value == null
-        ? "Belum ada data"
-        : Number(value).toLocaleString("id-ID", {
+        ? 'Belum ada data'
+        : Number(value).toLocaleString('id-ID', {
               minimumFractionDigits: 2,
               maximumFractionDigits: precision,
           }) + unit;

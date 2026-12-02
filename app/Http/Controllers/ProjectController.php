@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\RealizationSubmission;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -26,6 +27,7 @@ class ProjectController extends Controller
         $ownedProject->firstOrFail(['id']);
         $ownedProject->delete();
         Storage::disk('local')->deleteDirectory("side-views/$project");
+        RealizationSubmission::deleteFiles($project);
 
         Inertia::flash('toast', ['type' => 'success', 'message' => 'Proyek dihapus.']);
 

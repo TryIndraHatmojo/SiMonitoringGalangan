@@ -160,25 +160,30 @@ class ProgressApiTest extends TestCase
             ->assertJsonPath('data.0.closed', false);
     }
 
-    public function test_saving_stage_values_returns_progress_and_null_removes_a_measurement(): void
+    public function test_submitted_values_wait_for_approval_and_null_removes_a_measurement_once_approved(): void
     {
         $user = User::factory()->create();
         $ids = $this->vessel($user);
         Sanctum::actingAs($user);
         $target = ['project' => $ids['project'], 'period' => $ids['period']];
 
-        $this->putJson(route('api.v1.periods.measurements.store', $target), ['item' => $ids['item'], 'values' => [$ids['prep'] => 50, $ids['paint'] => 25]])
-            ->assertOk()
-            ->assertJsonPath('data.item.progress', 40)
-            ->assertJsonPath('data.item.contribution', 4)
-            ->assertJsonPath('data.period.actual', 4)
-            ->assertJsonPath('data.period.deviation', -1);
+        $this->putJson(route('api.v1.periods.measurements.store', $target), ['item' => $ids['item'], 'values' => [$ids['prep'] => 50, $ids['paint'] => 25], 'notes' => 'Cat dasar selesai'])
+            ->assertCreated()
+            ->assertJsonPath('data.submission.status', 'pending')
+            ->assertJsonPath('data.submission.notes', 'Cat dasar selesai')
+            ->assertJsonPath('data.submission.submitted_by.id', $user->id)
+            ->assertJsonPath('data.period.actual', null);
+        $this->assertDatabaseCount('measurements', 0);
+        $this->approvePendingSubmissions();
 
+        $this->getJson(route('api.v1.periods.show', $target))
+            ->assertOk()
+            ->assertJsonPath('data.actual', 4)
+            ->assertJsonPath('data.groups.0.items.0.progress', 40);
         $this->assertDatabaseHas('measurements', ['period_id' => $ids['period'], 'item' => $ids['item'], 'stage' => $ids['prep'], 'value' => 50]);
 
-        $this->putJson(route('api.v1.periods.measurements.store', $target), ['item' => $ids['item'], 'values' => [$ids['paint'] => null]])
-            ->assertOk()
-            ->assertJsonPath('data.item.progress', 30);
+        $this->putJson(route('api.v1.periods.measurements.store', $target), ['item' => $ids['item'], 'values' => [$ids['paint'] => null]])->assertCreated();
+        $this->approvePendingSubmissions();
 
         $this->assertDatabaseMissing('measurements', ['stage' => $ids['paint']]);
         $this->getJson(route('api.v1.periods.show', $target))
@@ -222,7 +227,7 @@ class ProgressApiTest extends TestCase
             ->assertJsonPath('data.groups.0.items.0.stages.0.value', null)
             ->assertJsonPath('data.groups.0.items.0.stages.1.previous', null);
         $this->putJson(route('api.v1.periods.measurements.store', [$ids['project'], $empty]), ['item' => $ids['item'], 'values' => [$ids['prep'] => 60]])
-            ->assertOk()
+            ->assertCreated()
             ->assertJsonPath('data.item.previous_progress', 10)
             ->assertJsonPath('data.item.stages.0.previous', $expected);
     }

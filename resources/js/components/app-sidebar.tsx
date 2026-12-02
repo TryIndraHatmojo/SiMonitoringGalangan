@@ -2,6 +2,7 @@ import { Link, usePage } from '@inertiajs/react';
 import {
     CalendarRange,
     ChartNoAxesCombined,
+    ClipboardCheck,
     FolderKanban,
     Layers,
     ListChecks,
@@ -67,7 +68,7 @@ export function AppSidebar() {
     const isUnder = (path: string) => url.startsWith(path);
 
     const sectionLink = (
-        id: 'ringkasan' | 'builder' | 'wbs' | 'rencana' | 'input',
+        id: 'ringkasan' | 'builder' | 'wbs' | 'rencana' | 'input' | 'approval',
         icon: LucideIcon,
         permission: string,
     ): MenuLink => ({
@@ -99,6 +100,7 @@ export function AppSidebar() {
         sectionLink('wbs', Layers, 'wbs.manage'),
         sectionLink('rencana', CalendarRange, 'rencana.manage'),
         sectionLink('input', ListChecks, 'realisasi.manage'),
+        sectionLink('approval', ClipboardCheck, 'realisasi.approve'),
     ].filter((link) => can(link.permission));
     const masterLinks = [
         pageLink('Pengguna', Users, 'pengguna.manage', usersIndex.url()),

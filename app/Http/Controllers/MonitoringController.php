@@ -8,6 +8,7 @@ use App\Support\FormBuilderImport;
 use App\Support\ProgressEntry;
 use App\Support\ProgressPlan;
 use App\Support\ProgressReport;
+use App\Support\RealizationSubmission;
 use App\Support\WorkBreakdown;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -49,8 +50,11 @@ class MonitoringController extends Controller
 
             return $this->redirectToFirstAllowedPage($request);
         }
-        $projects = $this->owned($request)->orderBy('name')->get(['id', 'name', 'owner']);
-        $project = $request->filled('project') ? $this->owned($request)->where('id', $request->integer('project'))->firstOrFail() : $this->owned($request)->first();
+        $visible = in_array($section, ['ringkasan', 'input', 'approval'], true)
+            ? fn (): Builder => ProgressEntry::accessibleProjects($request->user())
+            : fn (): Builder => $this->owned($request);
+        $projects = $visible()->orderBy('name')->get(['id', 'name', 'owner']);
+        $project = $request->filled('project') ? $visible()->where('id', $request->integer('project'))->firstOrFail() : $visible()->first();
         $sideView = null;
         if ($project) {
             $project->is_demo = (bool) $project->is_demo;
@@ -126,12 +130,16 @@ class MonitoringController extends Controller
             }
         }
 
+        $attachmentUrl = fn (stdClass $file): string => route('submissions.attachments.show', $file->id);
+        $submissions = $period && $section === 'input' ? RealizationSubmission::forPeriod($period->id, $attachmentUrl) : [];
+        $approvals = $section === 'approval' ? RealizationSubmission::pendingFor($request->user(), $attachmentUrl) : [];
+
         $blocks = $this->constructionBlocks($draft);
         $blockAreas = (object) DB::table('block_areas')->where('project_id', $project->id ?? 0)->pluck('points', 'item')
             ->map(fn (string $points): array => json_decode($points, true, flags: JSON_THROW_ON_ERROR))->all();
         $blockStatus = (object) $blockStatus;
 
-        return Inertia::render('dashboard', compact('projects', 'project', 'draft', 'period', 'history', 'section', 'report', 'estimate', 'estimateWeights', 'bac', 'hasEstimate', 'canImportFormBuilder', 'sideView', 'blocks', 'blockAreas', 'blockStatus', 'measuredItems') + ['revision' => $baseline->revision ?? 0]);
+        return Inertia::render('dashboard', compact('projects', 'project', 'draft', 'period', 'history', 'section', 'report', 'estimate', 'estimateWeights', 'bac', 'hasEstimate', 'canImportFormBuilder', 'sideView', 'blocks', 'blockAreas', 'blockStatus', 'measuredItems', 'submissions', 'approvals') + ['revision' => $baseline->revision ?? 0]);
     }
 
     public function showSideView(Request $request, int $project): StreamedResponse
@@ -337,8 +345,40 @@ class MonitoringController extends Controller
         return Inertia::render('projects/edit', [
             'project' => $this->owned($request)->where('id', $project)->firstOrFail(['id', 'code', 'name', 'owner', 'yard', 'start', 'end']),
             'projects' => $this->owned($request)->orderBy('name')->get(['id', 'name', 'owner']),
+            'members' => DB::table('project_members as m')->join('users as u', 'u.id', '=', 'm.user_id')
+                ->where('m.project_id', $project)->orderBy('u.name')->get(['u.id', 'u.name', 'u.email']),
+            'candidates' => DB::table('users')->where('id', '!=', $request->user()->id)
+                ->whereNotIn('id', DB::table('project_members')->where('project_id', $project)->select('user_id'))
+                ->orderBy('name')->get(['id', 'name', 'email']),
             'section' => 'ringkasan',
         ]);
+    }
+
+    public function storeMember(Request $request, int $project): RedirectResponse
+    {
+        $data = $request->validate(['user_id' => 'required|integer|exists:users,id|not_in:'.$request->user()->id], [
+            'user_id.required' => 'Pilih pengguna yang akan ditambahkan.',
+            'user_id.exists' => 'Pengguna tidak ditemukan.',
+            'user_id.not_in' => 'Pemilik proyek sudah memiliki akses penuh.',
+        ]);
+        DB::transaction(function () use ($request, $project, $data): void {
+            $this->owned($request)->lockForUpdate()->where('id', $project)->firstOrFail();
+            DB::table('project_members')->insertOrIgnore(['project_id' => $project, 'user_id' => $data['user_id'], 'created_at' => now(), 'updated_at' => now()]);
+        });
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => 'Anggota proyek ditambahkan.']);
+
+        return back();
+    }
+
+    public function destroyMember(Request $request, int $project, int $user): RedirectResponse
+    {
+        $this->owned($request)->where('id', $project)->firstOrFail(['id']);
+        DB::table('project_members')->where(['project_id' => $project, 'user_id' => $user])->delete();
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => 'Anggota proyek dihapus.']);
+
+        return back();
     }
 
     public function updateIdentity(Request $request, int $project): RedirectResponse
@@ -687,7 +727,8 @@ class MonitoringController extends Controller
     private function moveEmptyPeriods(int $project, int $baseline): int
     {
         $periods = $this->periods($project)->orderBy('p.end')->get();
-        $measured = DB::table('measurements')->whereIn('period_id', $periods->pluck('id'))->distinct()->pluck('period_id')->flip();
+        $measured = DB::table('measurements')->whereIn('period_id', $periods->pluck('id'))->distinct()->pluck('period_id')
+            ->merge(RealizationSubmission::pendingForPeriods($periods->pluck('id'))->pluck('period_id'))->flip();
         $empty = $periods->reverse()->takeUntil(
             fn (stdClass $period): bool => $period->closed_at !== null
                 || $period->reported_actual !== null
@@ -765,6 +806,7 @@ class MonitoringController extends Controller
             default => ['realisasi.manage'],
         }), 403);
 
+        $planning = $request->hasAny(['start', 'end', 'label', 'target']);
         ProgressEntry::withPeriod($request->user(), $project, $period, function (stdClass $report) use ($request, $project, $period): void {
             if ($request->boolean('reopen')) {
                 DB::table('report_periods')->where('id', $period)->update(['closed_at' => null]);
@@ -790,10 +832,42 @@ class MonitoringController extends Controller
 
                 return;
             }
-            ProgressEntry::saveMeasurements($report, $request->validate(ProgressEntry::MEASUREMENT_RULES));
-        });
+            RealizationSubmission::submit($report, $project, $request->user(), $request->validate(RealizationSubmission::RULES, RealizationSubmission::MESSAGES));
+        }, ownerOnly: $planning);
+
+        if (! $planning && ! $request->hasAny(['reopen', 'close'])) {
+            Inertia::flash('toast', ['type' => 'success', 'message' => 'Realisasi diajukan dan menunggu persetujuan.']);
+        }
 
         return back();
+    }
+
+    public function approveSubmission(Request $request, int $project, int $submission): RedirectResponse
+    {
+        RealizationSubmission::approve($request->user(), $project, $submission);
+        Inertia::flash('toast', ['type' => 'success', 'message' => 'Realisasi disetujui dan masuk ke perhitungan progres.']);
+
+        return back();
+    }
+
+    public function rejectSubmission(Request $request, int $project, int $submission): RedirectResponse
+    {
+        $data = $request->validate(['review_note' => 'required|string|max:1000'], [
+            'review_note.required' => 'Tulis alasan penolakan.',
+            'review_note.max' => 'Alasan penolakan maksimal 1000 karakter.',
+        ]);
+        RealizationSubmission::reject($request->user(), $project, $submission, $data['review_note']);
+        Inertia::flash('toast', ['type' => 'success', 'message' => 'Realisasi ditolak.']);
+
+        return back();
+    }
+
+    public function showAttachment(Request $request, int $attachment): StreamedResponse
+    {
+        $file = RealizationSubmission::attachmentFor($request->user(), $attachment);
+        abort_unless(Storage::disk('local')->exists($file->path), 404);
+
+        return Storage::disk('local')->response($file->path, $file->original_name);
     }
 
     public function destroyPeriod(Request $request, int $project, int $period): RedirectResponse
@@ -818,7 +892,7 @@ class MonitoringController extends Controller
             return to_route('projects.index');
         }
 
-        foreach (['builder', 'wbs', 'rencana', 'input'] as $section) {
+        foreach (['builder', 'wbs', 'rencana', 'input', 'approval'] as $section) {
             if ($request->user()->can(AccessControl::SECTIONS[$section])) {
                 return to_route('workspace', ['section' => $section]);
             }

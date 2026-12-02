@@ -231,10 +231,13 @@ class BaselineRevisionTest extends TestCase
 
     private function measure(int $period, int $item, int $value): TestResponse
     {
-        return $this->patch(route('projects.update', [$this->project, $period]), [
+        $response = $this->patch(route('projects.update', [$this->project, $period]), [
             'item' => $this->group['items'][$item]['id'],
             'values' => [$this->group['stages'][0]['id'] => $value],
         ]);
+        $this->approvePendingSubmissions();
+
+        return $response;
     }
 
     /**

@@ -24,6 +24,14 @@ class ProgressEntry
         return DB::table('projects')->where('user_id', $user->id);
     }
 
+    /** The projects the user owns or was added to as a member. */
+    public static function accessibleProjects(User $user): Builder
+    {
+        return DB::table('projects')->where(fn (Builder $query) => $query
+            ->where('user_id', $user->id)
+            ->orWhereIn('id', DB::table('project_members')->where('user_id', $user->id)->select('project_id')));
+    }
+
     public static function periods(int $project): Builder
     {
         return DB::table('report_periods as p')->join('baselines as b', 'b.id', '=', 'p.baseline_id')
@@ -31,17 +39,18 @@ class ProgressEntry
     }
 
     /**
-     * Run a write against one report period while the owner's project is locked.
+     * Run a write against one report period while the project is locked. Members may write unless
+     * the change is reserved for the owner.
      *
      * @template TResult
      *
      * @param  Closure(stdClass): TResult  $callback
      * @return TResult
      */
-    public static function withPeriod(User $user, int $project, int $period, Closure $callback): mixed
+    public static function withPeriod(User $user, int $project, int $period, Closure $callback, bool $ownerOnly = false): mixed
     {
-        return DB::transaction(function () use ($user, $project, $period, $callback): mixed {
-            self::projects($user)->lockForUpdate()->where('id', $project)->firstOrFail();
+        return DB::transaction(function () use ($user, $project, $period, $callback, $ownerOnly): mixed {
+            ($ownerOnly ? self::projects($user) : self::accessibleProjects($user))->lockForUpdate()->where('id', $project)->firstOrFail();
 
             return $callback(self::periods($project)->where('p.id', $period)->firstOrFail());
         });
@@ -67,14 +76,7 @@ class ProgressEntry
      */
     public static function saveMeasurements(stdClass $period, array $data): void
     {
-        self::ensureOpen($period);
-        $groups = json_decode($period->structure, true, flags: JSON_THROW_ON_ERROR);
-        $group = array_find($groups, fn (array $group): bool => in_array($data['item'], array_column($group['items'], 'id'), true));
-        abort_if(! $group || array_diff(array_keys($data['values']), array_column($group['stages'], 'id')), 404);
-        $item = array_find($group['items'], fn (array $item): bool => $item['id'] === $data['item']);
-        if (WorkBreakdown::isCancelled($item)) {
-            throw ValidationException::withMessages(['item' => 'Item ini dibatalkan pada revisi periode ini.']);
-        }
+        self::ensureEntryAllowed($period, $data);
         foreach ($data['values'] as $stage => $value) {
             $key = ['period_id' => $period->id, 'item' => $data['item'], 'stage' => $stage];
             if ($value === null) {
@@ -86,14 +88,38 @@ class ProgressEntry
     }
 
     /**
+     * Reject an entry for a closed period, an unknown item or stage, or a cancelled item.
+     *
+     * @param  array<string, mixed>  $data  validated against MEASUREMENT_RULES
+     */
+    public static function ensureEntryAllowed(stdClass $period, array $data): void
+    {
+        self::ensureOpen($period);
+        $groups = json_decode($period->structure, true, flags: JSON_THROW_ON_ERROR);
+        $group = array_find($groups, fn (array $group): bool => in_array($data['item'], array_column($group['items'], 'id'), true));
+        abort_if(! $group || array_diff(array_keys($data['values']), array_column($group['stages'], 'id')), 404);
+        $item = array_find($group['items'], fn (array $item): bool => $item['id'] === $data['item']);
+        if (WorkBreakdown::isCancelled($item)) {
+            throw ValidationException::withMessages(['item' => 'Item ini dibatalkan pada revisi periode ini.']);
+        }
+    }
+
+    /**
      * Every item and stage that has a stored value in any period of the project.
      *
      * @return Collection<int, stdClass>
      */
     public static function measuredStages(int $project): Collection
     {
-        return DB::table('measurements')->whereIn('period_id', self::periods($project)->pluck('p.id'))
-            ->distinct()->get(['item', 'stage']);
+        $periods = self::periods($project)->pluck('p.id');
+        $stages = DB::table('measurements')->whereIn('period_id', $periods)->distinct()->get(['item', 'stage']);
+        foreach (RealizationSubmission::pendingForPeriods($periods) as $submission) {
+            foreach (array_keys(json_decode($submission->values, true, flags: JSON_THROW_ON_ERROR)) as $stage) {
+                $stages->push((object) ['item' => $submission->item, 'stage' => $stage]);
+            }
+        }
+
+        return $stages->unique(fn (stdClass $row): string => $row->item.$row->stage)->values();
     }
 
     /**

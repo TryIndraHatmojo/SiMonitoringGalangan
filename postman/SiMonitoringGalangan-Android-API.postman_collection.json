@@ -2,7 +2,7 @@
     "info": {
         "_postman_id": "5f0c7d0e-2b1a-4c53-9a0e-8f6a3d1b7c21",
         "name": "SiMonitoringGalangan - Android API",
-        "description": "API untuk aplikasi Android: mengisi realisasi progres per tahap pekerjaan.\n\n**Cara pakai di Postman**\n1. Impor koleksi ini dan environment `SiMonitoringGalangan (lokal)`, lalu isi `email` dan `password`.\n2. Jalankan **Login**. Token dan ID (`project_id`, `period_id`, `item_id`, `stage_id`) terisi otomatis dari respons.\n3. Jalankan permintaan berurutan. **Tutup periode** mengunci data periode; jalankan hanya jika memang ingin menutupnya.\n\n**Catatan untuk Android**\n- Kirim header `Accept: application/json` di setiap permintaan, dan `Authorization: Bearer <token>` setelah login.\n- Emulator Android mengakses server di komputer lewat `http://10.0.2.2:8000`; perangkat fisik memakai alamat IP komputer (jalankan `php artisan serve --host=0.0.0.0`). HTTP tanpa TLS perlu diizinkan di aplikasi; gunakan HTTPS di server produksi.\n- Persentase bernilai 0 sampai 100, maksimal 4 angka desimal. `null` pada realisasi berarti belum diukur.\n\n**Kode galat**: 401 token tidak ada/dicabut, 403 tidak punya hak akses atau email belum diverifikasi, 404 data bukan milik pengguna atau item/tahap tidak ada di periode, 422 validasi gagal, 429 terlalu banyak percobaan login.",
+        "description": "API untuk aplikasi Android: mengajukan dan menyetujui realisasi progres per tahap pekerjaan, lengkap dengan catatan, foto dokumentasi, dan dokumen pendukung.\n\n**Cara pakai di Postman**\n1. Impor koleksi ini dan environment `SiMonitoringGalangan (lokal)`, lalu isi `email` dan `password`.\n2. Jalankan **Login**. Token dan ID (`project_id`, `period_id`, `item_id`, `stage_id`) terisi otomatis dari respons.\n3. Jalankan permintaan berurutan. Realisasi yang diajukan berstatus `pending` dan baru dihitung di Kurva S setelah disetujui pengguna lain yang punya hak `realisasi.approve` (folder 4). **Tutup periode** mengunci data periode; jalankan hanya jika memang ingin menutupnya.\n\n**Catatan untuk Android**\n- Kirim header `Accept: application/json` di setiap permintaan, dan `Authorization: Bearer <token>` setelah login.\n- Emulator Android mengakses server di komputer lewat `http://10.0.2.2:8000`; perangkat fisik memakai alamat IP komputer (jalankan `php artisan serve --host=0.0.0.0`). HTTP tanpa TLS perlu diizinkan di aplikasi; gunakan HTTPS di server produksi.\n- Persentase bernilai 0 sampai 100, maksimal 4 angka desimal. `null` pada realisasi berarti belum diukur.\n\n**Alur persetujuan**\n- Pengajuan (`PUT measurements` atau `POST submissions`) membuat catatan berstatus `pending` yang menyimpan pengaju, tanggal-jam, catatan, foto, dan dokumen.\n- Penyetuju memeriksa lewat `GET submissions/pending`, lalu `approve` atau `reject` (alasan wajib). Pengaju tidak bisa menyetujui pengajuannya sendiri.\n- Respons `periods`, `summary`, dan detail periode hanya berisi nilai yang sudah disetujui.\n- Pengguna selain pemilik proyek harus ditambahkan sebagai anggota proyek di aplikasi web agar proyeknya muncul.\n\n**Kode galat**: 401 token tidak ada/dicabut, 403 tidak punya hak akses atau email belum diverifikasi, 404 proyek bukan milik atau bukan diikuti pengguna atau item/tahap tidak ada di periode, 422 validasi gagal, 429 terlalu banyak percobaan login.",
         "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
     },
     "auth": {
@@ -42,6 +42,14 @@
         },
         {
             "key": "stage_id",
+            "value": ""
+        },
+        {
+            "key": "submission_id",
+            "value": ""
+        },
+        {
+            "key": "attachment_id",
             "value": ""
         }
     ],
@@ -579,10 +587,10 @@
             ]
         },
         {
-            "name": "3. Realisasi",
+            "name": "3. Pengajuan realisasi",
             "item": [
                 {
-                    "name": "Simpan realisasi item",
+                    "name": "Ajukan realisasi item (JSON)",
                     "request": {
                         "method": "PUT",
                         "header": [
@@ -612,18 +620,18 @@
                         },
                         "body": {
                             "mode": "raw",
-                            "raw": "{\n    \"item\": \"{{item_id}}\",\n    \"values\": {\n        \"{{stage_id}}\": 50\n    }\n}",
+                            "raw": "{\n    \"item\": \"{{item_id}}\",\n    \"values\": {\n        \"{{stage_id}}\": 50\n    },\n    \"notes\": \"Pengelasan blok A selesai\"\n}",
                             "options": {
                                 "raw": {
                                     "language": "json"
                                 }
                             }
                         },
-                        "description": "Menyimpan realisasi satu item. `values` adalah peta `stage_id -> persen`; kirim hanya tahap yang berubah. `null` menghapus pengukuran tahap itu. Isi posisi kumulatif sampai akhir periode.\n\nRespons berisi ringkasan periode dan progres item terbaru. `item` memakai bentuk yang sama dengan detail periode, termasuk `previous` dan `previous_progress`."
+                        "description": "Mengajukan realisasi satu item tanpa lampiran. Nilai belum masuk Kurva S sampai disetujui.\n\n`values` adalah peta `stage_id -> persen`; kirim hanya tahap yang berubah. `null` menghapus pengukuran tahap itu saat disetujui. Isi posisi kumulatif sampai akhir periode. `notes` opsional (maks. 2000 karakter).\n\nJika pengguna yang sama masih punya pengajuan `pending` untuk item dan periode ini, pengajuan itu diganti. Gunakan permintaan multipart di bawah untuk melampirkan foto dan dokumen.\n\nRespons 201 berisi ringkasan periode (hanya nilai yang sudah disetujui), item, dan `submission` yang baru dibuat."
                     },
                     "response": [
                         {
-                            "name": "200 Berhasil",
+                            "name": "201 Diajukan",
                             "originalRequest": {
                                 "method": "PUT",
                                 "header": [
@@ -653,7 +661,7 @@
                                 },
                                 "body": {
                                     "mode": "raw",
-                                    "raw": "{\n    \"item\": \"{{item_id}}\",\n    \"values\": {\n        \"{{stage_id}}\": 50\n    }\n}",
+                                    "raw": "{\n    \"item\": \"{{item_id}}\",\n    \"values\": {\n        \"{{stage_id}}\": 50\n    },\n    \"notes\": \"Pengelasan blok A selesai\"\n}",
                                     "options": {
                                         "raw": {
                                             "language": "json"
@@ -661,8 +669,8 @@
                                     }
                                 }
                             },
-                            "code": 200,
-                            "status": "OK",
+                            "code": 201,
+                            "status": "Created",
                             "_postman_previewlanguage": "json",
                             "header": [
                                 {
@@ -670,7 +678,7 @@
                                     "value": "application/json"
                                 }
                             ],
-                            "body": "{\n    \"data\": {\n        \"period\": {\n            \"id\": 1,\n            \"label\": \"2026-01-07\",\n            \"start\": \"2026-01-01\",\n            \"end\": \"2026-01-07\",\n            \"target\": 5,\n            \"actual\": 3,\n            \"deviation\": -2,\n            \"measurement_count\": 1,\n            \"partial\": true,\n            \"closed\": false,\n            \"closed_at\": null,\n            \"measured_stages\": 1,\n            \"expected_stages\": 4\n        },\n        \"item\": {\n            \"id\": \"f9940629-87b9-473a-914e-79dc801fc7ca\",\n            \"name\": \"Blok A\",\n            \"cancelled\": false,\n            \"weight\": 10,\n            \"progress\": 30,\n            \"contribution\": 3,\n            \"previous_progress\": null,\n            \"stages\": [\n                {\n                    \"id\": \"3440f2b4-5d58-4c68-827e-19b628e30c9a\",\n                    \"name\": \"Persiapan\",\n                    \"weight\": 60,\n                    \"value\": 50,\n                    \"previous\": null\n                },\n                {\n                    \"id\": \"96582e52-d676-4b15-8427-764f325bb1d6\",\n                    \"name\": \"Pengecatan\",\n                    \"weight\": 40,\n                    \"value\": null,\n                    \"previous\": null\n                }\n            ]\n        }\n    }\n}"
+                            "body": "{\n    \"data\": {\n        \"period\": {\n            \"id\": 1,\n            \"label\": \"2026-01-07\",\n            \"start\": \"2026-01-01\",\n            \"end\": \"2026-01-07\",\n            \"target\": 5,\n            \"actual\": null,\n            \"deviation\": null,\n            \"measurement_count\": 0,\n            \"partial\": false,\n            \"closed\": false,\n            \"closed_at\": null,\n            \"measured_stages\": 0,\n            \"expected_stages\": 2\n        },\n        \"item\": {\n            \"id\": \"f9940629-87b9-473a-914e-79dc801fc7ca\",\n            \"name\": \"Blok A\",\n            \"progress\": null\n        },\n        \"submission\": {\n            \"id\": 12,\n            \"period_id\": 1,\n            \"item_id\": \"f9940629-87b9-473a-914e-79dc801fc7ca\",\n            \"status\": \"pending\",\n            \"values\": {\n                \"3440f2b4-5d58-4c68-827e-19b628e30c9a\": 50\n            },\n            \"notes\": \"Pengelasan blok A selesai\",\n            \"submitted_by\": {\n                \"id\": 3,\n                \"name\": \"Budi Santoso\"\n            },\n            \"submitted_at\": \"2026-12-02T10:15:00+07:00\",\n            \"reviewed_by\": null,\n            \"reviewed_at\": null,\n            \"review_note\": null,\n            \"attachments\": [\n                {\n                    \"id\": 7,\n                    \"kind\": \"photo\",\n                    \"name\": \"lambung.jpg\",\n                    \"mime\": \"image/jpeg\",\n                    \"size\": 245123,\n                    \"url\": \"http://127.0.0.1:8000/api/v1/submission-attachments/7\"\n                },\n                {\n                    \"id\": 8,\n                    \"kind\": \"document\",\n                    \"name\": \"berita-acara.pdf\",\n                    \"mime\": \"application/pdf\",\n                    \"size\": 120400,\n                    \"url\": \"http://127.0.0.1:8000/api/v1/submission-attachments/8\"\n                }\n            ]\n        }\n    }\n}"
                         },
                         {
                             "name": "422 Periode sudah ditutup",
@@ -703,7 +711,7 @@
                                 },
                                 "body": {
                                     "mode": "raw",
-                                    "raw": "{\n    \"item\": \"{{item_id}}\",\n    \"values\": {\n        \"{{stage_id}}\": 50\n    }\n}",
+                                    "raw": "{\n    \"item\": \"{{item_id}}\",\n    \"values\": {\n        \"{{stage_id}}\": 50\n    },\n    \"notes\": \"Pengelasan blok A selesai\"\n}",
                                     "options": {
                                         "raw": {
                                             "language": "json"
@@ -729,12 +737,314 @@
                             "script": {
                                 "type": "text/javascript",
                                 "exec": [
-                                    "pm.test('Status 200', () => pm.response.to.have.status(200));",
-                                    "pm.test('Memuat nilai periode sebelumnya', () => {",
-                                    "    const item = pm.response.json().data.item;",
-                                    "    pm.expect(item).to.have.property('previous_progress');",
-                                    "    pm.expect(item.stages[0]).to.have.property('previous');",
+                                    "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                                    "pm.test('Pengajuan berstatus pending', () => {",
+                                    "    const submission = pm.response.json().data.submission;",
+                                    "    pm.expect(submission.status).to.eql('pending');",
+                                    "    pm.collectionVariables.set('submission_id', submission.id);",
                                     "});"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Ajukan realisasi item + foto & dokumen (multipart)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/projects/{{project_id}}/periods/{{period_id}}/submissions",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "projects",
+                                "{{project_id}}",
+                                "periods",
+                                "{{period_id}}",
+                                "submissions"
+                            ]
+                        },
+                        "body": {
+                            "mode": "formdata",
+                            "formdata": [
+                                {
+                                    "key": "item",
+                                    "value": "{{item_id}}",
+                                    "type": "text"
+                                },
+                                {
+                                    "key": "values[{{stage_id}}]",
+                                    "value": "50",
+                                    "type": "text"
+                                },
+                                {
+                                    "key": "notes",
+                                    "value": "Pengelasan blok A selesai",
+                                    "type": "text"
+                                },
+                                {
+                                    "key": "photos[]",
+                                    "type": "file",
+                                    "src": []
+                                },
+                                {
+                                    "key": "documents[]",
+                                    "type": "file",
+                                    "src": []
+                                }
+                            ]
+                        },
+                        "description": "Sama seperti permintaan JSON, tetapi dikirim sebagai `multipart/form-data` agar bisa melampirkan:\n- `photos[]`: foto dokumentasi (JPG, PNG, WEBP; maks. 10 foto, 10 MB per foto)\n- `documents[]`: dokumen pendukung (PDF, DOC, DOCX, XLS, XLSX; maks. 10 dokumen, 20 MB per dokumen)\n\nNilai tahap dikirim sebagai `values[<stage_id>]`; kosongkan nilainya untuk menghapus pengukuran tahap. Jangan set header `Content-Type` secara manual; Postman dan klien HTTP mengisinya lengkap dengan boundary.\n\nPilih file lewat kolom **Value** pada tab Body. Siapa yang mengajukan dan waktunya (`submitted_by`, `submitted_at`) dicatat server dari token."
+                    },
+                    "response": [
+                        {
+                            "name": "201 Diajukan",
+                            "originalRequest": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/api/v1/projects/{{project_id}}/periods/{{period_id}}/submissions",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "v1",
+                                        "projects",
+                                        "{{project_id}}",
+                                        "periods",
+                                        "{{period_id}}",
+                                        "submissions"
+                                    ]
+                                },
+                                "body": {
+                                    "mode": "formdata",
+                                    "formdata": [
+                                        {
+                                            "key": "item",
+                                            "value": "{{item_id}}",
+                                            "type": "text"
+                                        },
+                                        {
+                                            "key": "values[{{stage_id}}]",
+                                            "value": "50",
+                                            "type": "text"
+                                        },
+                                        {
+                                            "key": "notes",
+                                            "value": "Pengelasan blok A selesai",
+                                            "type": "text"
+                                        },
+                                        {
+                                            "key": "photos[]",
+                                            "type": "file",
+                                            "src": []
+                                        },
+                                        {
+                                            "key": "documents[]",
+                                            "type": "file",
+                                            "src": []
+                                        }
+                                    ]
+                                }
+                            },
+                            "code": 201,
+                            "status": "Created",
+                            "_postman_previewlanguage": "json",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"data\": {\n        \"period\": {\n            \"id\": 1,\n            \"label\": \"2026-01-07\",\n            \"start\": \"2026-01-01\",\n            \"end\": \"2026-01-07\",\n            \"target\": 5,\n            \"actual\": null,\n            \"deviation\": null,\n            \"measurement_count\": 0,\n            \"partial\": false,\n            \"closed\": false,\n            \"closed_at\": null,\n            \"measured_stages\": 0,\n            \"expected_stages\": 2\n        },\n        \"item\": {\n            \"id\": \"f9940629-87b9-473a-914e-79dc801fc7ca\",\n            \"name\": \"Blok A\",\n            \"progress\": null\n        },\n        \"submission\": {\n            \"id\": 12,\n            \"period_id\": 1,\n            \"item_id\": \"f9940629-87b9-473a-914e-79dc801fc7ca\",\n            \"status\": \"pending\",\n            \"values\": {\n                \"3440f2b4-5d58-4c68-827e-19b628e30c9a\": 50\n            },\n            \"notes\": \"Pengelasan blok A selesai\",\n            \"submitted_by\": {\n                \"id\": 3,\n                \"name\": \"Budi Santoso\"\n            },\n            \"submitted_at\": \"2026-12-02T10:15:00+07:00\",\n            \"reviewed_by\": null,\n            \"reviewed_at\": null,\n            \"review_note\": null,\n            \"attachments\": [\n                {\n                    \"id\": 7,\n                    \"kind\": \"photo\",\n                    \"name\": \"lambung.jpg\",\n                    \"mime\": \"image/jpeg\",\n                    \"size\": 245123,\n                    \"url\": \"http://127.0.0.1:8000/api/v1/submission-attachments/7\"\n                },\n                {\n                    \"id\": 8,\n                    \"kind\": \"document\",\n                    \"name\": \"berita-acara.pdf\",\n                    \"mime\": \"application/pdf\",\n                    \"size\": 120400,\n                    \"url\": \"http://127.0.0.1:8000/api/v1/submission-attachments/8\"\n                }\n            ]\n        }\n    }\n}"
+                        },
+                        {
+                            "name": "422 Lampiran tidak valid",
+                            "originalRequest": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/api/v1/projects/{{project_id}}/periods/{{period_id}}/submissions",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "v1",
+                                        "projects",
+                                        "{{project_id}}",
+                                        "periods",
+                                        "{{period_id}}",
+                                        "submissions"
+                                    ]
+                                },
+                                "body": {
+                                    "mode": "formdata",
+                                    "formdata": [
+                                        {
+                                            "key": "item",
+                                            "value": "{{item_id}}",
+                                            "type": "text"
+                                        },
+                                        {
+                                            "key": "values[{{stage_id}}]",
+                                            "value": "50",
+                                            "type": "text"
+                                        },
+                                        {
+                                            "key": "notes",
+                                            "value": "Pengelasan blok A selesai",
+                                            "type": "text"
+                                        },
+                                        {
+                                            "key": "photos[]",
+                                            "type": "file",
+                                            "src": []
+                                        },
+                                        {
+                                            "key": "documents[]",
+                                            "type": "file",
+                                            "src": []
+                                        }
+                                    ]
+                                }
+                            },
+                            "code": 422,
+                            "status": "Unprocessable Content",
+                            "_postman_previewlanguage": "json",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"Foto harus berupa gambar JPG, PNG, atau WEBP.\",\n    \"errors\": {\n        \"photos.0\": [\n            \"Foto harus berupa gambar JPG, PNG, atau WEBP.\"\n        ]\n    }\n}"
+                        }
+                    ],
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                                    "const submission = pm.response.json().data.submission;",
+                                    "pm.collectionVariables.set('submission_id', submission.id);",
+                                    "if (submission.attachments.length) {",
+                                    "    pm.collectionVariables.set('attachment_id', submission.attachments[0].id);",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Riwayat pengajuan periode",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/projects/{{project_id}}/periods/{{period_id}}/submissions?item={{item_id}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "projects",
+                                "{{project_id}}",
+                                "periods",
+                                "{{period_id}}",
+                                "submissions"
+                            ],
+                            "query": [
+                                {
+                                    "key": "item",
+                                    "value": "{{item_id}}"
+                                }
+                            ]
+                        },
+                        "description": "Daftar pengajuan realisasi di satu periode, terbaru lebih dulu. Isi `item` untuk menyaring satu item. Berisi status (`pending`, `approved`, `rejected`), pengaju, waktu, catatan, alasan penolakan, dan lampiran. Setiap lampiran punya `url` yang diunduh dengan token yang sama."
+                    },
+                    "response": [
+                        {
+                            "name": "200 Berhasil",
+                            "originalRequest": {
+                                "method": "GET",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/api/v1/projects/{{project_id}}/periods/{{period_id}}/submissions?item={{item_id}}",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "v1",
+                                        "projects",
+                                        "{{project_id}}",
+                                        "periods",
+                                        "{{period_id}}",
+                                        "submissions"
+                                    ],
+                                    "query": [
+                                        {
+                                            "key": "item",
+                                            "value": "{{item_id}}"
+                                        }
+                                    ]
+                                }
+                            },
+                            "code": 200,
+                            "status": "OK",
+                            "_postman_previewlanguage": "json",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"data\": [\n        {\n            \"id\": 12,\n            \"period_id\": 1,\n            \"item_id\": \"f9940629-87b9-473a-914e-79dc801fc7ca\",\n            \"status\": \"pending\",\n            \"values\": {\n                \"3440f2b4-5d58-4c68-827e-19b628e30c9a\": 50\n            },\n            \"notes\": \"Pengelasan blok A selesai\",\n            \"submitted_by\": {\n                \"id\": 3,\n                \"name\": \"Budi Santoso\"\n            },\n            \"submitted_at\": \"2026-12-02T10:15:00+07:00\",\n            \"reviewed_by\": null,\n            \"reviewed_at\": null,\n            \"review_note\": null,\n            \"attachments\": [\n                {\n                    \"id\": 7,\n                    \"kind\": \"photo\",\n                    \"name\": \"lambung.jpg\",\n                    \"mime\": \"image/jpeg\",\n                    \"size\": 245123,\n                    \"url\": \"http://127.0.0.1:8000/api/v1/submission-attachments/7\"\n                },\n                {\n                    \"id\": 8,\n                    \"kind\": \"document\",\n                    \"name\": \"berita-acara.pdf\",\n                    \"mime\": \"application/pdf\",\n                    \"size\": 120400,\n                    \"url\": \"http://127.0.0.1:8000/api/v1/submission-attachments/8\"\n                }\n            ]\n        }\n    ]\n}"
+                        }
+                    ],
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                                    "const rows = pm.response.json().data;",
+                                    "if (rows.length) { pm.collectionVariables.set('submission_id', rows[0].id); }"
                                 ]
                             }
                         }
@@ -858,7 +1168,461 @@
             ]
         },
         {
-            "name": "4. Ringkasan",
+            "name": "4. Persetujuan realisasi",
+            "description": "Hanya untuk pengguna dengan hak akses `realisasi.approve`. Pengguna tidak bisa menyetujui atau menolak pengajuannya sendiri, dan anggota proyek lain yang berhak menyetujui.",
+            "item": [
+                {
+                    "name": "Antrean menunggu persetujuan",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/submissions/pending",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "submissions",
+                                "pending"
+                            ]
+                        },
+                        "description": "Pengajuan berstatus `pending` dari semua proyek yang bisa dibuka pengguna, yang terlama lebih dulu. Setiap baris memuat `project_id`, `project_name`, `period_label`, `item_name`, dan nama tahap (`stages`) agar layar persetujuan bisa menampilkannya tanpa permintaan tambahan."
+                    },
+                    "response": [
+                        {
+                            "name": "200 Berhasil",
+                            "originalRequest": {
+                                "method": "GET",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/api/v1/submissions/pending",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "v1",
+                                        "submissions",
+                                        "pending"
+                                    ]
+                                }
+                            },
+                            "code": 200,
+                            "status": "OK",
+                            "_postman_previewlanguage": "json",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"data\": [\n        {\n            \"id\": 12,\n            \"period_id\": 1,\n            \"item_id\": \"f9940629-87b9-473a-914e-79dc801fc7ca\",\n            \"status\": \"pending\",\n            \"values\": {\n                \"3440f2b4-5d58-4c68-827e-19b628e30c9a\": 50\n            },\n            \"notes\": \"Pengelasan blok A selesai\",\n            \"submitted_by\": {\n                \"id\": 3,\n                \"name\": \"Budi Santoso\"\n            },\n            \"submitted_at\": \"2026-12-02T10:15:00+07:00\",\n            \"reviewed_by\": null,\n            \"reviewed_at\": null,\n            \"review_note\": null,\n            \"attachments\": [\n                {\n                    \"id\": 7,\n                    \"kind\": \"photo\",\n                    \"name\": \"lambung.jpg\",\n                    \"mime\": \"image/jpeg\",\n                    \"size\": 245123,\n                    \"url\": \"http://127.0.0.1:8000/api/v1/submission-attachments/7\"\n                },\n                {\n                    \"id\": 8,\n                    \"kind\": \"document\",\n                    \"name\": \"berita-acara.pdf\",\n                    \"mime\": \"application/pdf\",\n                    \"size\": 120400,\n                    \"url\": \"http://127.0.0.1:8000/api/v1/submission-attachments/8\"\n                }\n            ],\n            \"project_id\": 1,\n            \"project_name\": \"ASD Harbour Tug\",\n            \"period_label\": \"Minggu 1\",\n            \"item_name\": \"Blok A\",\n            \"stages\": {\n                \"3440f2b4-5d58-4c68-827e-19b628e30c9a\": \"Persiapan\"\n            }\n        }\n    ]\n}"
+                        },
+                        {
+                            "name": "403 Tidak punya hak persetujuan",
+                            "originalRequest": {
+                                "method": "GET",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/api/v1/submissions/pending",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "v1",
+                                        "submissions",
+                                        "pending"
+                                    ]
+                                }
+                            },
+                            "code": 403,
+                            "status": "Forbidden",
+                            "_postman_previewlanguage": "json",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"This action is unauthorized.\"\n}"
+                        }
+                    ],
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                                    "const rows = pm.response.json().data;",
+                                    "if (rows.length) {",
+                                    "    pm.collectionVariables.set('submission_id', rows[0].id);",
+                                    "    pm.collectionVariables.set('project_id', rows[0].project_id);",
+                                    "    if (rows[0].attachments.length) {",
+                                    "        pm.collectionVariables.set('attachment_id', rows[0].attachments[0].id);",
+                                    "    }",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Setujui pengajuan",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/projects/{{project_id}}/submissions/{{submission_id}}/approve",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "projects",
+                                "{{project_id}}",
+                                "submissions",
+                                "{{submission_id}}",
+                                "approve"
+                            ]
+                        },
+                        "description": "Menyetujui pengajuan. Nilai tahapnya ditulis ke realisasi dan mulai dihitung di Kurva S, ringkasan, dan peta blok. Pengajuan yang sudah diproses atau periodenya sudah ditutup dijawab 422."
+                    },
+                    "response": [
+                        {
+                            "name": "200 Disetujui",
+                            "originalRequest": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/api/v1/projects/{{project_id}}/submissions/{{submission_id}}/approve",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "v1",
+                                        "projects",
+                                        "{{project_id}}",
+                                        "submissions",
+                                        "{{submission_id}}",
+                                        "approve"
+                                    ]
+                                }
+                            },
+                            "code": 200,
+                            "status": "OK",
+                            "_postman_previewlanguage": "json",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"data\": {\n        \"id\": 12,\n        \"period_id\": 1,\n        \"item_id\": \"f9940629-87b9-473a-914e-79dc801fc7ca\",\n        \"status\": \"approved\",\n        \"values\": {\n            \"3440f2b4-5d58-4c68-827e-19b628e30c9a\": 50\n        },\n        \"notes\": \"Pengelasan blok A selesai\",\n        \"submitted_by\": {\n            \"id\": 3,\n            \"name\": \"Budi Santoso\"\n        },\n        \"submitted_at\": \"2026-12-02T10:15:00+07:00\",\n        \"reviewed_by\": \"Sari Dewi\",\n        \"reviewed_at\": \"2026-12-02T14:05:00+07:00\",\n        \"review_note\": null,\n        \"attachments\": [\n            {\n                \"id\": 7,\n                \"kind\": \"photo\",\n                \"name\": \"lambung.jpg\",\n                \"mime\": \"image/jpeg\",\n                \"size\": 245123,\n                \"url\": \"http://127.0.0.1:8000/api/v1/submission-attachments/7\"\n            },\n            {\n                \"id\": 8,\n                \"kind\": \"document\",\n                \"name\": \"berita-acara.pdf\",\n                \"mime\": \"application/pdf\",\n                \"size\": 120400,\n                \"url\": \"http://127.0.0.1:8000/api/v1/submission-attachments/8\"\n            }\n        ]\n    }\n}"
+                        },
+                        {
+                            "name": "403 Pengajuan sendiri",
+                            "originalRequest": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/api/v1/projects/{{project_id}}/submissions/{{submission_id}}/approve",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "v1",
+                                        "projects",
+                                        "{{project_id}}",
+                                        "submissions",
+                                        "{{submission_id}}",
+                                        "approve"
+                                    ]
+                                }
+                            },
+                            "code": 403,
+                            "status": "Forbidden",
+                            "_postman_previewlanguage": "json",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"Pengajuan sendiri tidak bisa disetujui atau ditolak.\"\n}"
+                        },
+                        {
+                            "name": "422 Sudah diproses",
+                            "originalRequest": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/api/v1/projects/{{project_id}}/submissions/{{submission_id}}/approve",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "v1",
+                                        "projects",
+                                        "{{project_id}}",
+                                        "submissions",
+                                        "{{submission_id}}",
+                                        "approve"
+                                    ]
+                                }
+                            },
+                            "code": 422,
+                            "status": "Unprocessable Content",
+                            "_postman_previewlanguage": "json",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"Pengajuan ini sudah diproses.\",\n    \"errors\": {\n        \"submission\": [\n            \"Pengajuan ini sudah diproses.\"\n        ]\n    }\n}"
+                        }
+                    ],
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                                    "pm.test('Berstatus approved', () => pm.expect(pm.response.json().data.status).to.eql('approved'));"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Tolak pengajuan",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/projects/{{project_id}}/submissions/{{submission_id}}/reject",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "projects",
+                                "{{project_id}}",
+                                "submissions",
+                                "{{submission_id}}",
+                                "reject"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"review_note\": \"Foto kurang jelas, mohon ulangi pengukuran.\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "description": "Menolak pengajuan. `review_note` wajib (maks. 1000 karakter). Nilainya tidak masuk perhitungan; penginput bisa mengajukan ulang sebagai pengajuan baru dan riwayat penolakan tetap tersimpan."
+                    },
+                    "response": [
+                        {
+                            "name": "200 Ditolak",
+                            "originalRequest": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/api/v1/projects/{{project_id}}/submissions/{{submission_id}}/reject",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "v1",
+                                        "projects",
+                                        "{{project_id}}",
+                                        "submissions",
+                                        "{{submission_id}}",
+                                        "reject"
+                                    ]
+                                },
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n    \"review_note\": \"Foto kurang jelas, mohon ulangi pengukuran.\"\n}",
+                                    "options": {
+                                        "raw": {
+                                            "language": "json"
+                                        }
+                                    }
+                                }
+                            },
+                            "code": 200,
+                            "status": "OK",
+                            "_postman_previewlanguage": "json",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"data\": {\n        \"id\": 12,\n        \"period_id\": 1,\n        \"item_id\": \"f9940629-87b9-473a-914e-79dc801fc7ca\",\n        \"status\": \"rejected\",\n        \"values\": {\n            \"3440f2b4-5d58-4c68-827e-19b628e30c9a\": 50\n        },\n        \"notes\": \"Pengelasan blok A selesai\",\n        \"submitted_by\": {\n            \"id\": 3,\n            \"name\": \"Budi Santoso\"\n        },\n        \"submitted_at\": \"2026-12-02T10:15:00+07:00\",\n        \"reviewed_by\": \"Sari Dewi\",\n        \"reviewed_at\": \"2026-12-02T14:05:00+07:00\",\n        \"review_note\": \"Foto kurang jelas, mohon ulangi pengukuran.\",\n        \"attachments\": [\n            {\n                \"id\": 7,\n                \"kind\": \"photo\",\n                \"name\": \"lambung.jpg\",\n                \"mime\": \"image/jpeg\",\n                \"size\": 245123,\n                \"url\": \"http://127.0.0.1:8000/api/v1/submission-attachments/7\"\n            },\n            {\n                \"id\": 8,\n                \"kind\": \"document\",\n                \"name\": \"berita-acara.pdf\",\n                \"mime\": \"application/pdf\",\n                \"size\": 120400,\n                \"url\": \"http://127.0.0.1:8000/api/v1/submission-attachments/8\"\n            }\n        ]\n    }\n}"
+                        },
+                        {
+                            "name": "422 Alasan kosong",
+                            "originalRequest": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/api/v1/projects/{{project_id}}/submissions/{{submission_id}}/reject",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "v1",
+                                        "projects",
+                                        "{{project_id}}",
+                                        "submissions",
+                                        "{{submission_id}}",
+                                        "reject"
+                                    ]
+                                },
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n    \"review_note\": \"Foto kurang jelas, mohon ulangi pengukuran.\"\n}",
+                                    "options": {
+                                        "raw": {
+                                            "language": "json"
+                                        }
+                                    }
+                                }
+                            },
+                            "code": 422,
+                            "status": "Unprocessable Content",
+                            "_postman_previewlanguage": "json",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"Tulis alasan penolakan.\",\n    \"errors\": {\n        \"review_note\": [\n            \"Tulis alasan penolakan.\"\n        ]\n    }\n}"
+                        }
+                    ],
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                                    "pm.test('Berstatus rejected', () => pm.expect(pm.response.json().data.status).to.eql('rejected'));"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Unduh lampiran",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/submission-attachments/{{attachment_id}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "submission-attachments",
+                                "{{attachment_id}}"
+                            ]
+                        },
+                        "description": "Mengunduh satu foto atau dokumen. Berkas hanya bisa dibuka pengguna yang punya akses ke proyeknya (pemilik atau anggota); yang lain mendapat 404. Alamat lengkapnya ada di `attachments[].url` pada setiap pengajuan. Kirim token yang sama di header `Authorization`, karena berkas tidak bisa dibuka tanpa login."
+                    },
+                    "response": []
+                }
+            ]
+        },
+        {
+            "name": "5. Ringkasan",
             "item": [
                 {
                     "name": "Ringkasan proyek",
@@ -937,7 +1701,7 @@
             ]
         },
         {
-            "name": "5. Selesai",
+            "name": "6. Selesai",
             "item": [
                 {
                     "name": "Logout",

@@ -18,6 +18,7 @@ class AccessControl
         'wbs.manage' => 'Struktur Pekerjaan dan Pengukuran Progres',
         'rencana.manage' => 'Perencanaan Progres Kurva S',
         'realisasi.manage' => 'Realisasi Progres Kurva S',
+        'realisasi.approve' => 'Persetujuan Realisasi Progres',
     ];
 
     /** Data Master permissions, which only the Administrator role holds. */
@@ -30,6 +31,7 @@ class AccessControl
         'wbs' => 'wbs.manage',
         'rencana' => 'rencana.manage',
         'input' => 'realisasi.manage',
+        'approval' => 'realisasi.approve',
         'baru' => 'proyek.manage',
     ];
 

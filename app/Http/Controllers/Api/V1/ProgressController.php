@@ -7,14 +7,18 @@ use App\Http\Requests\Api\StoreMeasurementRequest;
 use App\Http\Resources\Api\V1\PeriodDetailResource;
 use App\Http\Resources\Api\V1\PeriodResource;
 use App\Http\Resources\Api\V1\ProjectResource;
+use App\Http\Resources\Api\V1\SubmissionResource;
 use App\Support\ProgressEntry;
+use App\Support\RealizationSubmission;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Storage;
 use stdClass;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ProgressController extends Controller
 {
@@ -22,7 +26,7 @@ class ProgressController extends Controller
     {
         $this->ensureCanBrowse();
 
-        return ProjectResource::collection(ProgressEntry::projects($request->user())->orderBy('name')->get());
+        return ProjectResource::collection(ProgressEntry::accessibleProjects($request->user())->orderBy('name')->get());
     }
 
     public function periods(Request $request, int $project): AnonymousResourceCollection
@@ -42,17 +46,65 @@ class ProgressController extends Controller
         return $this->detail($project, $period);
     }
 
+    /** Submit one item's values with notes and attachments. They count in the reports once a reviewer approves them. */
     public function storeMeasurements(StoreMeasurementRequest $request, int $project, int $period): JsonResponse
     {
         $data = $request->validated();
-        ProgressEntry::withPeriod($request->user(), $project, $period, fn (stdClass $row) => ProgressEntry::saveMeasurements($row, $data));
+        $id = ProgressEntry::withPeriod($request->user(), $project, $period, fn (stdClass $row): int => RealizationSubmission::submit($row, $project, $request->user(), $data));
 
         $detail = $this->detail($project, $period);
 
         return response()->json(['data' => [
             'period' => Arr::except($detail->toArray($request), 'groups'),
             'item' => $detail->findItem($data['item']),
-        ]]);
+            'submission' => SubmissionResource::make(Arr::first(
+                RealizationSubmission::forPeriod($period, $this->attachmentUrl(...)),
+                fn (array $submission): bool => $submission['id'] === $id,
+            )),
+        ]], 201);
+    }
+
+    public function submissions(Request $request, int $project, int $period): AnonymousResourceCollection
+    {
+        $this->project($request, $project);
+        ProgressEntry::periods($project)->where('p.id', $period)->firstOrFail();
+        $submissions = RealizationSubmission::forPeriod($period, $this->attachmentUrl(...));
+        if ($request->filled('item')) {
+            $submissions = array_values(array_filter($submissions, fn (array $submission): bool => $submission['item'] === $request->string('item')->toString()));
+        }
+
+        return SubmissionResource::collection($submissions);
+    }
+
+    public function pendingSubmissions(Request $request): AnonymousResourceCollection
+    {
+        return SubmissionResource::collection(RealizationSubmission::pendingFor($request->user(), $this->attachmentUrl(...)));
+    }
+
+    public function approveSubmission(Request $request, int $project, int $submission): SubmissionResource
+    {
+        RealizationSubmission::approve($request->user(), $project, $submission);
+
+        return $this->submission($project, $submission);
+    }
+
+    public function rejectSubmission(Request $request, int $project, int $submission): SubmissionResource
+    {
+        $data = $request->validate(['review_note' => 'required|string|max:1000'], [
+            'review_note.required' => 'Tulis alasan penolakan.',
+            'review_note.max' => 'Alasan penolakan maksimal 1000 karakter.',
+        ]);
+        RealizationSubmission::reject($request->user(), $project, $submission, $data['review_note']);
+
+        return $this->submission($project, $submission);
+    }
+
+    public function showAttachment(Request $request, int $attachment): StreamedResponse
+    {
+        $file = RealizationSubmission::attachmentFor($request->user(), $attachment);
+        abort_unless(Storage::disk('local')->exists($file->path), 404);
+
+        return Storage::disk('local')->response($file->path, $file->original_name);
     }
 
     public function closePeriod(Request $request, int $project, int $period): PeriodDetailResource
@@ -82,10 +134,25 @@ class ProgressController extends Controller
         abort_unless(Gate::any(['realisasi.manage', 'ringkasan.view']), 403);
     }
 
-    /** Find one of the user's own projects, or answer 404. */
+    /** Find a project the user owns or belongs to, or answer 404. */
     private function project(Request $request, int $project): stdClass
     {
-        return ProgressEntry::projects($request->user())->where('id', $project)->firstOrFail();
+        return ProgressEntry::accessibleProjects($request->user())->where('id', $project)->firstOrFail();
+    }
+
+    private function attachmentUrl(stdClass $file): string
+    {
+        return route('api.v1.submissions.attachments.show', $file->id);
+    }
+
+    private function submission(int $project, int $submission): SubmissionResource
+    {
+        $row = RealizationSubmission::find($project, $submission);
+
+        return SubmissionResource::make(Arr::first(
+            RealizationSubmission::forPeriod($row->period_id, $this->attachmentUrl(...)),
+            fn (array $entry): bool => $entry['id'] === $row->id,
+        ));
     }
 
     /** Callers must have checked that the project belongs to the user. */

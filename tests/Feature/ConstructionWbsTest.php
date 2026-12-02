@@ -42,6 +42,7 @@ class ConstructionWbsTest extends TestCase
             'item' => $construction['items'][0]['id'],
             'values' => [$construction['stages'][0]['id'] => 50],
         ])->assertSessionHasNoErrors();
+        $this->approvePendingSubmissions();
 
         $this->saveEstimate($project, [
             $this->cost('1710', $groupCost),
