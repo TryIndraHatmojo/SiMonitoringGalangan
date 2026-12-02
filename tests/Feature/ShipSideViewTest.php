@@ -143,6 +143,8 @@ class ShipSideViewTest extends TestCase
                 ->where('blockAreas.'.$this->block(0), self::TRIANGLE)
                 ->where('blockStatus.'.$this->block(0).'.progress', 40)
                 ->where('blockStatus.'.$this->block(0).'.period_label', 'W1')
+                ->where('blockStatus.'.$this->block(0).'.stages.0.value', 40)
+                ->has('blocks.0.stages')
                 ->where('blockStatus.'.$this->block(1).'.progress', 0)
                 ->missing('project.side_view_path'));
         $this->get(route('dashboard', ['project' => $this->project, 'period' => $first]))

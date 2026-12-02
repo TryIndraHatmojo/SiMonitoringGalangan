@@ -189,7 +189,7 @@ class MonitoringController extends Controller
 
     /**
      * @param  list<array<string, mixed>>  $groups
-     * @return list<array{id: string, name: string, group: string}>
+     * @return list<array{id: string, name: string, group: string, stages: list<string>}>
      */
     private function constructionBlocks(array $groups): array
     {
@@ -199,7 +199,7 @@ class MonitoringController extends Controller
                 continue;
             }
             foreach ($group['items'] as $item) {
-                $blocks[] = ['id' => $item['id'], 'name' => $item['name'] ?? '', 'group' => $group['name'] ?? ''];
+                $blocks[] = ['id' => $item['id'], 'name' => $item['name'] ?? '', 'group' => $group['name'] ?? '', 'stages' => array_column($group['stages'], 'name')];
             }
         }
 
@@ -208,7 +208,7 @@ class MonitoringController extends Controller
 
     /**
      * @param  list<array<string, mixed>>  $groups
-     * @return array<string, array{progress: float, period_label: string}>
+     * @return array<string, array{progress: float, period_label: string, stages: list<array{name: string, weight: float, value: float|null}>}>
      */
     private function measuredBlocks(array $groups, string $periodLabel): array
     {
@@ -219,7 +219,15 @@ class MonitoringController extends Controller
             }
             foreach ($group['items'] as $item) {
                 if ($item['progress'] !== null) {
-                    $measured[$item['id']] = ['progress' => round($item['progress'], 4), 'period_label' => $periodLabel];
+                    $measured[$item['id']] = [
+                        'progress' => round($item['progress'], 4),
+                        'period_label' => $periodLabel,
+                        'stages' => array_map(fn (array $stage): array => [
+                            'name' => $stage['name'],
+                            'weight' => (float) ($stage['weight'] ?? 0),
+                            'value' => isset($item['values'][$stage['id']]) ? (float) $item['values'][$stage['id']] : null,
+                        ], $group['stages']),
+                    ];
                 }
             }
         }
