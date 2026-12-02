@@ -15,7 +15,7 @@ class ProjectController extends Controller
     public function index(Request $request): Response
     {
         return Inertia::render('projects/index', [
-            'rows' => $this->owned($request)->orderBy('name')->get(['id', 'code', 'name', 'yard', 'start', 'end']),
+            'rows' => $this->owned($request)->orderBy('name')->get(['id', 'code', 'name', 'owner', 'yard', 'start', 'end']),
         ]);
     }
 

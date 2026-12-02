@@ -27,6 +27,7 @@ export default function Projects({ rows }: { rows: Omit<Ship, 'is_demo'>[] }) {
                         <thead>
                             <tr>
                                 <th>Nama kapal</th>
+                                <th>Owner</th>
                                 <th>Kode</th>
                                 <th>Galangan</th>
                                 <th>Mulai</th>
@@ -38,6 +39,7 @@ export default function Projects({ rows }: { rows: Omit<Ship, 'is_demo'>[] }) {
                             {rows.map((project) => (
                                 <tr key={project.id}>
                                     <td>{project.name}</td>
+                                    <td>{project.owner ?? '-'}</td>
                                     <td>{project.code}</td>
                                     <td>{project.yard}</td>
                                     <td>{project.start}</td>

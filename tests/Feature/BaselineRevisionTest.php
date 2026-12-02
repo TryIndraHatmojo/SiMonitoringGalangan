@@ -25,7 +25,7 @@ class BaselineRevisionTest extends TestCase
         parent::setUp();
         $this->actingAs(User::factory()->create());
         $this->post(route('projects.store'), [
-            'code' => 'TUG-1', 'name' => 'Tug', 'yard' => 'Galangan',
+            'code' => 'TUG-1', 'name' => 'Tug', 'owner' => 'PT Owner', 'yard' => 'Galangan',
             'start' => '2026-01-01', 'end' => '2026-12-31',
         ])->assertSessionHasNoErrors();
         $this->project = DB::table('projects')->value('id');

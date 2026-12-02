@@ -18,6 +18,7 @@ class ProjectResource extends JsonResource
             'id' => (int) $this->resource->id,
             'code' => $this->resource->code,
             'name' => $this->resource->name,
+            'owner' => $this->resource->owner,
             'yard' => $this->resource->yard,
             'start' => $this->resource->start,
             'end' => $this->resource->end,

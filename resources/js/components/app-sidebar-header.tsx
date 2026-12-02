@@ -46,9 +46,9 @@ export function AppSidebarHeader({
                                     ),
                                 )
                             }
-                            options={projects.map(({ id, name }) => ({
+                            options={projects.map(({ id, name, owner }) => ({
                                 value: String(id),
-                                label: name,
+                                label: owner ? `${name} (${owner})` : name,
                             }))}
                         />
                     </div>

@@ -131,7 +131,7 @@ class EngineeringEstimateTest extends TestCase
     {
         $this->actingAs(User::factory()->create());
         $this->post(route('projects.store'), [
-            'code' => 'EE-TUG', 'name' => 'Kapal Tunda', 'yard' => 'Galangan',
+            'code' => 'EE-TUG', 'name' => 'Kapal Tunda', 'owner' => 'PT Owner', 'yard' => 'Galangan',
             'start' => '2026-01-01', 'end' => '2026-12-31',
         ])->assertSessionHasNoErrors();
         $project = DB::table('projects')->value('id');

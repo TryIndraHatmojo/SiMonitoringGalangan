@@ -39,7 +39,7 @@ class MonitoringTest extends TestCase
 
     private function vessel(string $code, ?int $source = null): int
     {
-        $this->post(route('projects.store'), ['code' => $code, 'name' => $code, 'yard' => 'Galangan', 'start' => '2026-01-01', 'end' => '2026-12-31', 'source' => $source])->assertSessionHasNoErrors();
+        $this->post(route('projects.store'), ['code' => $code, 'name' => $code, 'owner' => 'Owner', 'yard' => 'Galangan', 'start' => '2026-01-01', 'end' => '2026-12-31', 'source' => $source])->assertSessionHasNoErrors();
 
         return DB::table('projects')->where('code', $code)->value('id');
     }
@@ -70,10 +70,11 @@ class MonitoringTest extends TestCase
             ->where('project.code', 'Tug')
             ->where('project.name', 'Tug')
             ->where('project.yard', 'Galangan')
+            ->where('project.owner', 'Owner')
             ->where('project.start', '2026-01-01')
             ->where('project.end', '2026-12-31'));
 
-        $identity = ['code' => 'Tug-02', 'name' => 'Kapal Tunda', 'yard' => 'Galangan Baru', 'start' => '2026-02-01', 'end' => '2026-02-01'];
+        $identity = ['code' => 'Tug-02', 'name' => 'Kapal Tunda', 'owner' => 'PT Owner', 'yard' => 'Galangan Baru', 'start' => '2026-02-01', 'end' => '2026-02-01'];
         $summary = route('workspace', ['section' => 'ringkasan', 'project' => $project]);
         $this->from(route('projects.edit', $project))
             ->patch(route('projects.updateIdentity', $project), $identity + ['user_id' => User::factory()->create()->id, 'is_demo' => false, 'draft' => '[]'])
@@ -102,7 +103,7 @@ class MonitoringTest extends TestCase
         $this->vessel('Ferry');
         $edit = route('projects.edit', $project);
         $update = route('projects.updateIdentity', $project);
-        $identity = ['code' => 'Tug', 'name' => 'Kapal Tunda', 'yard' => 'Galangan', 'start' => '2026-01-01', 'end' => '2026-12-31'];
+        $identity = ['code' => 'Tug', 'name' => 'Kapal Tunda', 'owner' => 'PT Owner', 'yard' => 'Galangan', 'start' => '2026-01-01', 'end' => '2026-12-31'];
 
         $this->from($edit)->patch($update, array_replace($identity, ['code' => 'Ferry', 'end' => '2025-12-31']))
             ->assertRedirect($edit)
@@ -175,7 +176,7 @@ class MonitoringTest extends TestCase
         $this->get($summary)->assertNotFound();
         $this->put($structure, ['groups' => []])->assertNotFound();
         $this->patch($url, ['target' => 1])->assertNotFound();
-        $this->post(route('projects.store'), ['code' => 'X', 'name' => 'X', 'yard' => 'X', 'start' => $week['start'], 'end' => $week['end'], 'source' => $a])->assertNotFound();
+        $this->post(route('projects.store'), ['code' => 'X', 'name' => 'X', 'owner' => 'X', 'yard' => 'X', 'start' => $week['start'], 'end' => $week['end'], 'source' => $a])->assertNotFound();
     }
 
     public function test_period_labels_are_editable_and_fall_back_to_the_end_date_in_chart_history(): void

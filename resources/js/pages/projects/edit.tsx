@@ -10,6 +10,7 @@ import type { Ship } from '@/types/monitoring';
 const identityFields = [
     { name: 'code', label: 'Kode pembangunan', type: 'text', maxLength: 100 },
     { name: 'name', label: 'Nama kapal', type: 'text', maxLength: 255 },
+    { name: 'owner', label: 'Nama owner', type: 'text', maxLength: 255 },
     { name: 'yard', label: 'Galangan', type: 'text', maxLength: 255 },
     { name: 'start', label: 'Mulai pembangunan', type: 'date' },
     { name: 'end', label: 'Selesai pembangunan', type: 'date' },
@@ -54,7 +55,7 @@ export default function EditProject({
                                                 id={name}
                                                 name={name}
                                                 type={type}
-                                                defaultValue={project[name]}
+                                                defaultValue={project[name] ?? ''}
                                                 maxLength={
                                                     'maxLength' in field
                                                         ? field.maxLength

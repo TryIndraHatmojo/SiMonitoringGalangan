@@ -29,6 +29,7 @@ export type Ship = {
     id: number;
     name: string;
     code: string;
+    owner: string | null;
     yard: string;
     is_demo: boolean;
     start: string;
@@ -147,7 +148,7 @@ export type Monitoring = {
     blocks: MapBlock[];
     blockAreas: BlockAreas;
     blockStatus: BlockProgress;
-    projects: Pick<Ship, "name" | "id">[];
+    projects: Pick<Ship, "name" | "id" | "owner">[];
     project: Ship | null;
     draft: Group[];
     estimate: EstimateDraft | null;

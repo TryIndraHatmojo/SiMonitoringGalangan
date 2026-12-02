@@ -36,6 +36,7 @@ function ProjectForm({ projects }: Pick<Monitoring, 'projects'>) {
                 {[
                     ['code', 'Kode pembangunan', 'Mis. ASD-TUG-002'],
                     ['name', 'Nama kapal', 'Mis. ASD Harbour Tug 2 x 1800 HP'],
+                    ['owner', 'Nama owner', 'Masukkan nama owner'],
                     ['yard', 'Galangan', 'Masukkan nama galangan'],
                 ].map(([name, label, placeholder]) => (
                     <label key={name}>
@@ -329,6 +330,8 @@ export default function Dashboard(props: Monitoring) {
                         <div className="flex flex-wrap items-start justify-between gap-3">
                             <p>
                                 Nama proyek: {project.name}
+                                <br />
+                                Owner: {project.owner ?? '-'}
                                 <br />
                                 Kode: {project.code}
                                 <br />

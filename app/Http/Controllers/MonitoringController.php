@@ -49,7 +49,7 @@ class MonitoringController extends Controller
 
             return $this->redirectToFirstAllowedPage($request);
         }
-        $projects = $this->owned($request)->orderBy('name')->get(['id', 'name']);
+        $projects = $this->owned($request)->orderBy('name')->get(['id', 'name', 'owner']);
         $project = $request->filled('project') ? $this->owned($request)->where('id', $request->integer('project'))->firstOrFail() : $this->owned($request)->first();
         $sideView = null;
         if ($project) {
@@ -327,8 +327,8 @@ class MonitoringController extends Controller
     public function edit(Request $request, int $project): Response
     {
         return Inertia::render('projects/edit', [
-            'project' => $this->owned($request)->where('id', $project)->firstOrFail(['id', 'code', 'name', 'yard', 'start', 'end']),
-            'projects' => $this->owned($request)->orderBy('name')->get(['id', 'name']),
+            'project' => $this->owned($request)->where('id', $project)->firstOrFail(['id', 'code', 'name', 'owner', 'yard', 'start', 'end']),
+            'projects' => $this->owned($request)->orderBy('name')->get(['id', 'name', 'owner']),
             'section' => 'ringkasan',
         ]);
     }
@@ -367,6 +367,7 @@ class MonitoringController extends Controller
         return [
             'code' => ['required', 'string', 'max:100', $uniqueCode],
             'name' => ['required', 'string', 'max:255'],
+            'owner' => ['required', 'string', 'max:255'],
             'yard' => ['required', 'string', 'max:255'],
             'start' => ['required', 'date_format:Y-m-d'],
             'end' => ['required', 'date_format:Y-m-d', 'after_or_equal:start'],

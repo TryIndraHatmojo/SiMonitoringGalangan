@@ -363,7 +363,7 @@ class FormBuilderImportTest extends TestCase
         $this->actingAs($owner ?? User::factory()->create());
         $code = (string) Str::uuid();
         $this->post(route('projects.store'), [
-            'code' => $code, 'name' => 'Kapal Tunda', 'yard' => 'Galangan', 'start' => '2026-01-01', 'end' => '2026-12-31',
+            'code' => $code, 'name' => 'Kapal Tunda', 'owner' => 'PT Owner', 'yard' => 'Galangan', 'start' => '2026-01-01', 'end' => '2026-12-31',
         ])->assertSessionHasNoErrors();
 
         return DB::table('projects')->where('code', $code)->value('id');

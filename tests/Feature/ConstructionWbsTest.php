@@ -158,7 +158,7 @@ class ConstructionWbsTest extends TestCase
     {
         $this->actingAs(User::factory()->create());
         $this->post(route('projects.store'), [
-            'code' => 'FERRY-1500', 'name' => 'Ferry 1500 GT', 'yard' => 'Galangan',
+            'code' => 'FERRY-1500', 'name' => 'Ferry 1500 GT', 'owner' => 'PT Owner', 'yard' => 'Galangan',
             'start' => '2026-01-01', 'end' => '2026-12-31',
         ])->assertSessionHasNoErrors();
 
