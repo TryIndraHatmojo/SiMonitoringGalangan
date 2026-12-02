@@ -1,7 +1,7 @@
-import { Link } from "@inertiajs/react";
-import { useState } from "react";
-import { useCan } from "@/hooks/use-can";
-import { workspace } from "@/routes";
+import { Link } from '@inertiajs/react';
+import { useState } from 'react';
+import { useCan } from '@/hooks/use-can';
+import { workspace } from '@/routes';
 import {
     blockStatuses,
     blockStatusOf,
@@ -10,7 +10,7 @@ import {
     type BlockProgress,
     type MapBlock,
     type SideView,
-} from "@/types/monitoring";
+} from '@/types/monitoring';
 
 function summarizeStages(blocks: MapBlock[], status: BlockProgress) {
     const rows = new Map<
@@ -69,7 +69,7 @@ export function ShipSideView({
     areas: BlockAreas;
     status: BlockProgress;
 }) {
-    const [selectedId, select] = useState("");
+    const [selectedId, select] = useState('');
     const can = useCan();
     const mapped = blocks.filter((block) => areas[block.id]);
     const selected = mapped.find((block) => block.id === selectedId);
@@ -84,13 +84,13 @@ export function ShipSideView({
             {!sideView || !mapped.length ? (
                 <p>
                     {sideView
-                        ? "Belum ada area blok yang dipetakan. "
-                        : "Belum ada gambar side view. "}
-                    {can("form-builder.manage") && (
+                        ? 'Belum ada area blok yang dipetakan. '
+                        : 'Belum ada gambar side view. '}
+                    {can('form-builder.manage') && (
                         <Link
                             className="font-medium text-primary underline"
-                            href={workspace("builder", {
-                                query: { project, tab: "peta" },
+                            href={workspace('builder', {
+                                query: { project, tab: 'peta' },
                             })}
                         >
                             Buka Pemetaan blok kapal
@@ -124,7 +124,7 @@ export function ShipSideView({
                                                 ([x, y]) =>
                                                     `${x * sideView.width},${y * sideView.height}`,
                                             )
-                                            .join(" ")}
+                                            .join(' ')}
                                         className={`cursor-pointer outline-none hover:brightness-90 focus-visible:stroke-blue-600 ${shape}`}
                                         strokeWidth={
                                             block.id === selectedId ? 4 : 1.5
@@ -137,8 +137,8 @@ export function ShipSideView({
                                         onClick={() => select(block.id)}
                                         onKeyDown={(event) => {
                                             if (
-                                                event.key === "Enter" ||
-                                                event.key === " "
+                                                event.key === 'Enter' ||
+                                                event.key === ' '
                                             ) {
                                                 event.preventDefault();
                                                 select(block.id);
@@ -184,7 +184,7 @@ export function ShipSideView({
                                         {percent(status[selected.id]?.progress)}
                                         {status[selected.id] && (
                                             <span className="block font-normal text-muted-foreground">
-                                                Periode{" "}
+                                                Periode{' '}
                                                 {
                                                     status[selected.id]
                                                         .period_label
@@ -225,7 +225,7 @@ export function ShipSideView({
                                                         </td>
                                                         <td>
                                                             {stage.value == null
-                                                                ? "-"
+                                                                ? '-'
                                                                 : percent(
                                                                       stage.value,
                                                                   )}
@@ -261,7 +261,7 @@ export function ShipSideView({
                                                 (block) =>
                                                     statusOf(block) === key,
                                             ).length
-                                        }{" "}
+                                        }{' '}
                                         blok)
                                     </strong>
                                     <span className="block text-muted-foreground">

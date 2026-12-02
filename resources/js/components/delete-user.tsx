@@ -44,9 +44,7 @@ export default function DeleteUser() {
                         </Button>
                     </DialogTrigger>
                     <DialogContent>
-                        <DialogTitle>
-                            Hapus akun Anda?
-                        </DialogTitle>
+                        <DialogTitle>Hapus akun Anda?</DialogTitle>
                         <DialogDescription>
                             Akun dan seluruh datanya akan dihapus permanen.
                             Masukkan kata sandi untuk mengonfirmasi.

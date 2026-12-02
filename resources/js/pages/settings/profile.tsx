@@ -89,7 +89,8 @@ export default function Profile({
                                 auth.user.email_verified_at === null && (
                                     <div>
                                         <p className="-mt-4 text-sm text-muted-foreground">
-                                            Alamat email Anda belum diverifikasi.{' '}
+                                            Alamat email Anda belum
+                                            diverifikasi.{' '}
                                             <Link
                                                 href={send()}
                                                 as="button"

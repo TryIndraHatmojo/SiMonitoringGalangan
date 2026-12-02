@@ -79,7 +79,9 @@ export default function TwoFactorChallenge() {
                                         <InputOTP
                                             name="code"
                                             maxLength={OTP_MAX_LENGTH}
-                                            placeholder={'·'.repeat(OTP_MAX_LENGTH)}
+                                            placeholder={'·'.repeat(
+                                                OTP_MAX_LENGTH,
+                                            )}
                                             aria-label="Kode autentikasi 6 digit"
                                             value={code}
                                             onChange={(value) => setCode(value)}
