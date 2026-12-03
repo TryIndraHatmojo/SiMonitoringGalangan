@@ -458,10 +458,16 @@ export default function Dashboard(props: Monitoring) {
                                                     )
                                                 }
                                                 options={history.map(
-                                                    ({ id, start, end }) => ({
-                                                        value: String(id),
-                                                        label: `${start} s.d. ${end}`,
-                                                    }),
+                                                    ({ id, start, end, label }) => {
+                                                        const range = `${start} s.d. ${end}`;
+
+                                                        return {
+                                                            value: String(id),
+                                                            label: label
+                                                                ? `${label} (${range})`
+                                                                : range,
+                                                        };
+                                                    },
                                                 )}
                                             />
                                         </div>
