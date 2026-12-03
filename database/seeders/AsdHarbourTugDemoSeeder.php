@@ -15,7 +15,7 @@ class AsdHarbourTugDemoSeeder extends Seeder
     {
         $ownerEmail ??= config('monitoring.demo_owner_email');
         if (! $ownerEmail) {
-            throw new RuntimeException('Isi DOKPANTAU_DEMO_OWNER_EMAIL di file .env dengan email akun Monitoring Galangan yang sudah terdaftar.');
+            throw new RuntimeException('Isi DOKPANTAU_DEMO_OWNER_EMAIL di file .env dengan email akun SigmaPro yang sudah terdaftar.');
         }
 
         $fixture = json_decode(File::get(__DIR__.'/asd-harbour-tug.json'), true, flags: JSON_THROW_ON_ERROR);
@@ -40,7 +40,7 @@ class AsdHarbourTugDemoSeeder extends Seeder
         DB::transaction(function () use ($ownerEmail, $fixture, $project, $estimate, $published): void {
             $owner = User::query()->where('email', $ownerEmail)->lockForUpdate()->first();
             if (! $owner) {
-                throw new RuntimeException('Akun pemilik demo belum terdaftar di Monitoring Galangan.');
+                throw new RuntimeException('Akun pemilik demo belum terdaftar di SigmaPro.');
             }
 
             $existing = DB::table('projects')->where('user_id', $owner->id)->where('code', $project['code'])->lockForUpdate()->first();

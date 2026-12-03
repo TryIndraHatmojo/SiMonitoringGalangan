@@ -9,7 +9,7 @@ export default function GalanganBrand() {
                 <Ship className="size-6" />
             </span>
             <span>
-                Monitoring<span className="brand-accent">Galangan</span>
+                Sigma<span className="brand-accent">Pro</span>
             </span>
         </Link>
     );
