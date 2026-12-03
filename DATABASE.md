@@ -137,24 +137,9 @@ Alur pembuatan dan pembaruan data biasa ada di [MonitoringController](app/Http/C
 | `created_at`                | `TIMESTAMP NULL`    | Waktu akun dibuat.                                                                         |
 | `updated_at`                | `TIMESTAMP NULL`    | Waktu data akun terakhir diperbarui.                                                       |
 
-**Relasi.** ID akun dipakai untuk menentukan pemilik proyek dan passkey, serta mengaitkan sesi yang sudah login. Email dipakai untuk mencocokkan permintaan reset kata sandi.
+**Relasi.** ID akun dipakai untuk menentukan pemilik proyek, serta mengaitkan sesi yang sudah login. Email dipakai untuk mencocokkan permintaan reset kata sandi.
 
 **Catatan akun demo.** [UserSeeder](database/seeders/UserSeeder.php) menyiapkan `name`, `email`, `password` (disimpan sebagai hash), dan `email_verified_at` untuk akun demo di lingkungan lokal dan pengujian. Pada pendaftaran biasa, pengguna mengisi nama, email, dan kata sandi, lalu sistem mencatat waktu verifikasi email setelah dikonfirmasi. ID dan waktu pembuatan atau perubahan akun dihasilkan otomatis. Kolom **Ingat saya** dan autentikasi dua faktor diisi oleh sistem saat fitur terkait digunakan. Tabel autentikasi dan tabel pendukung lainnya diisi oleh Laravel sesuai penggunaan fitur.
-
-### `passkeys`
-
-| Kolom           | Tipe data         | Kegunaan                                                                     |
-| --------------- | ----------------- | ---------------------------------------------------------------------------- |
-| `id`            | `BIGINT UNSIGNED` | ID unik catatan passkey di database.                                         |
-| `user_id`       | `BIGINT UNSIGNED` | ID akun pemilik passkey.                                                     |
-| `name`          | `VARCHAR(255)`    | Nama passkey yang tampil di pengaturan akun.                                 |
-| `credential_id` | `VARCHAR(255)`    | ID kredensial unik untuk menemukan passkey saat digunakan.                   |
-| `credential`    | `JSON`            | Data kredensial dalam JSON, termasuk kunci publik untuk memverifikasi login. |
-| `last_used_at`  | `TIMESTAMP NULL`  | Waktu passkey terakhir digunakan.                                            |
-| `created_at`    | `TIMESTAMP NULL`  | Waktu passkey didaftarkan.                                                   |
-| `updated_at`    | `TIMESTAMP NULL`  | Waktu catatan passkey terakhir diperbarui.                                   |
-
-**Relasi.** `passkeys.user_id` merujuk ke `users.id` untuk menentukan akun saat login dengan passkey. Satu akun bisa memiliki beberapa passkey. Passkey ikut terhapus saat akunnya dihapus.
 
 ### `password_reset_tokens`
 
