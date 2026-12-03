@@ -330,7 +330,7 @@ export function FormBuilderWorkspace({
                         hasEstimate &&
                         projectWeight === null
                             ? 'dihitung setelah draft disimpan'
-                            : percent(projectWeight, '%', 6)}
+                            : percent(projectWeight)}
                     </strong>
                     <p aria-live="polite">
                         {pendingArea

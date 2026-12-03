@@ -203,8 +203,8 @@ function WorkDetail({
                     {group.name}
                 </small>
                 <h2>{item.name}</h2>
-                <p>Bobot dalam kelompok {percent(item.group_weight, '%', 6)}</p>
-                <p>Bobot dalam proyek {percent(item.weight, '%', 6)}</p>
+                <p>Bobot dalam kelompok {percent(item.group_weight)}</p>
+                <p>Bobot dalam proyek {percent(item.weight)}</p>
                 {item.cancelled && (
                     <p>
                         {construction ? 'Blok' : 'Item'} ini dibatalkan pada
@@ -623,8 +623,6 @@ export default function Dashboard(props: Monitoring) {
                                                                     <td>
                                                                         {percent(
                                                                             g.weight,
-                                                                            '%',
-                                                                            6,
                                                                         )}
                                                                     </td>
                                                                     <td>

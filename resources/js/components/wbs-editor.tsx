@@ -38,12 +38,8 @@ function amount(value: Weight | undefined) {
     return Number.isFinite(numeric) ? numeric : null;
 }
 
-function workWeight(value: Weight | undefined) {
-    return percent(value, '%', 6);
-}
-
 function tonnage(value: number) {
-    return value.toLocaleString('id-ID', { maximumFractionDigits: 6 }) + ' ton';
+    return value.toLocaleString('id-ID', { maximumFractionDigits: 2 }) + ' ton';
 }
 
 export function requestWeight(value: Weight | undefined) {
@@ -327,7 +323,7 @@ export function WbsEditor({
                                 <p>
                                     Bobot proyek kelompok{' '}
                                     <strong>
-                                        {workWeight(selectedGroupWeight)}
+                                        {percent(selectedGroupWeight)}
                                     </strong>
                                 </p>
                             )}
@@ -483,9 +479,7 @@ export function WbsEditor({
                                                             Bobot dalam kelompok
                                                         </dt>
                                                         <dd>
-                                                            {workWeight(
-                                                                inGroup,
-                                                            )}
+                                                            {percent(inGroup)}
                                                         </dd>
                                                     </div>
                                                     {(construction ||
@@ -496,7 +490,7 @@ export function WbsEditor({
                                                                 proyek
                                                             </dt>
                                                             <dd>
-                                                                {workWeight(
+                                                                {percent(
                                                                     inProject,
                                                                 )}
                                                             </dd>
@@ -574,7 +568,7 @@ export function WbsEditor({
                                     <p>
                                         Total bobot tahap{' '}
                                         <strong>
-                                            {workWeight(
+                                            {percent(
                                                 group.stages.reduce(
                                                     (sum, stage) =>
                                                         sum +

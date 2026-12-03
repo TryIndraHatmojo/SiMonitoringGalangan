@@ -235,11 +235,11 @@ export function money(
     return (currency === 'IDR' ? 'Rp' : 'US$') + formatted + ',' + fraction;
 }
 
-export function percent(value: Weight | undefined, unit = '%', precision = 2) {
+export function percent(value: Weight | undefined, unit = '%') {
     return value == null
         ? 'Belum ada data'
         : Number(value).toLocaleString('id-ID', {
               minimumFractionDigits: 2,
-              maximumFractionDigits: precision,
+              maximumFractionDigits: 2,
           }) + unit;
 }

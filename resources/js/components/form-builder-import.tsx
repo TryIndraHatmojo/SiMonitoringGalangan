@@ -206,7 +206,7 @@ export function FormBuilderImport({
 function PreviewSummary({ preview }: { preview: ImportPreview }) {
     const rate = preview.exchange_rate_idr_per_usd;
     const rateDisplay = rate
-        ? new Intl.NumberFormat('id-ID', { maximumFractionDigits: 6 }).format(
+        ? new Intl.NumberFormat('id-ID', { maximumFractionDigits: 2 }).format(
               Number(rate),
           )
         : null;
