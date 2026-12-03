@@ -167,7 +167,8 @@ export type Submission = {
     period_id: number;
     item: string;
     status: SubmissionStatus;
-    values: Record<string, Weight>;
+    stage: string;
+    value: Weight;
     notes: string | null;
     submitted_by: number | null;
     submitted_by_name: string | null;
@@ -182,7 +183,7 @@ export type PendingSubmission = Submission & {
     project_name: string;
     period_label: string;
     item_name: string;
-    stages: Record<string, string>;
+    stage_name: string;
 };
 
 export type Monitoring = {

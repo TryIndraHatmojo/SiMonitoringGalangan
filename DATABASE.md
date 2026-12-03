@@ -64,14 +64,15 @@ Tipe data mengikuti definisi migrasi Laravel. Bentuk penyimpanan seperti UUID da
 
 ### `measurement_submissions`
 
-Satu baris adalah satu pengajuan realisasi: nilai semua tahap satu item pada satu periode, dengan catatan dan siapa yang mengajukannya. Nilai masuk ke `measurements` ketika pengajuan disetujui.
+Satu baris adalah satu pengajuan realisasi: nilai satu tahap dari satu item pada satu periode, dengan catatan dan siapa yang mengajukannya. Nilai masuk ke `measurements` ketika pengajuan disetujui.
 
 | Kolom                      | Tipe data                 | Kegunaan                                                                                              |
 | -------------------------- | ------------------------- | ----------------------------------------------------------------------------------------------------- |
 | `id`                       | `BIGINT UNSIGNED`         | ID pengajuan.                                                                                         |
 | `period_id`                | `BIGINT UNSIGNED`         | Periode laporan tujuan pengajuan.                                                                     |
 | `item`                     | `UUID`                    | UUID item pekerjaan dalam JSON baseline.                                                              |
-| `values`                   | `JSON`                    | Peta `stage_id` ke persen. `null` berarti pengukuran tahap itu dihapus saat disetujui.                |
+| `stage`                    | `UUID`                    | UUID tahap pengukuran dalam JSON baseline.                                                            |
+| `value`                    | `DECIMAL(7,4) NULL`       | Persen tahap. `null` berarti pengukuran tahap itu dihapus saat disetujui.                             |
 | `notes`                    | `TEXT NULL`               | Catatan penginput, maksimal 2000 karakter.                                                            |
 | `status`                   | `VARCHAR(16)`             | `pending`, `approved`, atau `rejected`.                                                               |
 | `submitted_by`             | `BIGINT UNSIGNED NULL`    | Akun yang mengajukan. Menjadi `NULL` jika akunnya dihapus.                                            |

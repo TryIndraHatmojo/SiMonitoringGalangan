@@ -46,8 +46,8 @@ class ProgressController extends Controller
         return $this->detail($project, $period);
     }
 
-    /** Submit one item's values with notes and attachments. They count in the reports once a reviewer approves them. */
-    public function storeMeasurements(StoreMeasurementRequest $request, int $project, int $period): JsonResponse
+    /** Submit one stage's value with notes and attachments. It counts in the reports once a reviewer approves it. */
+    public function storeSubmission(StoreMeasurementRequest $request, int $project, int $period): JsonResponse
     {
         $data = $request->validated();
         $id = ProgressEntry::withPeriod($request->user(), $project, $period, fn (stdClass $row): int => RealizationSubmission::submit($row, $project, $request->user(), $data));
@@ -69,8 +69,10 @@ class ProgressController extends Controller
         $this->project($request, $project);
         ProgressEntry::periods($project)->where('p.id', $period)->firstOrFail();
         $submissions = RealizationSubmission::forPeriod($period, $this->attachmentUrl(...));
-        if ($request->filled('item')) {
-            $submissions = array_values(array_filter($submissions, fn (array $submission): bool => $submission['item'] === $request->string('item')->toString()));
+        foreach (['item', 'stage'] as $filter) {
+            if ($request->filled($filter)) {
+                $submissions = array_values(array_filter($submissions, fn (array $submission): bool => $submission[$filter] === $request->string($filter)->toString()));
+            }
         }
 
         return SubmissionResource::collection($submissions);
@@ -164,6 +166,6 @@ class ProgressController extends Controller
         $report = $reports[$row->id];
         $report['groups'] = ProgressEntry::withPrevious($report['groups'], ProgressEntry::previousValues($project, $row));
 
-        return new PeriodDetailResource($row, $report);
+        return new PeriodDetailResource($row, $report, RealizationSubmission::latestByStage($period, $this->attachmentUrl(...)));
     }
 }

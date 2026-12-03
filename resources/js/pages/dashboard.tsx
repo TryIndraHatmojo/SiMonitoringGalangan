@@ -1,12 +1,17 @@
 import { Form, Head, Link, router, usePage } from '@inertiajs/react';
-import { useId, useState } from 'react';
+import { useState } from 'react';
 import { FormBuilderWorkspace } from '@/components/form-builder-workspace';
 import { ShipSideView } from '@/components/ship-side-view';
 import { Button } from '@/components/ui/button';
 import { Combobox } from '@/components/ui/combobox';
 import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
-import { ApprovalQueue, SubmissionList } from '@/components/submission-list';
+import { StageRealizationDialog } from '@/components/stage-realization-dialog';
+import {
+    ApprovalQueue,
+    StatusBadge,
+    SubmissionList,
+    formatDateTime,
+} from '@/components/submission-list';
 import { History } from '@/components/progress-history';
 import {
     DateField,
@@ -84,6 +89,40 @@ function ProjectForm({ projects }: Pick<Monitoring, 'projects'>) {
         </section>
     );
 }
+/** The newest submission of one stage, including its note and how many files came with it. */
+function LatestSubmission({ submission }: { submission?: Submission }) {
+    if (!submission) {
+        return <span>Belum ada</span>;
+    }
+
+    const photos = submission.attachments.filter(
+        (file) => file.kind === 'photo',
+    ).length;
+    const documents = submission.attachments.length - photos;
+
+    return (
+        <div className="grid min-w-0 justify-items-end gap-1">
+            <StatusBadge status={submission.status} />
+            <span>
+                {submission.value === null
+                    ? 'Dikosongkan'
+                    : percent(submission.value)}
+            </span>
+            <span className="text-xs text-muted-foreground">
+                {submission.submitted_by_name ?? 'Pengguna dihapus'} ·{' '}
+                {formatDateTime(submission.submitted_at)}
+            </span>
+            {submission.notes && (
+                <span className="line-clamp-2 max-w-56 text-xs break-words">
+                    {submission.notes}
+                </span>
+            )}
+            <span className="text-xs text-muted-foreground">
+                {photos} foto, {documents} dokumen
+            </span>
+        </div>
+    );
+}
 function WorkDetail({
     groups,
     project,
@@ -97,7 +136,6 @@ function WorkDetail({
     editing: boolean;
     submissions: Submission[];
 }) {
-    const realizationHintId = useId();
     const { auth } = usePage().props;
     const [gid, setGroup] = useState(
         new URLSearchParams(
@@ -105,10 +143,6 @@ function WorkDetail({
         ).get('group') ?? '',
     );
     const [iid, setItem] = useState('');
-    const [preview, setPreview] = useState<{
-        item: string;
-        progress: number | null;
-    } | null>(null);
     const group = groups.find((g) => g.id === gid) ?? groups[0];
     const item = group?.items.find((i) => i.id === iid) ?? group?.items[0];
     const construction = group?.type === 'construction';
@@ -121,11 +155,6 @@ function WorkDetail({
         );
     const itemSubmissions = submissions.filter(
         (submission) => submission.item === item.id,
-    );
-    const ownPending = itemSubmissions.find(
-        (submission) =>
-            submission.status === 'pending' &&
-            submission.submitted_by === auth.user.id,
     );
     const stageNames = Object.fromEntries(
         group.stages.map((stage) => [stage.id, stage.name]),
@@ -144,7 +173,6 @@ function WorkDetail({
                             onValueChange={(value) => {
                                 setGroup(value);
                                 setItem('');
-                                setPreview(null);
                             }}
                             options={groups.map((group) => ({
                                 value: group.id,
@@ -158,10 +186,7 @@ function WorkDetail({
                             id="work-item"
                             label={itemLabel}
                             value={item.id}
-                            onValueChange={(value) => {
-                                setItem(value);
-                                setPreview(null);
-                            }}
+                            onValueChange={setItem}
                             options={group.items.map((item) => ({
                                 value: item.id,
                                 label: item.cancelled
@@ -187,202 +212,93 @@ function WorkDetail({
                         bisa diubah.
                     </p>
                 )}
-                {canEdit && (
-                    <p id={realizationHintId}>
-                        Isi 0 jika hasil pengukuran nol. Biarkan kosong jika
-                        tahap belum diukur.
-                    </p>
-                )}
-                <form
-                    key={`${item.id}-${ownPending?.id ?? 0}-${ownPending?.submitted_at ?? ''}`}
-                    onInput={(event) => {
-                        const values = new FormData(event.currentTarget);
-                        let progress: number | null = null;
-                        for (const stage of group.stages) {
-                            const raw = values.get(stage.id);
-                            if (typeof raw === 'string' && raw !== '') {
-                                progress =
-                                    (progress ?? 0) +
-                                    (Number(stage.weight) * Number(raw)) / 100;
-                            }
-                        }
-                        setPreview({ item: item.id, progress });
-                    }}
-                    onSubmit={(e) => {
-                        e.preventDefault();
-                        if (period) {
-                            const entries = new FormData(e.currentTarget);
-                            router.patch(
-                                update.url([project, period.id]),
-                                {
-                                    item: item.id,
-                                    values: Object.fromEntries(
-                                        group.stages.map((stage) => {
-                                            const value = entries.get(stage.id);
-                                            return [
-                                                stage.id,
-                                                typeof value === 'string'
-                                                    ? value
-                                                    : '',
-                                            ];
-                                        }),
-                                    ),
-                                    notes: entries.get('notes') ?? '',
-                                    photos: files(entries, 'photos'),
-                                    documents: files(entries, 'documents'),
-                                },
-                                {
-                                    preserveScroll: true,
-                                    onSuccess: () => setPreview(null),
-                                },
+                <table className="max-sm:block max-sm:[&_tbody]:block max-sm:[&_td]:flex max-sm:[&_td]:justify-between max-sm:[&_td]:gap-3 max-sm:[&_td]:border-0 max-sm:[&_td]:px-0 max-sm:[&_td]:py-1 max-sm:[&_td]:text-right max-sm:[&_td]:before:text-left max-sm:[&_td]:before:text-muted-foreground max-sm:[&_td]:before:content-[attr(data-label)] max-sm:[&_thead]:sr-only max-sm:[&_tr]:block max-sm:[&_tr]:border-b max-sm:[&_tr]:py-3">
+                    <thead>
+                        <tr>
+                            <th>Tahap pengukuran</th>
+                            <th>Bobot tahap</th>
+                            {period && <th>Sebelumnya</th>}
+                            <th>Realisasi disetujui</th>
+                            {editing && period && <th>Pengajuan terakhir</th>}
+                            {canEdit && <th>Aksi</th>}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {group.stages.map((stage) => {
+                            const stageSubmissions = itemSubmissions.filter(
+                                (submission) => submission.stage === stage.id,
                             );
-                        }
-                    }}
-                >
-                    <table className="max-sm:[&_td]:px-1 max-sm:[&_th]:px-1">
-                        <thead>
-                            <tr>
-                                <th>Tahap pengukuran</th>
-                                <th>Bobot tahap</th>
-                                {period && <th>Sebelumnya</th>}
-                                <th>Realisasi (%)</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {group.stages.map((s) => (
-                                <tr key={s.id}>
-                                    <td>{s.name}</td>
-                                    <td>{percent(s.weight)}</td>
+                            const previous = item.previous?.[stage.id];
+
+                            return (
+                                <tr key={stage.id}>
+                                    <td className="max-sm:font-semibold">
+                                        {stage.name}
+                                    </td>
+                                    <td data-label="Bobot tahap">
+                                        {percent(stage.weight)}
+                                    </td>
                                     {period && (
-                                        <td>
-                                            {item.previous?.[s.id] ? (
-                                                <>
-                                                    {percent(
-                                                        item.previous[s.id]
-                                                            .value,
-                                                    )}
+                                        <td data-label="Sebelumnya">
+                                            {previous ? (
+                                                <span>
+                                                    {percent(previous.value)}
                                                     <small className="block text-muted-foreground">
-                                                        {
-                                                            item.previous[s.id]
-                                                                .period_label
-                                                        }
+                                                        {previous.period_label}
                                                     </small>
-                                                </>
+                                                </span>
                                             ) : (
                                                 'Belum ada'
                                             )}
                                         </td>
                                     )}
-                                    <td>
-                                        {canEdit ? (
-                                            <Input
-                                                className="ml-auto max-w-28 max-sm:max-w-20"
-                                                type="number"
-                                                min="0"
-                                                max="100"
-                                                step="0.0001"
-                                                aria-label={s.name}
-                                                aria-describedby={
-                                                    realizationHintId
-                                                }
-                                                name={s.id}
-                                                defaultValue={
-                                                    (ownPending
-                                                        ? ownPending.values[
-                                                              s.id
-                                                          ]
-                                                        : item.values?.[
-                                                              s.id
-                                                          ]) ?? ''
-                                                }
-                                                placeholder="95"
-                                            />
-                                        ) : (
-                                            percent(item.values?.[s.id])
-                                        )}
+                                    <td data-label="Realisasi disetujui">
+                                        {percent(item.values?.[stage.id])}
                                     </td>
+                                    {editing && period && (
+                                        <td data-label="Pengajuan terakhir">
+                                            <LatestSubmission
+                                                submission={stageSubmissions[0]}
+                                            />
+                                        </td>
+                                    )}
+                                    {canEdit && (
+                                        <td className="max-sm:justify-end!">
+                                            <StageRealizationDialog
+                                                project={project}
+                                                period={period.id}
+                                                group={group}
+                                                item={item}
+                                                stage={stage}
+                                                ownPending={stageSubmissions.find(
+                                                    (submission) =>
+                                                        submission.status ===
+                                                            'pending' &&
+                                                        submission.submitted_by ===
+                                                            auth.user.id,
+                                                )}
+                                            />
+                                        </td>
+                                    )}
                                 </tr>
-                            ))}
-                        </tbody>
-                    </table>
-                    {canEdit && (
-                        <div className="mt-4 grid gap-4 sm:grid-cols-2">
-                            <div className="grid gap-1.5 sm:col-span-2">
-                                <label htmlFor="submission-notes">
-                                    Catatan
-                                </label>
-                                <Textarea
-                                    id="submission-notes"
-                                    name="notes"
-                                    maxLength={2000}
-                                    defaultValue={ownPending?.notes ?? ''}
-                                    placeholder="Kondisi pekerjaan, kendala, atau keterangan pengukuran"
-                                />
-                            </div>
-                            <div className="grid min-w-0 gap-1.5">
-                                <label htmlFor="submission-photos">
-                                    Foto dokumentasi
-                                </label>
-                                <Input
-                                    id="submission-photos"
-                                    name="photos"
-                                    type="file"
-                                    accept="image/jpeg,image/png,image/webp"
-                                    multiple
-                                />
-                                <small className="text-muted-foreground">
-                                    JPG, PNG, atau WEBP. Maksimal 10 foto, 10 MB
-                                    per foto.
-                                </small>
-                            </div>
-                            <div className="grid min-w-0 gap-1.5">
-                                <label htmlFor="submission-documents">
-                                    Dokumen pendukung
-                                </label>
-                                <Input
-                                    id="submission-documents"
-                                    name="documents"
-                                    type="file"
-                                    accept=".pdf,.doc,.docx,.xls,.xlsx"
-                                    multiple
-                                />
-                                <small className="text-muted-foreground">
-                                    PDF, Word, atau Excel. Maksimal 10 dokumen,
-                                    20 MB per dokumen.
-                                </small>
-                            </div>
-                            {ownPending && (
-                                <p className="sm:col-span-2">
-                                    Anda masih punya pengajuan yang menunggu
-                                    persetujuan. Mengirim lagi akan menggantikan
-                                    nilai dan catatannya, dan menambah lampiran
-                                    baru.
-                                </p>
-                            )}
-                        </div>
-                    )}
-                    <div className="mt-4 flex flex-wrap items-center gap-4">
-                        {canEdit && <Button>Ajukan realisasi</Button>}
-                        {preview?.item === item.id ? (
-                            <strong aria-live="polite">
-                                Pratinjau progres {percent(preview.progress)}
-                            </strong>
-                        ) : (
-                            <strong>
-                                {construction ? 'Progres blok' : 'Progres item'}{' '}
-                                {percent(item.progress)}
-                            </strong>
-                        )}
-                        {period && (
-                            <span>
-                                Sebelumnya {percent(item.previous_progress)}
-                            </span>
-                        )}
+                            );
+                        })}
+                    </tbody>
+                </table>
+                <div className="mt-4 flex flex-wrap items-center gap-4">
+                    <strong>
+                        {construction ? 'Progres blok' : 'Progres item'}{' '}
+                        {percent(item.progress)}
+                    </strong>
+                    {period && (
                         <span>
-                            Kontribusi {percent(item.contribution, ' poin %')}
+                            Sebelumnya {percent(item.previous_progress)}
                         </span>
-                    </div>
-                </form>
+                    )}
+                    <span>
+                        Kontribusi {percent(item.contribution, ' poin %')}
+                    </span>
+                </div>
             </section>
             {editing && period && (
                 <section>
@@ -398,14 +314,6 @@ function WorkDetail({
     );
 }
 
-/** The files chosen in a file input, without the empty placeholder a browser sends when none is chosen. */
-function files(entries: FormData, name: string): File[] {
-    return entries
-        .getAll(name)
-        .filter(
-            (entry): entry is File => entry instanceof File && entry.size > 0,
-        );
-}
 export default function Dashboard(props: Monitoring) {
     const { project, projects, section, period, revision, history, report } =
         props;

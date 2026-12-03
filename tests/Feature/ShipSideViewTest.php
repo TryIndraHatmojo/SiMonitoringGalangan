@@ -179,7 +179,8 @@ class ShipSideViewTest extends TestCase
         foreach ($values as $index => $value) {
             $this->patch(route('projects.update', [$this->project, $period]), [
                 'item' => $this->block($index),
-                'values' => [$this->group['stages'][0]['id'] => $value],
+                'stage' => $this->group['stages'][0]['id'],
+                'value' => $value,
             ])->assertSessionHasNoErrors();
             $this->approvePendingSubmissions();
         }

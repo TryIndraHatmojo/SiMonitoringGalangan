@@ -836,7 +836,7 @@ class MonitoringController extends Controller
         }, ownerOnly: $planning);
 
         if (! $planning && ! $request->hasAny(['reopen', 'close'])) {
-            Inertia::flash('toast', ['type' => 'success', 'message' => 'Realisasi diajukan dan menunggu persetujuan.']);
+            Inertia::flash('toast', ['type' => 'success', 'message' => 'Realisasi tahap diajukan dan menunggu persetujuan.']);
         }
 
         return back();

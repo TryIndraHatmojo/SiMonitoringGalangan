@@ -67,10 +67,11 @@ class RealizationSubmissionTest extends TestCase
     /** @param  array<string, mixed>  $extra */
     private function submitAs(User $user, array $extra = [], int $value = 50): TestResponse
     {
-        return $this->actingAs($user)->patch(route('projects.update', [$this->ids['project'], $this->ids['period']]), [
+        return $this->actingAs($user)->patch(route('projects.update', [$this->ids['project'], $this->ids['period']]), array_merge([
             'item' => $this->ids['item'],
-            'values' => [$this->ids['prep'] => $value],
-        ] + $extra);
+            'stage' => $this->ids['prep'],
+            'value' => $value,
+        ], $extra));
     }
 
     private function pendingId(): int
@@ -118,8 +119,53 @@ class RealizationSubmissionTest extends TestCase
 
         $this->assertDatabaseCount('measurement_submissions', 1);
         $this->assertSame('Koreksi', DB::table('measurement_submissions')->value('notes'));
-        $this->assertEquals(70, json_decode(DB::table('measurement_submissions')->value('values'), true)[$this->ids['prep']]);
+        $this->assertEquals(70, DB::table('measurement_submissions')->value('value'));
         $this->assertDatabaseCount('submission_attachments', 1);
+    }
+
+    public function test_each_stage_waits_and_is_replaced_on_its_own(): void
+    {
+        $this->submitAs($this->member);
+        $this->submitAs($this->member, ['stage' => $this->ids['paint'], 'value' => 20]);
+        $this->submitAs($this->member, ['stage' => $this->ids['paint'], 'value' => 30]);
+
+        $this->assertDatabaseCount('measurement_submissions', 2);
+        $this->assertDatabaseHas('measurement_submissions', ['stage' => $this->ids['prep'], 'value' => 50]);
+        $this->assertDatabaseHas('measurement_submissions', ['stage' => $this->ids['paint'], 'value' => 30]);
+    }
+
+    public function test_approving_one_stage_leaves_the_other_waiting_and_unmeasured(): void
+    {
+        $this->submitAs($this->member);
+        $first = $this->pendingId();
+        $this->submitAs($this->member, ['stage' => $this->ids['paint'], 'value' => 20]);
+
+        $this->actingAs($this->reviewer)->post(route('projects.submissions.approve', [$this->ids['project'], $first]))->assertSessionHasNoErrors();
+
+        $this->assertDatabaseCount('measurements', 1);
+        $this->assertDatabaseHas('measurements', ['stage' => $this->ids['prep'], 'value' => 50]);
+        $this->assertDatabaseHas('measurement_submissions', ['stage' => $this->ids['paint'], 'status' => 'pending']);
+    }
+
+    public function test_a_submission_needs_a_stage_of_the_item(): void
+    {
+        $this->submitAs($this->member, ['stage' => null])->assertSessionHasErrors('stage');
+        $this->submitAs($this->member, ['stage' => (string) Str::uuid()])->assertNotFound();
+
+        $this->assertDatabaseCount('measurement_submissions', 0);
+    }
+
+    public function test_the_api_period_detail_shows_each_stages_latest_submission(): void
+    {
+        $this->submitAs($this->member, ['notes' => 'Dari galangan', 'photos' => [UploadedFile::fake()->image('a.jpg')]]);
+        Sanctum::actingAs($this->member);
+
+        $this->getJson(route('api.v1.periods.show', [$this->ids['project'], $this->ids['period']]))
+            ->assertOk()
+            ->assertJsonPath('data.groups.0.items.0.stages.0.submission.status', 'pending')
+            ->assertJsonPath('data.groups.0.items.0.stages.0.submission.value', 50)
+            ->assertJsonPath('data.groups.0.items.0.stages.0.submission.attachments.0.name', 'a.jpg')
+            ->assertJsonPath('data.groups.0.items.0.stages.1.submission', null);
     }
 
     public function test_approving_writes_the_values_and_counts_in_the_progress(): void
@@ -232,6 +278,7 @@ class RealizationSubmissionTest extends TestCase
         $this->actingAs($this->reviewer)->get(route('workspace', ['section' => 'approval']))->assertInertia(fn (Assert $page) => $page
             ->has('approvals', 1)
             ->where('approvals.0.item_name', 'Blok A')
+            ->where('approvals.0.stage_name', 'Persiapan')
             ->where('approvals.0.project_id', $this->ids['project'])
             ->where('approvals.0.notes', 'Siap dicek'));
         $this->actingAs($this->member)->get(route('workspace', ['section' => 'approval']))->assertForbidden();
@@ -265,7 +312,8 @@ class RealizationSubmissionTest extends TestCase
 
         $this->post(route('api.v1.periods.submissions.store', $target), [
             'item' => $this->ids['item'],
-            'values' => [$this->ids['prep'] => 40],
+            'stage' => $this->ids['prep'],
+            'value' => 40,
             'notes' => 'Dari lapangan',
             'photos' => [UploadedFile::fake()->image('foto.jpg')],
         ], ['Accept' => 'application/json'])

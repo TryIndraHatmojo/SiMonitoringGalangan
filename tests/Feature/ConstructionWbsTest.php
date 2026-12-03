@@ -40,7 +40,8 @@ class ConstructionWbsTest extends TestCase
         $firstPeriod = DB::table('report_periods')->value('id');
         $this->patch(route('projects.update', [$project, $firstPeriod]), [
             'item' => $construction['items'][0]['id'],
-            'values' => [$construction['stages'][0]['id'] => 50],
+            'stage' => $construction['stages'][0]['id'],
+            'value' => 50,
         ])->assertSessionHasNoErrors();
         $this->approvePendingSubmissions();
 

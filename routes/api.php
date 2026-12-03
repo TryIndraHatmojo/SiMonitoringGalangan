@@ -28,8 +28,7 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
 
                 Route::middleware('can:realisasi.manage')->group(function () {
                     Route::get('periods/{period}', 'showPeriod')->name('periods.show');
-                    Route::put('periods/{period}/measurements', 'storeMeasurements')->name('periods.measurements.store');
-                    Route::post('periods/{period}/submissions', 'storeMeasurements')->name('periods.submissions.store');
+                    Route::post('periods/{period}/submissions', 'storeSubmission')->name('periods.submissions.store');
                     Route::get('periods/{period}/submissions', 'submissions')->name('periods.submissions.index');
                     Route::post('periods/{period}/close', 'closePeriod')->name('periods.close');
                 });

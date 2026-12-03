@@ -111,7 +111,7 @@ class ProgressApiTest extends TestCase
     #[TestWith(['GET', 'api.v1.periods.index'])]
     #[TestWith(['GET', 'api.v1.summary'])]
     #[TestWith(['GET', 'api.v1.periods.show'])]
-    #[TestWith(['PUT', 'api.v1.periods.measurements.store'])]
+    #[TestWith(['POST', 'api.v1.periods.submissions.store'])]
     #[TestWith(['POST', 'api.v1.periods.close'])]
     public function test_returns_403_to_a_user_without_progress_permissions(string $method, string $route): void
     {
@@ -126,14 +126,14 @@ class ProgressApiTest extends TestCase
     #[TestWith(['GET', 'api.v1.periods.index'])]
     #[TestWith(['GET', 'api.v1.summary'])]
     #[TestWith(['GET', 'api.v1.periods.show'])]
-    #[TestWith(['PUT', 'api.v1.periods.measurements.store'])]
+    #[TestWith(['POST', 'api.v1.periods.submissions.store'])]
     #[TestWith(['POST', 'api.v1.periods.close'])]
     public function test_returns_404_for_another_users_project(string $method, string $route): void
     {
         $ids = $this->vessel(User::factory()->create());
         Sanctum::actingAs(User::factory()->create());
 
-        $this->json($method, route($route, ['project' => $ids['project'], 'period' => $ids['period']]), ['item' => $ids['item'], 'values' => [$ids['prep'] => 50]])
+        $this->json($method, route($route, ['project' => $ids['project'], 'period' => $ids['period']]), ['item' => $ids['item'], 'stage' => $ids['prep'], 'value' => 50])
             ->assertNotFound();
 
         $this->assertDatabaseCount('measurements', 0);
@@ -167,13 +167,14 @@ class ProgressApiTest extends TestCase
         Sanctum::actingAs($user);
         $target = ['project' => $ids['project'], 'period' => $ids['period']];
 
-        $this->putJson(route('api.v1.periods.measurements.store', $target), ['item' => $ids['item'], 'values' => [$ids['prep'] => 50, $ids['paint'] => 25], 'notes' => 'Cat dasar selesai'])
+        $this->postJson(route('api.v1.periods.submissions.store', $target), ['item' => $ids['item'], 'stage' => $ids['prep'], 'value' => 50, 'notes' => 'Cat dasar selesai'])
             ->assertCreated()
             ->assertJsonPath('data.submission.status', 'pending')
             ->assertJsonPath('data.submission.notes', 'Cat dasar selesai')
             ->assertJsonPath('data.submission.submitted_by.id', $user->id)
             ->assertJsonPath('data.period.actual', null);
         $this->assertDatabaseCount('measurements', 0);
+        $this->postJson(route('api.v1.periods.submissions.store', $target), ['item' => $ids['item'], 'stage' => $ids['paint'], 'value' => 25])->assertCreated();
         $this->approvePendingSubmissions();
 
         $this->getJson(route('api.v1.periods.show', $target))
@@ -182,7 +183,7 @@ class ProgressApiTest extends TestCase
             ->assertJsonPath('data.groups.0.items.0.progress', 40);
         $this->assertDatabaseHas('measurements', ['period_id' => $ids['period'], 'item' => $ids['item'], 'stage' => $ids['prep'], 'value' => 50]);
 
-        $this->putJson(route('api.v1.periods.measurements.store', $target), ['item' => $ids['item'], 'values' => [$ids['paint'] => null]])->assertCreated();
+        $this->postJson(route('api.v1.periods.submissions.store', $target), ['item' => $ids['item'], 'stage' => $ids['paint'], 'value' => null])->assertCreated();
         $this->approvePendingSubmissions();
 
         $this->assertDatabaseMissing('measurements', ['stage' => $ids['paint']]);
@@ -226,7 +227,7 @@ class ProgressApiTest extends TestCase
             ->assertJsonPath('data.groups.0.items.0.stages.0.previous', $expected)
             ->assertJsonPath('data.groups.0.items.0.stages.0.value', null)
             ->assertJsonPath('data.groups.0.items.0.stages.1.previous', null);
-        $this->putJson(route('api.v1.periods.measurements.store', [$ids['project'], $empty]), ['item' => $ids['item'], 'values' => [$ids['prep'] => 60]])
+        $this->postJson(route('api.v1.periods.submissions.store', [$ids['project'], $empty]), ['item' => $ids['item'], 'stage' => $ids['prep'], 'value' => 60])
             ->assertCreated()
             ->assertJsonPath('data.item.previous_progress', 10)
             ->assertJsonPath('data.item.stages.0.previous', $expected);
@@ -238,7 +239,7 @@ class ProgressApiTest extends TestCase
         $ids = $this->vessel($user);
         Sanctum::actingAs($user);
 
-        $this->putJson(route('api.v1.periods.measurements.store', [$ids['project'], $ids['period']]), ['item' => $ids['item'], 'values' => [$ids['prep'] => 50, (string) Str::uuid() => 10]])
+        $this->postJson(route('api.v1.periods.submissions.store', [$ids['project'], $ids['period']]), ['item' => $ids['item'], 'stage' => (string) Str::uuid(), 'value' => 10])
             ->assertNotFound();
 
         $this->assertDatabaseCount('measurements', 0);
@@ -250,8 +251,8 @@ class ProgressApiTest extends TestCase
         $ids = $this->vessel($user);
         Sanctum::actingAs($user);
 
-        $this->putJson(route('api.v1.periods.measurements.store', [$ids['project'], $ids['period']]), ['item' => $ids['item'], 'values' => [$ids['prep'] => 101]])
-            ->assertJsonValidationErrors("values.{$ids['prep']}");
+        $this->postJson(route('api.v1.periods.submissions.store', [$ids['project'], $ids['period']]), ['item' => $ids['item'], 'stage' => $ids['prep'], 'value' => 101])
+            ->assertJsonValidationErrors('value');
 
         $this->assertDatabaseCount('measurements', 0);
     }
@@ -265,7 +266,7 @@ class ProgressApiTest extends TestCase
 
         $this->postJson(route('api.v1.periods.close', $target))->assertOk()->assertJsonPath('data.closed', true);
 
-        $this->putJson(route('api.v1.periods.measurements.store', $target), ['item' => $ids['item'], 'values' => [$ids['prep'] => 50]])
+        $this->postJson(route('api.v1.periods.submissions.store', $target), ['item' => $ids['item'], 'stage' => $ids['prep'], 'value' => 50])
             ->assertJsonValidationErrors(['period' => 'Periode telah ditutup.']);
         $this->postJson(route('api.v1.periods.close', $target))->assertJsonValidationErrors('period');
         $this->assertDatabaseCount('measurements', 0);

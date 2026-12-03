@@ -19,6 +19,12 @@ class ProgressEntry
         'values.*' => 'nullable|numeric|between:0,100|decimal:0,4',
     ];
 
+    public const array STAGE_RULES = [
+        'item' => 'required|uuid',
+        'stage' => 'required|uuid',
+        'value' => 'present|nullable|numeric|between:0,100|decimal:0,4',
+    ];
+
     public static function projects(User $user): Builder
     {
         return DB::table('projects')->where('user_id', $user->id);
@@ -114,9 +120,7 @@ class ProgressEntry
         $periods = self::periods($project)->pluck('p.id');
         $stages = DB::table('measurements')->whereIn('period_id', $periods)->distinct()->get(['item', 'stage']);
         foreach (RealizationSubmission::pendingForPeriods($periods) as $submission) {
-            foreach (array_keys(json_decode($submission->values, true, flags: JSON_THROW_ON_ERROR)) as $stage) {
-                $stages->push((object) ['item' => $submission->item, 'stage' => $stage]);
-            }
+            $stages->push((object) ['item' => $submission->item, 'stage' => $submission->stage]);
         }
 
         return $stages->unique(fn (stdClass $row): string => $row->item.$row->stage)->values();

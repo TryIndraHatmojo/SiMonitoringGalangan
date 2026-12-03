@@ -29,7 +29,7 @@ class RealizationSubmission
 
     public const string DOCUMENT = 'document';
 
-    public const array RULES = ProgressEntry::MEASUREMENT_RULES + [
+    public const array RULES = ProgressEntry::STAGE_RULES + [
         'notes' => 'nullable|string|max:2000',
         'photos' => 'nullable|array|max:10',
         'photos.*' => 'file|image|mimes:jpg,jpeg,png,webp|max:10240',
@@ -38,6 +38,11 @@ class RealizationSubmission
     ];
 
     public const array MESSAGES = [
+        'stage.required' => 'Pilih tahap pekerjaan.',
+        'value.present' => 'Isi progres tahap.',
+        'value.numeric' => 'Progres tahap harus berupa angka.',
+        'value.between' => 'Progres tahap harus 0 sampai 100.',
+        'value.decimal' => 'Progres tahap maksimal 4 angka desimal.',
         'notes.max' => 'Catatan maksimal 2000 karakter.',
         'photos.max' => 'Maksimal 10 foto per pengajuan.',
         'photos.*.image' => 'Foto harus berupa gambar JPG, PNG, atau WEBP.',
@@ -51,17 +56,17 @@ class RealizationSubmission
     ];
 
     /**
-     * Record one item's stage values for review. A pending entry by the same user for the same item
+     * Record one stage value for review. A pending entry by the same user for the same stage, item,
      * and period is replaced, so a correction does not leave a trail of stale entries.
      *
      * @param  array<string, mixed>  $data  validated against RULES
      */
     public static function submit(stdClass $period, int $project, User $user, array $data): int
     {
-        ProgressEntry::ensureEntryAllowed($period, $data);
+        ProgressEntry::ensureEntryAllowed($period, ['item' => $data['item'], 'values' => [$data['stage'] => $data['value']]]);
         $now = now();
         $fields = [
-            'values' => json_encode($data['values'], JSON_THROW_ON_ERROR),
+            'value' => $data['value'],
             'notes' => $data['notes'] ?? null,
             'submitted_at' => $now,
             'updated_at' => $now,
@@ -69,6 +74,7 @@ class RealizationSubmission
         $existing = DB::table('measurement_submissions')->where([
             'period_id' => $period->id,
             'item' => $data['item'],
+            'stage' => $data['stage'],
             'status' => self::PENDING,
             'submitted_by' => $user->id,
         ])->lockForUpdate()->first();
@@ -80,6 +86,7 @@ class RealizationSubmission
             $id = DB::table('measurement_submissions')->insertGetId($fields + [
                 'period_id' => $period->id,
                 'item' => $data['item'],
+                'stage' => $data['stage'],
                 'status' => self::PENDING,
                 'submitted_by' => $user->id,
                 'created_at' => $now,
@@ -92,13 +99,13 @@ class RealizationSubmission
         return $id;
     }
 
-    /** Copy the submitted values into `measurements` and mark the entry approved. */
+    /** Copy the submitted stage value into `measurements` and mark the entry approved. */
     public static function approve(User $reviewer, int $project, int $submission): void
     {
         self::review($reviewer, $project, $submission, function (stdClass $period, stdClass $row) use ($reviewer): void {
             ProgressEntry::saveMeasurements($period, [
                 'item' => $row->item,
-                'values' => json_decode($row->values, true, flags: JSON_THROW_ON_ERROR),
+                'values' => [$row->stage => $row->value],
             ]);
             self::close($row, self::APPROVED, $reviewer, null);
         });
@@ -155,6 +162,22 @@ class RealizationSubmission
     }
 
     /**
+     * The newest submission of each stage in a period, keyed by item, then stage.
+     *
+     * @param  Closure(stdClass): string  $url
+     * @return array<string, array<string, array<string, mixed>>>
+     */
+    public static function latestByStage(int $period, Closure $url): array
+    {
+        $latest = [];
+        foreach (self::forPeriod($period, $url) as $submission) {
+            $latest[$submission['item']][$submission['stage']] ??= $submission;
+        }
+
+        return $latest;
+    }
+
+    /**
      * The waiting submissions of every project the user can open, oldest first.
      *
      * @param  Closure(stdClass): string  $url
@@ -179,7 +202,7 @@ class RealizationSubmission
             $entry['project_id'] = (int) $row->project_id;
             $entry['project_name'] = $row->project_name;
             $entry['period_label'] = filled($row->period_label) ? $row->period_label : $row->period_end;
-            $entry += self::describeItem($row->structure, $row->item);
+            $entry += self::describeStage($row->structure, $row->item, $row->stage);
 
             return $entry;
         }, self::present($rows, $url));
@@ -207,8 +230,9 @@ class RealizationSubmission
             'id' => (int) $row->id,
             'period_id' => (int) $row->period_id,
             'item' => $row->item,
+            'stage' => $row->stage,
             'status' => $row->status,
-            'values' => json_decode($row->values, true, flags: JSON_THROW_ON_ERROR),
+            'value' => $row->value === null ? null : (float) $row->value,
             'notes' => $row->notes,
             'submitted_by' => $row->submitted_by === null ? null : (int) $row->submitted_by,
             'submitted_by_name' => $row->submitter_name,
@@ -228,21 +252,19 @@ class RealizationSubmission
     }
 
     /**
-     * The item's name and the names of its group's stages, keyed by stage id.
-     *
-     * @return array{item_name: string, stages: array<string, string>}
+     * @return array{item_name: string, stage_name: string}
      */
-    private static function describeItem(string $structure, string $item): array
+    private static function describeStage(string $structure, string $item, string $stage): array
     {
         foreach (json_decode($structure, true, flags: JSON_THROW_ON_ERROR) as $group) {
             foreach ($group['items'] as $row) {
                 if ($row['id'] === $item) {
-                    return ['item_name' => $row['name'] ?? '', 'stages' => array_column($group['stages'], 'name', 'id')];
+                    return ['item_name' => $row['name'] ?? '', 'stage_name' => array_column($group['stages'], 'name', 'id')[$stage] ?? ''];
                 }
             }
         }
 
-        return ['item_name' => '', 'stages' => []];
+        return ['item_name' => '', 'stage_name' => ''];
     }
 
     /** @param  Closure(stdClass, stdClass): void  $callback */

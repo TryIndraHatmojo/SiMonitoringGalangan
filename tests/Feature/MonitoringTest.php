@@ -62,7 +62,7 @@ class MonitoringTest extends TestCase
         $this->put(route('projects.formBuilder.update', $project), ['groups' => [$group], 'publish' => true])->assertSessionHasNoErrors();
         $this->post(route('projects.period', $project), ['start' => '2026-01-01', 'end' => '2026-01-07', 'target' => 20])->assertSessionHasNoErrors();
         $period = DB::table('report_periods')->value('id');
-        $this->patch(route('projects.update', [$project, $period]), ['item' => $item['id'], 'values' => [$stage['id'] => 15]])->assertSessionHasNoErrors();
+        $this->patch(route('projects.update', [$project, $period]), ['item' => $item['id'], 'stage' => $stage['id'], 'value' => 15])->assertSessionHasNoErrors();
         $this->approvePendingSubmissions();
 
         $this->get(route('projects.edit', $project))->assertInertia(fn (Assert $page) => $page
@@ -152,10 +152,11 @@ class MonitoringTest extends TestCase
         $url = route('projects.update', [$a, $p]);
         $summary = route('dashboard', ['project' => $a, 'period' => $p]);
         $this->get($summary)->assertInertia(fn (Assert $page) => $page->where('report.actual', null));
-        $this->patch($url, ['item' => $item['id'], 'values' => [$prep['id'] => 0, $paint['id'] => null]])->assertSessionHasNoErrors();
+        $this->patch($url, ['item' => $item['id'], 'stage' => $prep['id'], 'value' => 0])->assertSessionHasNoErrors();
+        $this->patch($url, ['item' => $item['id'], 'stage' => $paint['id'], 'value' => null])->assertSessionHasNoErrors();
         $this->approvePendingSubmissions();
         $this->get($summary)->assertInertia(fn (Assert $page) => $page->where('report.actual', 0)->where('report.measured', 1)->where('report.expected', 4));
-        $this->patch($url, ['item' => $item['id'], 'values' => [$prep['id'] => 100]])->assertSessionHasNoErrors();
+        $this->patch($url, ['item' => $item['id'], 'stage' => $prep['id'], 'value' => 100])->assertSessionHasNoErrors();
         $this->approvePendingSubmissions();
         $this->assertDatabaseCount('measurements', 1);
         $this->get($summary)->assertInertia(fn (Assert $page) => $page->where('report.actual', 6)->where('period.partial', true)->where('period.deviation', -14));
@@ -310,7 +311,7 @@ class MonitoringTest extends TestCase
         $this->patch($update, ['end' => '2026-01-01'])->assertSessionHasErrors('end');
         $this->assertDatabaseHas('report_periods', ['id' => $period, 'start' => '2026-01-02', 'end' => '2026-01-06']);
 
-        $this->patch($update, ['item' => $item['id'], 'values' => [$stage['id'] => 15]])->assertSessionHasNoErrors();
+        $this->patch($update, ['item' => $item['id'], 'stage' => $stage['id'], 'value' => 15])->assertSessionHasNoErrors();
         $this->approvePendingSubmissions();
         $this->get(route('workspace', ['section' => 'input', 'project' => $project]))->assertInertia(fn (Assert $page) => $page
             ->where('history.0.measurement_count', 1)

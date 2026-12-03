@@ -23,8 +23,9 @@ class SubmissionResource extends JsonResource
             'id' => $submission['id'],
             'period_id' => $submission['period_id'],
             'item_id' => $submission['item'],
+            'stage_id' => $submission['stage'],
             'status' => $submission['status'],
-            'values' => array_map(fn (mixed $value): ?float => PeriodResource::percent($value), $submission['values']),
+            'value' => PeriodResource::percent($submission['value']),
             'notes' => $submission['notes'],
             'submitted_by' => ['id' => $submission['submitted_by'], 'name' => $submission['submitted_by_name']],
             'submitted_at' => $submission['submitted_at'],
@@ -32,7 +33,7 @@ class SubmissionResource extends JsonResource
             'reviewed_at' => $submission['reviewed_at'],
             'review_note' => $submission['review_note'],
             'attachments' => $submission['attachments'],
-            ...array_intersect_key($submission, array_flip(['project_id', 'project_name', 'period_label', 'item_name', 'stages'])),
+            ...array_intersect_key($submission, array_flip(['project_id', 'project_name', 'period_label', 'item_name', 'stage_name'])),
         ];
     }
 }

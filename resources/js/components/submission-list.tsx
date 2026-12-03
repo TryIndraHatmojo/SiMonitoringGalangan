@@ -33,6 +33,16 @@ const statusStyle: Record<
     },
 };
 
+export function StatusBadge({ status }: { status: SubmissionStatus }) {
+    return (
+        <span
+            className={`rounded px-2 py-0.5 text-xs font-medium ${statusStyle[status].className}`}
+        >
+            {statusStyle[status].label}
+        </span>
+    );
+}
+
 export function formatDateTime(iso: string): string {
     return new Date(iso).toLocaleString('id-ID', {
         dateStyle: 'medium',
@@ -114,7 +124,6 @@ function SubmissionCard({
     const { auth } = usePage().props;
     const [rejecting, setRejecting] = useState(false);
     const [busy, setBusy] = useState(false);
-    const status = statusStyle[submission.status];
     const canReview =
         submission.status === 'pending' &&
         can('realisasi.approve') &&
@@ -130,11 +139,7 @@ function SubmissionCard({
         <li className="grid gap-2 rounded-md border p-3">
             {heading}
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                <span
-                    className={`rounded px-2 py-0.5 text-xs font-medium ${status.className}`}
-                >
-                    {status.label}
-                </span>
+                <StatusBadge status={submission.status} />
                 <span>
                     {submission.submitted_by_name ?? 'Pengguna dihapus'} ·{' '}
                     <time dateTime={submission.submitted_at}>
@@ -142,16 +147,14 @@ function SubmissionCard({
                     </time>
                 </span>
             </div>
-            <dl className="grid gap-x-4 gap-y-1 sm:grid-cols-2">
-                {Object.entries(submission.values).map(([stage, value]) => (
-                    <div key={stage} className="flex justify-between gap-2">
-                        <dt>{stageNames[stage] ?? 'Tahap'}</dt>
-                        <dd>
-                            {value === null ? 'Dikosongkan' : percent(value)}
-                        </dd>
-                    </div>
-                ))}
-            </dl>
+            <p>
+                {stageNames[submission.stage] ?? 'Tahap'}:{' '}
+                <strong>
+                    {submission.value === null
+                        ? 'Dikosongkan'
+                        : percent(submission.value)}
+                </strong>
+            </p>
             {submission.notes && (
                 <p className="whitespace-pre-wrap">{submission.notes}</p>
             )}
@@ -307,12 +310,14 @@ export function ApprovalQueue({
                         key={submission.id}
                         submission={submission}
                         project={submission.project_id}
-                        stageNames={submission.stages}
+                        stageNames={{
+                            [submission.stage]: submission.stage_name,
+                        }}
                         heading={
                             <strong>
                                 {submission.project_name} ·{' '}
                                 {submission.period_label} ·{' '}
-                                {submission.item_name}
+                                {submission.item_name} · {submission.stage_name}
                             </strong>
                         }
                     />

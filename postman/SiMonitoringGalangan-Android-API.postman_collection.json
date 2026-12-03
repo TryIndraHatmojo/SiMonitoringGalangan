@@ -2,7 +2,7 @@
     "info": {
         "_postman_id": "5f0c7d0e-2b1a-4c53-9a0e-8f6a3d1b7c21",
         "name": "SiMonitoringGalangan - Android API",
-        "description": "API untuk aplikasi Android: mengajukan dan menyetujui realisasi progres per tahap pekerjaan, lengkap dengan catatan, foto dokumentasi, dan dokumen pendukung.\n\n**Cara pakai di Postman**\n1. Impor koleksi ini dan environment `SiMonitoringGalangan (lokal)`, lalu isi `email` dan `password`.\n2. Jalankan **Login**. Token dan ID (`project_id`, `period_id`, `item_id`, `stage_id`) terisi otomatis dari respons.\n3. Jalankan permintaan berurutan. Realisasi yang diajukan berstatus `pending` dan baru dihitung di Kurva S setelah disetujui pengguna lain yang punya hak `realisasi.approve` (folder 4). **Tutup periode** mengunci data periode; jalankan hanya jika memang ingin menutupnya.\n\n**Catatan untuk Android**\n- Kirim header `Accept: application/json` di setiap permintaan, dan `Authorization: Bearer <token>` setelah login.\n- Emulator Android mengakses server di komputer lewat `http://10.0.2.2:8000`; perangkat fisik memakai alamat IP komputer (jalankan `php artisan serve --host=0.0.0.0`). HTTP tanpa TLS perlu diizinkan di aplikasi; gunakan HTTPS di server produksi.\n- Persentase bernilai 0 sampai 100, maksimal 4 angka desimal. `null` pada realisasi berarti belum diukur.\n\n**Alur persetujuan**\n- Pengajuan (`PUT measurements` atau `POST submissions`) membuat catatan berstatus `pending` yang menyimpan pengaju, tanggal-jam, catatan, foto, dan dokumen.\n- Penyetuju memeriksa lewat `GET submissions/pending`, lalu `approve` atau `reject` (alasan wajib). Pengaju tidak bisa menyetujui pengajuannya sendiri.\n- Respons `periods`, `summary`, dan detail periode hanya berisi nilai yang sudah disetujui.\n- Pengguna selain pemilik proyek harus ditambahkan sebagai anggota proyek di aplikasi web agar proyeknya muncul.\n\n**Kode galat**: 401 token tidak ada/dicabut, 403 tidak punya hak akses atau email belum diverifikasi, 404 proyek bukan milik atau bukan diikuti pengguna atau item/tahap tidak ada di periode, 422 validasi gagal, 429 terlalu banyak percobaan login.",
+        "description": "API untuk aplikasi Android: mengajukan dan menyetujui realisasi progres per tahap pekerjaan, lengkap dengan catatan, foto dokumentasi, dan dokumen pendukung.\n\n**Cara pakai di Postman**\n1. Impor koleksi ini dan environment `SiMonitoringGalangan (lokal)`, lalu isi `email` dan `password`.\n2. Jalankan **Login**. Token dan ID (`project_id`, `period_id`, `item_id`, `stage_id`) terisi otomatis dari respons.\n3. Jalankan permintaan berurutan. Realisasi yang diajukan berstatus `pending` dan baru dihitung di Kurva S setelah disetujui pengguna lain yang punya hak `realisasi.approve` (folder 4). **Tutup periode** mengunci data periode; jalankan hanya jika memang ingin menutupnya.\n\n**Catatan untuk Android**\n- Kirim header `Accept: application/json` di setiap permintaan, dan `Authorization: Bearer <token>` setelah login.\n- Emulator Android mengakses server di komputer lewat `http://10.0.2.2:8000`; perangkat fisik memakai alamat IP komputer (jalankan `php artisan serve --host=0.0.0.0`). HTTP tanpa TLS perlu diizinkan di aplikasi; gunakan HTTPS di server produksi.\n- Persentase bernilai 0 sampai 100, maksimal 4 angka desimal. `null` pada realisasi berarti belum diukur.\n\n**Alur persetujuan**\n- Satu pengajuan (`POST submissions`) berlaku untuk satu tahap: `item`, `stage`, `value`, ditambah `notes`, `photos[]`, dan `documents[]`. Statusnya `pending` dan menyimpan pengaju serta tanggal-jam.\n- Detail periode menyertakan `submission` terbaru pada setiap tahap (atau `null`).\n- Penyetuju memeriksa lewat `GET submissions/pending`, lalu `approve` atau `reject` (alasan wajib). Pengaju tidak bisa menyetujui pengajuannya sendiri.\n- Respons `periods`, `summary`, dan detail periode hanya berisi nilai yang sudah disetujui.\n- Pengguna selain pemilik proyek harus ditambahkan sebagai anggota proyek di aplikasi web agar proyeknya muncul.\n\n**Kode galat**: 401 token tidak ada/dicabut, 403 tidak punya hak akses atau email belum diverifikasi, 404 proyek bukan milik atau bukan diikuti pengguna atau item/tahap tidak ada di periode, 422 validasi gagal, 429 terlalu banyak percobaan login.",
         "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
     },
     "auth": {
@@ -527,7 +527,7 @@
                                     "value": "application/json"
                                 }
                             ],
-                            "body": "{\n    \"data\": {\n        \"id\": 1,\n        \"label\": \"2026-01-07\",\n        \"start\": \"2026-01-01\",\n        \"end\": \"2026-01-07\",\n        \"target\": 5,\n        \"actual\": null,\n        \"deviation\": null,\n        \"measurement_count\": 0,\n        \"partial\": true,\n        \"closed\": false,\n        \"closed_at\": null,\n        \"measured_stages\": 0,\n        \"expected_stages\": 4,\n        \"groups\": [\n            {\n                \"id\": \"0acd3c31-d4e5-4021-8546-dbffe1ba09da\",\n                \"name\": \"Lambung\",\n                \"weight\": 100,\n                \"progress\": null,\n                \"contribution\": null,\n                \"items\": [\n                    {\n                        \"id\": \"f9940629-87b9-473a-914e-79dc801fc7ca\",\n                        \"name\": \"Blok A\",\n                        \"cancelled\": false,\n                        \"weight\": 10,\n                        \"progress\": null,\n                        \"contribution\": null,\n                        \"previous_progress\": null,\n                        \"stages\": [\n                            {\n                                \"id\": \"3440f2b4-5d58-4c68-827e-19b628e30c9a\",\n                                \"name\": \"Persiapan\",\n                                \"weight\": 60,\n                                \"value\": null,\n                                \"previous\": null\n                            },\n                            {\n                                \"id\": \"96582e52-d676-4b15-8427-764f325bb1d6\",\n                                \"name\": \"Pengecatan\",\n                                \"weight\": 40,\n                                \"value\": null,\n                                \"previous\": null\n                            }\n                        ]\n                    },\n                    {\n                        \"id\": \"59ee91b9-6348-4426-82dc-b2084060caf3\",\n                        \"name\": \"Blok B\",\n                        \"cancelled\": false,\n                        \"weight\": 90,\n                        \"progress\": null,\n                        \"contribution\": null,\n                        \"previous_progress\": null,\n                        \"stages\": [\n                            {\n                                \"id\": \"3440f2b4-5d58-4c68-827e-19b628e30c9a\",\n                                \"name\": \"Persiapan\",\n                                \"weight\": 60,\n                                \"value\": null,\n                                \"previous\": null\n                            },\n                            {\n                                \"id\": \"96582e52-d676-4b15-8427-764f325bb1d6\",\n                                \"name\": \"Pengecatan\",\n                                \"weight\": 40,\n                                \"value\": null,\n                                \"previous\": null\n                            }\n                        ]\n                    }\n                ]\n            }\n        ]\n    }\n}"
+                            "body": "{\n    \"data\": {\n        \"id\": 1,\n        \"label\": \"2026-01-07\",\n        \"start\": \"2026-01-01\",\n        \"end\": \"2026-01-07\",\n        \"target\": 5,\n        \"actual\": null,\n        \"deviation\": null,\n        \"measurement_count\": 0,\n        \"partial\": true,\n        \"closed\": false,\n        \"closed_at\": null,\n        \"measured_stages\": 0,\n        \"expected_stages\": 4,\n        \"groups\": [\n            {\n                \"id\": \"0acd3c31-d4e5-4021-8546-dbffe1ba09da\",\n                \"name\": \"Lambung\",\n                \"weight\": 100,\n                \"progress\": null,\n                \"contribution\": null,\n                \"items\": [\n                    {\n                        \"id\": \"f9940629-87b9-473a-914e-79dc801fc7ca\",\n                        \"name\": \"Blok A\",\n                        \"cancelled\": false,\n                        \"weight\": 10,\n                        \"progress\": null,\n                        \"contribution\": null,\n                        \"previous_progress\": null,\n                        \"stages\": [\n                            {\n                                \"id\": \"3440f2b4-5d58-4c68-827e-19b628e30c9a\",\n                                \"name\": \"Persiapan\",\n                                \"weight\": 60,\n                                \"value\": null,\n                                \"previous\": null,\n                                \"submission\": null\n                            },\n                            {\n                                \"id\": \"96582e52-d676-4b15-8427-764f325bb1d6\",\n                                \"name\": \"Pengecatan\",\n                                \"weight\": 40,\n                                \"value\": null,\n                                \"previous\": null,\n                                \"submission\": null\n                            }\n                        ]\n                    },\n                    {\n                        \"id\": \"59ee91b9-6348-4426-82dc-b2084060caf3\",\n                        \"name\": \"Blok B\",\n                        \"cancelled\": false,\n                        \"weight\": 90,\n                        \"progress\": null,\n                        \"contribution\": null,\n                        \"previous_progress\": null,\n                        \"stages\": [\n                            {\n                                \"id\": \"3440f2b4-5d58-4c68-827e-19b628e30c9a\",\n                                \"name\": \"Persiapan\",\n                                \"weight\": 60,\n                                \"value\": null,\n                                \"previous\": null,\n                                \"submission\": null\n                            },\n                            {\n                                \"id\": \"96582e52-d676-4b15-8427-764f325bb1d6\",\n                                \"name\": \"Pengecatan\",\n                                \"weight\": 40,\n                                \"value\": null,\n                                \"previous\": null,\n                                \"submission\": null\n                            }\n                        ]\n                    }\n                ]\n            }\n        ]\n    }\n}"
                         },
                         {
                             "name": "200 Periode lanjutan (ada nilai sebelumnya)",
@@ -563,7 +563,7 @@
                                     "value": "application/json"
                                 }
                             ],
-                            "body": "{\n    \"data\": {\n        \"id\": 2,\n        \"label\": \"2026-01-14\",\n        \"start\": \"2026-01-08\",\n        \"end\": \"2026-01-14\",\n        \"target\": 12,\n        \"actual\": null,\n        \"deviation\": null,\n        \"measurement_count\": 0,\n        \"partial\": true,\n        \"closed\": false,\n        \"closed_at\": null,\n        \"measured_stages\": 0,\n        \"expected_stages\": 4,\n        \"groups\": [\n            {\n                \"id\": \"0acd3c31-d4e5-4021-8546-dbffe1ba09da\",\n                \"name\": \"Lambung\",\n                \"weight\": 100,\n                \"progress\": null,\n                \"contribution\": null,\n                \"items\": [\n                    {\n                        \"id\": \"f9940629-87b9-473a-914e-79dc801fc7ca\",\n                        \"name\": \"Blok A\",\n                        \"cancelled\": false,\n                        \"weight\": 10,\n                        \"progress\": null,\n                        \"contribution\": null,\n                        \"previous_progress\": 30,\n                        \"stages\": [\n                            {\n                                \"id\": \"3440f2b4-5d58-4c68-827e-19b628e30c9a\",\n                                \"name\": \"Persiapan\",\n                                \"weight\": 60,\n                                \"value\": null,\n                                \"previous\": {\n                                    \"value\": 50,\n                                    \"period_id\": 1,\n                                    \"period_label\": \"2026-01-07\"\n                                }\n                            },\n                            {\n                                \"id\": \"96582e52-d676-4b15-8427-764f325bb1d6\",\n                                \"name\": \"Pengecatan\",\n                                \"weight\": 40,\n                                \"value\": null,\n                                \"previous\": null\n                            }\n                        ]\n                    },\n                    {\n                        \"id\": \"59ee91b9-6348-4426-82dc-b2084060caf3\",\n                        \"name\": \"Blok B\",\n                        \"cancelled\": false,\n                        \"weight\": 90,\n                        \"progress\": null,\n                        \"contribution\": null,\n                        \"previous_progress\": null,\n                        \"stages\": [\n                            {\n                                \"id\": \"3440f2b4-5d58-4c68-827e-19b628e30c9a\",\n                                \"name\": \"Persiapan\",\n                                \"weight\": 60,\n                                \"value\": null,\n                                \"previous\": null\n                            },\n                            {\n                                \"id\": \"96582e52-d676-4b15-8427-764f325bb1d6\",\n                                \"name\": \"Pengecatan\",\n                                \"weight\": 40,\n                                \"value\": null,\n                                \"previous\": null\n                            }\n                        ]\n                    }\n                ]\n            }\n        ]\n    }\n}"
+                            "body": "{\n    \"data\": {\n        \"id\": 2,\n        \"label\": \"2026-01-14\",\n        \"start\": \"2026-01-08\",\n        \"end\": \"2026-01-14\",\n        \"target\": 12,\n        \"actual\": null,\n        \"deviation\": null,\n        \"measurement_count\": 0,\n        \"partial\": true,\n        \"closed\": false,\n        \"closed_at\": null,\n        \"measured_stages\": 0,\n        \"expected_stages\": 4,\n        \"groups\": [\n            {\n                \"id\": \"0acd3c31-d4e5-4021-8546-dbffe1ba09da\",\n                \"name\": \"Lambung\",\n                \"weight\": 100,\n                \"progress\": null,\n                \"contribution\": null,\n                \"items\": [\n                    {\n                        \"id\": \"f9940629-87b9-473a-914e-79dc801fc7ca\",\n                        \"name\": \"Blok A\",\n                        \"cancelled\": false,\n                        \"weight\": 10,\n                        \"progress\": null,\n                        \"contribution\": null,\n                        \"previous_progress\": 30,\n                        \"stages\": [\n                            {\n                                \"id\": \"3440f2b4-5d58-4c68-827e-19b628e30c9a\",\n                                \"name\": \"Persiapan\",\n                                \"weight\": 60,\n                                \"value\": null,\n                                \"previous\": {\n                                    \"value\": 50,\n                                    \"period_id\": 1,\n                                    \"period_label\": \"2026-01-07\"\n                                },\n                                \"submission\": null\n                            },\n                            {\n                                \"id\": \"96582e52-d676-4b15-8427-764f325bb1d6\",\n                                \"name\": \"Pengecatan\",\n                                \"weight\": 40,\n                                \"value\": null,\n                                \"previous\": null,\n                                \"submission\": null\n                            }\n                        ]\n                    },\n                    {\n                        \"id\": \"59ee91b9-6348-4426-82dc-b2084060caf3\",\n                        \"name\": \"Blok B\",\n                        \"cancelled\": false,\n                        \"weight\": 90,\n                        \"progress\": null,\n                        \"contribution\": null,\n                        \"previous_progress\": null,\n                        \"stages\": [\n                            {\n                                \"id\": \"3440f2b4-5d58-4c68-827e-19b628e30c9a\",\n                                \"name\": \"Persiapan\",\n                                \"weight\": 60,\n                                \"value\": null,\n                                \"previous\": null,\n                                \"submission\": null\n                            },\n                            {\n                                \"id\": \"96582e52-d676-4b15-8427-764f325bb1d6\",\n                                \"name\": \"Pengecatan\",\n                                \"weight\": 40,\n                                \"value\": null,\n                                \"previous\": null,\n                                \"submission\": null\n                            }\n                        ]\n                    }\n                ]\n            }\n        ]\n    }\n}"
                         }
                     ],
                     "event": [
@@ -590,166 +590,7 @@
             "name": "3. Pengajuan realisasi",
             "item": [
                 {
-                    "name": "Ajukan realisasi item (JSON)",
-                    "request": {
-                        "method": "PUT",
-                        "header": [
-                            {
-                                "key": "Accept",
-                                "value": "application/json"
-                            },
-                            {
-                                "key": "Content-Type",
-                                "value": "application/json"
-                            }
-                        ],
-                        "url": {
-                            "raw": "{{base_url}}/api/v1/projects/{{project_id}}/periods/{{period_id}}/measurements",
-                            "host": [
-                                "{{base_url}}"
-                            ],
-                            "path": [
-                                "api",
-                                "v1",
-                                "projects",
-                                "{{project_id}}",
-                                "periods",
-                                "{{period_id}}",
-                                "measurements"
-                            ]
-                        },
-                        "body": {
-                            "mode": "raw",
-                            "raw": "{\n    \"item\": \"{{item_id}}\",\n    \"values\": {\n        \"{{stage_id}}\": 50\n    },\n    \"notes\": \"Pengelasan blok A selesai\"\n}",
-                            "options": {
-                                "raw": {
-                                    "language": "json"
-                                }
-                            }
-                        },
-                        "description": "Mengajukan realisasi satu item tanpa lampiran. Nilai belum masuk Kurva S sampai disetujui.\n\n`values` adalah peta `stage_id -> persen`; kirim hanya tahap yang berubah. `null` menghapus pengukuran tahap itu saat disetujui. Isi posisi kumulatif sampai akhir periode. `notes` opsional (maks. 2000 karakter).\n\nJika pengguna yang sama masih punya pengajuan `pending` untuk item dan periode ini, pengajuan itu diganti. Gunakan permintaan multipart di bawah untuk melampirkan foto dan dokumen.\n\nRespons 201 berisi ringkasan periode (hanya nilai yang sudah disetujui), item, dan `submission` yang baru dibuat."
-                    },
-                    "response": [
-                        {
-                            "name": "201 Diajukan",
-                            "originalRequest": {
-                                "method": "PUT",
-                                "header": [
-                                    {
-                                        "key": "Accept",
-                                        "value": "application/json"
-                                    },
-                                    {
-                                        "key": "Content-Type",
-                                        "value": "application/json"
-                                    }
-                                ],
-                                "url": {
-                                    "raw": "{{base_url}}/api/v1/projects/{{project_id}}/periods/{{period_id}}/measurements",
-                                    "host": [
-                                        "{{base_url}}"
-                                    ],
-                                    "path": [
-                                        "api",
-                                        "v1",
-                                        "projects",
-                                        "{{project_id}}",
-                                        "periods",
-                                        "{{period_id}}",
-                                        "measurements"
-                                    ]
-                                },
-                                "body": {
-                                    "mode": "raw",
-                                    "raw": "{\n    \"item\": \"{{item_id}}\",\n    \"values\": {\n        \"{{stage_id}}\": 50\n    },\n    \"notes\": \"Pengelasan blok A selesai\"\n}",
-                                    "options": {
-                                        "raw": {
-                                            "language": "json"
-                                        }
-                                    }
-                                }
-                            },
-                            "code": 201,
-                            "status": "Created",
-                            "_postman_previewlanguage": "json",
-                            "header": [
-                                {
-                                    "key": "Content-Type",
-                                    "value": "application/json"
-                                }
-                            ],
-                            "body": "{\n    \"data\": {\n        \"period\": {\n            \"id\": 1,\n            \"label\": \"2026-01-07\",\n            \"start\": \"2026-01-01\",\n            \"end\": \"2026-01-07\",\n            \"target\": 5,\n            \"actual\": null,\n            \"deviation\": null,\n            \"measurement_count\": 0,\n            \"partial\": false,\n            \"closed\": false,\n            \"closed_at\": null,\n            \"measured_stages\": 0,\n            \"expected_stages\": 2\n        },\n        \"item\": {\n            \"id\": \"f9940629-87b9-473a-914e-79dc801fc7ca\",\n            \"name\": \"Blok A\",\n            \"progress\": null\n        },\n        \"submission\": {\n            \"id\": 12,\n            \"period_id\": 1,\n            \"item_id\": \"f9940629-87b9-473a-914e-79dc801fc7ca\",\n            \"status\": \"pending\",\n            \"values\": {\n                \"3440f2b4-5d58-4c68-827e-19b628e30c9a\": 50\n            },\n            \"notes\": \"Pengelasan blok A selesai\",\n            \"submitted_by\": {\n                \"id\": 3,\n                \"name\": \"Budi Santoso\"\n            },\n            \"submitted_at\": \"2026-12-02T10:15:00+07:00\",\n            \"reviewed_by\": null,\n            \"reviewed_at\": null,\n            \"review_note\": null,\n            \"attachments\": [\n                {\n                    \"id\": 7,\n                    \"kind\": \"photo\",\n                    \"name\": \"lambung.jpg\",\n                    \"mime\": \"image/jpeg\",\n                    \"size\": 245123,\n                    \"url\": \"http://127.0.0.1:8000/api/v1/submission-attachments/7\"\n                },\n                {\n                    \"id\": 8,\n                    \"kind\": \"document\",\n                    \"name\": \"berita-acara.pdf\",\n                    \"mime\": \"application/pdf\",\n                    \"size\": 120400,\n                    \"url\": \"http://127.0.0.1:8000/api/v1/submission-attachments/8\"\n                }\n            ]\n        }\n    }\n}"
-                        },
-                        {
-                            "name": "422 Periode sudah ditutup",
-                            "originalRequest": {
-                                "method": "PUT",
-                                "header": [
-                                    {
-                                        "key": "Accept",
-                                        "value": "application/json"
-                                    },
-                                    {
-                                        "key": "Content-Type",
-                                        "value": "application/json"
-                                    }
-                                ],
-                                "url": {
-                                    "raw": "{{base_url}}/api/v1/projects/{{project_id}}/periods/{{period_id}}/measurements",
-                                    "host": [
-                                        "{{base_url}}"
-                                    ],
-                                    "path": [
-                                        "api",
-                                        "v1",
-                                        "projects",
-                                        "{{project_id}}",
-                                        "periods",
-                                        "{{period_id}}",
-                                        "measurements"
-                                    ]
-                                },
-                                "body": {
-                                    "mode": "raw",
-                                    "raw": "{\n    \"item\": \"{{item_id}}\",\n    \"values\": {\n        \"{{stage_id}}\": 50\n    },\n    \"notes\": \"Pengelasan blok A selesai\"\n}",
-                                    "options": {
-                                        "raw": {
-                                            "language": "json"
-                                        }
-                                    }
-                                }
-                            },
-                            "code": 422,
-                            "status": "Unprocessable Content",
-                            "_postman_previewlanguage": "json",
-                            "header": [
-                                {
-                                    "key": "Content-Type",
-                                    "value": "application/json"
-                                }
-                            ],
-                            "body": "{\n    \"message\": \"Periode telah ditutup.\",\n    \"errors\": {\n        \"period\": [\n            \"Periode telah ditutup.\"\n        ]\n    }\n}"
-                        }
-                    ],
-                    "event": [
-                        {
-                            "listen": "test",
-                            "script": {
-                                "type": "text/javascript",
-                                "exec": [
-                                    "pm.test('Status 201', () => pm.response.to.have.status(201));",
-                                    "pm.test('Pengajuan berstatus pending', () => {",
-                                    "    const submission = pm.response.json().data.submission;",
-                                    "    pm.expect(submission.status).to.eql('pending');",
-                                    "    pm.collectionVariables.set('submission_id', submission.id);",
-                                    "});"
-                                ]
-                            }
-                        }
-                    ]
-                },
-                {
-                    "name": "Ajukan realisasi item + foto & dokumen (multipart)",
+                    "name": "Ajukan realisasi tahap (catatan, foto, dokumen)",
                     "request": {
                         "method": "POST",
                         "header": [
@@ -782,9 +623,15 @@
                                     "type": "text"
                                 },
                                 {
-                                    "key": "values[{{stage_id}}]",
-                                    "value": "50",
+                                    "key": "stage",
+                                    "value": "{{stage_id}}",
                                     "type": "text"
+                                },
+                                {
+                                    "key": "value",
+                                    "value": "50",
+                                    "type": "text",
+                                    "description": "Persen 0 sampai 100. Kosongkan untuk menghapus pengukuran tahap saat disetujui."
                                 },
                                 {
                                     "key": "notes",
@@ -803,7 +650,7 @@
                                 }
                             ]
                         },
-                        "description": "Sama seperti permintaan JSON, tetapi dikirim sebagai `multipart/form-data` agar bisa melampirkan:\n- `photos[]`: foto dokumentasi (JPG, PNG, WEBP; maks. 10 foto, 10 MB per foto)\n- `documents[]`: dokumen pendukung (PDF, DOC, DOCX, XLS, XLSX; maks. 10 dokumen, 20 MB per dokumen)\n\nNilai tahap dikirim sebagai `values[<stage_id>]`; kosongkan nilainya untuk menghapus pengukuran tahap. Jangan set header `Content-Type` secara manual; Postman dan klien HTTP mengisinya lengkap dengan boundary.\n\nPilih file lewat kolom **Value** pada tab Body. Siapa yang mengajukan dan waktunya (`submitted_by`, `submitted_at`) dicatat server dari token."
+                        "description": "Satu pengajuan untuk satu tahap pekerjaan. Mengirim lagi tahap yang sama sebelum diproses menggantikan nilai dan catatannya."
                     },
                     "response": [
                         {
@@ -840,9 +687,15 @@
                                             "type": "text"
                                         },
                                         {
-                                            "key": "values[{{stage_id}}]",
-                                            "value": "50",
+                                            "key": "stage",
+                                            "value": "{{stage_id}}",
                                             "type": "text"
+                                        },
+                                        {
+                                            "key": "value",
+                                            "value": "50",
+                                            "type": "text",
+                                            "description": "Persen 0 sampai 100. Kosongkan untuk menghapus pengukuran tahap saat disetujui."
                                         },
                                         {
                                             "key": "notes",
@@ -860,7 +713,8 @@
                                             "src": []
                                         }
                                     ]
-                                }
+                                },
+                                "description": "Satu pengajuan untuk satu tahap pekerjaan. Mengirim lagi tahap yang sama sebelum diproses menggantikan nilai dan catatannya."
                             },
                             "code": 201,
                             "status": "Created",
@@ -871,7 +725,7 @@
                                     "value": "application/json"
                                 }
                             ],
-                            "body": "{\n    \"data\": {\n        \"period\": {\n            \"id\": 1,\n            \"label\": \"2026-01-07\",\n            \"start\": \"2026-01-01\",\n            \"end\": \"2026-01-07\",\n            \"target\": 5,\n            \"actual\": null,\n            \"deviation\": null,\n            \"measurement_count\": 0,\n            \"partial\": false,\n            \"closed\": false,\n            \"closed_at\": null,\n            \"measured_stages\": 0,\n            \"expected_stages\": 2\n        },\n        \"item\": {\n            \"id\": \"f9940629-87b9-473a-914e-79dc801fc7ca\",\n            \"name\": \"Blok A\",\n            \"progress\": null\n        },\n        \"submission\": {\n            \"id\": 12,\n            \"period_id\": 1,\n            \"item_id\": \"f9940629-87b9-473a-914e-79dc801fc7ca\",\n            \"status\": \"pending\",\n            \"values\": {\n                \"3440f2b4-5d58-4c68-827e-19b628e30c9a\": 50\n            },\n            \"notes\": \"Pengelasan blok A selesai\",\n            \"submitted_by\": {\n                \"id\": 3,\n                \"name\": \"Budi Santoso\"\n            },\n            \"submitted_at\": \"2026-12-02T10:15:00+07:00\",\n            \"reviewed_by\": null,\n            \"reviewed_at\": null,\n            \"review_note\": null,\n            \"attachments\": [\n                {\n                    \"id\": 7,\n                    \"kind\": \"photo\",\n                    \"name\": \"lambung.jpg\",\n                    \"mime\": \"image/jpeg\",\n                    \"size\": 245123,\n                    \"url\": \"http://127.0.0.1:8000/api/v1/submission-attachments/7\"\n                },\n                {\n                    \"id\": 8,\n                    \"kind\": \"document\",\n                    \"name\": \"berita-acara.pdf\",\n                    \"mime\": \"application/pdf\",\n                    \"size\": 120400,\n                    \"url\": \"http://127.0.0.1:8000/api/v1/submission-attachments/8\"\n                }\n            ]\n        }\n    }\n}"
+                            "body": "{\n    \"data\": {\n        \"period\": {\n            \"id\": 1,\n            \"label\": \"2026-01-07\",\n            \"start\": \"2026-01-01\",\n            \"end\": \"2026-01-07\",\n            \"target\": 5,\n            \"actual\": null,\n            \"deviation\": null,\n            \"measurement_count\": 0,\n            \"partial\": false,\n            \"closed\": false,\n            \"closed_at\": null,\n            \"measured_stages\": 0,\n            \"expected_stages\": 2\n        },\n        \"item\": {\n            \"id\": \"f9940629-87b9-473a-914e-79dc801fc7ca\",\n            \"name\": \"Blok A\",\n            \"progress\": null\n        },\n        \"submission\": {\n            \"id\": 12,\n            \"period_id\": 1,\n            \"item_id\": \"f9940629-87b9-473a-914e-79dc801fc7ca\",\n            \"stage_id\": \"3440f2b4-5d58-4c68-827e-19b628e30c9a\",\n            \"status\": \"pending\",\n            \"value\": 50,\n            \"notes\": \"Pengelasan blok A selesai\",\n            \"submitted_by\": {\n                \"id\": 3,\n                \"name\": \"Budi Santoso\"\n            },\n            \"submitted_at\": \"2026-12-02T10:15:00+07:00\",\n            \"reviewed_by\": null,\n            \"reviewed_at\": null,\n            \"review_note\": null,\n            \"attachments\": [\n                {\n                    \"id\": 7,\n                    \"kind\": \"photo\",\n                    \"name\": \"lambung.jpg\",\n                    \"mime\": \"image/jpeg\",\n                    \"size\": 245123,\n                    \"url\": \"http://127.0.0.1:8000/api/v1/submission-attachments/7\"\n                },\n                {\n                    \"id\": 8,\n                    \"kind\": \"document\",\n                    \"name\": \"berita-acara.pdf\",\n                    \"mime\": \"application/pdf\",\n                    \"size\": 120400,\n                    \"url\": \"http://127.0.0.1:8000/api/v1/submission-attachments/8\"\n                }\n            ]\n        }\n    }\n}"
                         },
                         {
                             "name": "422 Lampiran tidak valid",
@@ -907,9 +761,15 @@
                                             "type": "text"
                                         },
                                         {
-                                            "key": "values[{{stage_id}}]",
-                                            "value": "50",
+                                            "key": "stage",
+                                            "value": "{{stage_id}}",
                                             "type": "text"
+                                        },
+                                        {
+                                            "key": "value",
+                                            "value": "50",
+                                            "type": "text",
+                                            "description": "Persen 0 sampai 100. Kosongkan untuk menghapus pengukuran tahap saat disetujui."
                                         },
                                         {
                                             "key": "notes",
@@ -927,7 +787,8 @@
                                             "src": []
                                         }
                                     ]
-                                }
+                                },
+                                "description": "Satu pengajuan untuk satu tahap pekerjaan. Mengirim lagi tahap yang sama sebelum diproses menggantikan nilai dan catatannya."
                             },
                             "code": 422,
                             "status": "Unprocessable Content",
@@ -939,6 +800,154 @@
                                 }
                             ],
                             "body": "{\n    \"message\": \"Foto harus berupa gambar JPG, PNG, atau WEBP.\",\n    \"errors\": {\n        \"photos.0\": [\n            \"Foto harus berupa gambar JPG, PNG, atau WEBP.\"\n        ]\n    }\n}"
+                        },
+                        {
+                            "name": "422 Periode sudah ditutup",
+                            "originalRequest": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/api/v1/projects/{{project_id}}/periods/{{period_id}}/submissions",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "v1",
+                                        "projects",
+                                        "{{project_id}}",
+                                        "periods",
+                                        "{{period_id}}",
+                                        "submissions"
+                                    ]
+                                },
+                                "body": {
+                                    "mode": "formdata",
+                                    "formdata": [
+                                        {
+                                            "key": "item",
+                                            "value": "{{item_id}}",
+                                            "type": "text"
+                                        },
+                                        {
+                                            "key": "stage",
+                                            "value": "{{stage_id}}",
+                                            "type": "text"
+                                        },
+                                        {
+                                            "key": "value",
+                                            "value": "50",
+                                            "type": "text",
+                                            "description": "Persen 0 sampai 100. Kosongkan untuk menghapus pengukuran tahap saat disetujui."
+                                        },
+                                        {
+                                            "key": "notes",
+                                            "value": "Pengelasan blok A selesai",
+                                            "type": "text"
+                                        },
+                                        {
+                                            "key": "photos[]",
+                                            "type": "file",
+                                            "src": []
+                                        },
+                                        {
+                                            "key": "documents[]",
+                                            "type": "file",
+                                            "src": []
+                                        }
+                                    ]
+                                },
+                                "description": "Satu pengajuan untuk satu tahap pekerjaan. Mengirim lagi tahap yang sama sebelum diproses menggantikan nilai dan catatannya."
+                            },
+                            "code": 422,
+                            "status": "Unprocessable Content",
+                            "_postman_previewlanguage": "json",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"Periode telah ditutup.\",\n    \"errors\": {\n        \"period\": [\n            \"Periode telah ditutup.\"\n        ]\n    }\n}"
+                        },
+                        {
+                            "name": "Tahap tidak dikirim",
+                            "originalRequest": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/api/v1/projects/{{project_id}}/periods/{{period_id}}/submissions",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "v1",
+                                        "projects",
+                                        "{{project_id}}",
+                                        "periods",
+                                        "{{period_id}}",
+                                        "submissions"
+                                    ]
+                                },
+                                "body": {
+                                    "mode": "formdata",
+                                    "formdata": [
+                                        {
+                                            "key": "item",
+                                            "value": "{{item_id}}",
+                                            "type": "text"
+                                        },
+                                        {
+                                            "key": "stage",
+                                            "value": "{{stage_id}}",
+                                            "type": "text"
+                                        },
+                                        {
+                                            "key": "value",
+                                            "value": "50",
+                                            "type": "text",
+                                            "description": "Persen 0 sampai 100. Kosongkan untuk menghapus pengukuran tahap saat disetujui."
+                                        },
+                                        {
+                                            "key": "notes",
+                                            "value": "Pengelasan blok A selesai",
+                                            "type": "text"
+                                        },
+                                        {
+                                            "key": "photos[]",
+                                            "type": "file",
+                                            "src": []
+                                        },
+                                        {
+                                            "key": "documents[]",
+                                            "type": "file",
+                                            "src": []
+                                        }
+                                    ]
+                                },
+                                "description": "Satu pengajuan untuk satu tahap pekerjaan. Mengirim lagi tahap yang sama sebelum diproses menggantikan nilai dan catatannya."
+                            },
+                            "code": 422,
+                            "status": "Unprocessable Content",
+                            "_postman_previewlanguage": "json",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"Pilih tahap pekerjaan.\",\n    \"errors\": {\n        \"stage\": [\n            \"Pilih tahap pekerjaan.\"\n        ]\n    }\n}"
                         }
                     ],
                     "event": [
@@ -949,6 +958,10 @@
                                 "exec": [
                                     "pm.test('Status 201', () => pm.response.to.have.status(201));",
                                     "const submission = pm.response.json().data.submission;",
+                                    "pm.test('Pengajuan berstatus pending untuk tahap yang dikirim', () => {",
+                                    "    pm.expect(submission.status).to.eql('pending');",
+                                    "    pm.expect(submission.stage_id).to.eql(pm.collectionVariables.get('stage_id'));",
+                                    "});",
                                     "pm.collectionVariables.set('submission_id', submission.id);",
                                     "if (submission.attachments.length) {",
                                     "    pm.collectionVariables.set('attachment_id', submission.attachments[0].id);",
@@ -986,6 +999,12 @@
                                 {
                                     "key": "item",
                                     "value": "{{item_id}}"
+                                },
+                                {
+                                    "key": "stage",
+                                    "value": "{{stage_id}}",
+                                    "disabled": true,
+                                    "description": "Opsional: hanya riwayat tahap ini."
                                 }
                             ]
                         },
@@ -1033,7 +1052,7 @@
                                     "value": "application/json"
                                 }
                             ],
-                            "body": "{\n    \"data\": [\n        {\n            \"id\": 12,\n            \"period_id\": 1,\n            \"item_id\": \"f9940629-87b9-473a-914e-79dc801fc7ca\",\n            \"status\": \"pending\",\n            \"values\": {\n                \"3440f2b4-5d58-4c68-827e-19b628e30c9a\": 50\n            },\n            \"notes\": \"Pengelasan blok A selesai\",\n            \"submitted_by\": {\n                \"id\": 3,\n                \"name\": \"Budi Santoso\"\n            },\n            \"submitted_at\": \"2026-12-02T10:15:00+07:00\",\n            \"reviewed_by\": null,\n            \"reviewed_at\": null,\n            \"review_note\": null,\n            \"attachments\": [\n                {\n                    \"id\": 7,\n                    \"kind\": \"photo\",\n                    \"name\": \"lambung.jpg\",\n                    \"mime\": \"image/jpeg\",\n                    \"size\": 245123,\n                    \"url\": \"http://127.0.0.1:8000/api/v1/submission-attachments/7\"\n                },\n                {\n                    \"id\": 8,\n                    \"kind\": \"document\",\n                    \"name\": \"berita-acara.pdf\",\n                    \"mime\": \"application/pdf\",\n                    \"size\": 120400,\n                    \"url\": \"http://127.0.0.1:8000/api/v1/submission-attachments/8\"\n                }\n            ]\n        }\n    ]\n}"
+                            "body": "{\n    \"data\": [\n        {\n            \"id\": 12,\n            \"period_id\": 1,\n            \"item_id\": \"f9940629-87b9-473a-914e-79dc801fc7ca\",\n            \"stage_id\": \"3440f2b4-5d58-4c68-827e-19b628e30c9a\",\n            \"status\": \"pending\",\n            \"value\": 50,\n            \"notes\": \"Pengelasan blok A selesai\",\n            \"submitted_by\": {\n                \"id\": 3,\n                \"name\": \"Budi Santoso\"\n            },\n            \"submitted_at\": \"2026-12-02T10:15:00+07:00\",\n            \"reviewed_by\": null,\n            \"reviewed_at\": null,\n            \"review_note\": null,\n            \"attachments\": [\n                {\n                    \"id\": 7,\n                    \"kind\": \"photo\",\n                    \"name\": \"lambung.jpg\",\n                    \"mime\": \"image/jpeg\",\n                    \"size\": 245123,\n                    \"url\": \"http://127.0.0.1:8000/api/v1/submission-attachments/7\"\n                },\n                {\n                    \"id\": 8,\n                    \"kind\": \"document\",\n                    \"name\": \"berita-acara.pdf\",\n                    \"mime\": \"application/pdf\",\n                    \"size\": 120400,\n                    \"url\": \"http://127.0.0.1:8000/api/v1/submission-attachments/8\"\n                }\n            ]\n        }\n    ]\n}"
                         }
                     ],
                     "event": [
@@ -1113,7 +1132,7 @@
                                     "value": "application/json"
                                 }
                             ],
-                            "body": "{\n    \"data\": {\n        \"id\": 1,\n        \"label\": \"2026-01-07\",\n        \"start\": \"2026-01-01\",\n        \"end\": \"2026-01-07\",\n        \"target\": 5,\n        \"actual\": 3,\n        \"deviation\": -2,\n        \"measurement_count\": 1,\n        \"partial\": true,\n        \"closed\": true,\n        \"closed_at\": \"2026-11-29 21:03:47\",\n        \"measured_stages\": 1,\n        \"expected_stages\": 4,\n        \"groups\": [\n            {\n                \"id\": \"0acd3c31-d4e5-4021-8546-dbffe1ba09da\",\n                \"name\": \"Lambung\",\n                \"weight\": 100,\n                \"progress\": 3,\n                \"contribution\": 3,\n                \"items\": [\n                    {\n                        \"id\": \"f9940629-87b9-473a-914e-79dc801fc7ca\",\n                        \"name\": \"Blok A\",\n                        \"cancelled\": false,\n                        \"weight\": 10,\n                        \"progress\": 30,\n                        \"contribution\": 3,\n                        \"previous_progress\": null,\n                        \"stages\": [\n                            {\n                                \"id\": \"3440f2b4-5d58-4c68-827e-19b628e30c9a\",\n                                \"name\": \"Persiapan\",\n                                \"weight\": 60,\n                                \"value\": 50,\n                                \"previous\": null\n                            },\n                            {\n                                \"id\": \"96582e52-d676-4b15-8427-764f325bb1d6\",\n                                \"name\": \"Pengecatan\",\n                                \"weight\": 40,\n                                \"value\": null,\n                                \"previous\": null\n                            }\n                        ]\n                    },\n                    {\n                        \"id\": \"59ee91b9-6348-4426-82dc-b2084060caf3\",\n                        \"name\": \"Blok B\",\n                        \"cancelled\": false,\n                        \"weight\": 90,\n                        \"progress\": null,\n                        \"contribution\": null,\n                        \"previous_progress\": null,\n                        \"stages\": [\n                            {\n                                \"id\": \"3440f2b4-5d58-4c68-827e-19b628e30c9a\",\n                                \"name\": \"Persiapan\",\n                                \"weight\": 60,\n                                \"value\": null,\n                                \"previous\": null\n                            },\n                            {\n                                \"id\": \"96582e52-d676-4b15-8427-764f325bb1d6\",\n                                \"name\": \"Pengecatan\",\n                                \"weight\": 40,\n                                \"value\": null,\n                                \"previous\": null\n                            }\n                        ]\n                    }\n                ]\n            }\n        ]\n    }\n}"
+                            "body": "{\n    \"data\": {\n        \"id\": 1,\n        \"label\": \"2026-01-07\",\n        \"start\": \"2026-01-01\",\n        \"end\": \"2026-01-07\",\n        \"target\": 5,\n        \"actual\": 3,\n        \"deviation\": -2,\n        \"measurement_count\": 1,\n        \"partial\": true,\n        \"closed\": true,\n        \"closed_at\": \"2026-11-29 21:03:47\",\n        \"measured_stages\": 1,\n        \"expected_stages\": 4,\n        \"groups\": [\n            {\n                \"id\": \"0acd3c31-d4e5-4021-8546-dbffe1ba09da\",\n                \"name\": \"Lambung\",\n                \"weight\": 100,\n                \"progress\": 3,\n                \"contribution\": 3,\n                \"items\": [\n                    {\n                        \"id\": \"f9940629-87b9-473a-914e-79dc801fc7ca\",\n                        \"name\": \"Blok A\",\n                        \"cancelled\": false,\n                        \"weight\": 10,\n                        \"progress\": 30,\n                        \"contribution\": 3,\n                        \"previous_progress\": null,\n                        \"stages\": [\n                            {\n                                \"id\": \"3440f2b4-5d58-4c68-827e-19b628e30c9a\",\n                                \"name\": \"Persiapan\",\n                                \"weight\": 60,\n                                \"value\": 50,\n                                \"previous\": null,\n                                \"submission\": null\n                            },\n                            {\n                                \"id\": \"96582e52-d676-4b15-8427-764f325bb1d6\",\n                                \"name\": \"Pengecatan\",\n                                \"weight\": 40,\n                                \"value\": null,\n                                \"previous\": null,\n                                \"submission\": null\n                            }\n                        ]\n                    },\n                    {\n                        \"id\": \"59ee91b9-6348-4426-82dc-b2084060caf3\",\n                        \"name\": \"Blok B\",\n                        \"cancelled\": false,\n                        \"weight\": 90,\n                        \"progress\": null,\n                        \"contribution\": null,\n                        \"previous_progress\": null,\n                        \"stages\": [\n                            {\n                                \"id\": \"3440f2b4-5d58-4c68-827e-19b628e30c9a\",\n                                \"name\": \"Persiapan\",\n                                \"weight\": 60,\n                                \"value\": null,\n                                \"previous\": null,\n                                \"submission\": null\n                            },\n                            {\n                                \"id\": \"96582e52-d676-4b15-8427-764f325bb1d6\",\n                                \"name\": \"Pengecatan\",\n                                \"weight\": 40,\n                                \"value\": null,\n                                \"previous\": null,\n                                \"submission\": null\n                            }\n                        ]\n                    }\n                ]\n            }\n        ]\n    }\n}"
                         },
                         {
                             "name": "422 Periode sudah ditutup",
@@ -1228,7 +1247,7 @@
                                     "value": "application/json"
                                 }
                             ],
-                            "body": "{\n    \"data\": [\n        {\n            \"id\": 12,\n            \"period_id\": 1,\n            \"item_id\": \"f9940629-87b9-473a-914e-79dc801fc7ca\",\n            \"status\": \"pending\",\n            \"values\": {\n                \"3440f2b4-5d58-4c68-827e-19b628e30c9a\": 50\n            },\n            \"notes\": \"Pengelasan blok A selesai\",\n            \"submitted_by\": {\n                \"id\": 3,\n                \"name\": \"Budi Santoso\"\n            },\n            \"submitted_at\": \"2026-12-02T10:15:00+07:00\",\n            \"reviewed_by\": null,\n            \"reviewed_at\": null,\n            \"review_note\": null,\n            \"attachments\": [\n                {\n                    \"id\": 7,\n                    \"kind\": \"photo\",\n                    \"name\": \"lambung.jpg\",\n                    \"mime\": \"image/jpeg\",\n                    \"size\": 245123,\n                    \"url\": \"http://127.0.0.1:8000/api/v1/submission-attachments/7\"\n                },\n                {\n                    \"id\": 8,\n                    \"kind\": \"document\",\n                    \"name\": \"berita-acara.pdf\",\n                    \"mime\": \"application/pdf\",\n                    \"size\": 120400,\n                    \"url\": \"http://127.0.0.1:8000/api/v1/submission-attachments/8\"\n                }\n            ],\n            \"project_id\": 1,\n            \"project_name\": \"ASD Harbour Tug\",\n            \"period_label\": \"Minggu 1\",\n            \"item_name\": \"Blok A\",\n            \"stages\": {\n                \"3440f2b4-5d58-4c68-827e-19b628e30c9a\": \"Persiapan\"\n            }\n        }\n    ]\n}"
+                            "body": "{\n    \"data\": [\n        {\n            \"id\": 12,\n            \"period_id\": 1,\n            \"item_id\": \"f9940629-87b9-473a-914e-79dc801fc7ca\",\n            \"stage_id\": \"3440f2b4-5d58-4c68-827e-19b628e30c9a\",\n            \"status\": \"pending\",\n            \"value\": 50,\n            \"notes\": \"Pengelasan blok A selesai\",\n            \"submitted_by\": {\n                \"id\": 3,\n                \"name\": \"Budi Santoso\"\n            },\n            \"submitted_at\": \"2026-12-02T10:15:00+07:00\",\n            \"reviewed_by\": null,\n            \"reviewed_at\": null,\n            \"review_note\": null,\n            \"attachments\": [\n                {\n                    \"id\": 7,\n                    \"kind\": \"photo\",\n                    \"name\": \"lambung.jpg\",\n                    \"mime\": \"image/jpeg\",\n                    \"size\": 245123,\n                    \"url\": \"http://127.0.0.1:8000/api/v1/submission-attachments/7\"\n                },\n                {\n                    \"id\": 8,\n                    \"kind\": \"document\",\n                    \"name\": \"berita-acara.pdf\",\n                    \"mime\": \"application/pdf\",\n                    \"size\": 120400,\n                    \"url\": \"http://127.0.0.1:8000/api/v1/submission-attachments/8\"\n                }\n            ],\n            \"project_id\": 1,\n            \"project_name\": \"ASD Harbour Tug\",\n            \"period_label\": \"Minggu 1\",\n            \"item_name\": \"Blok A\",\n            \"stage_name\": \"Persiapan\"\n        }\n    ]\n}"
                         },
                         {
                             "name": "403 Tidak punya hak persetujuan",
@@ -1348,7 +1367,7 @@
                                     "value": "application/json"
                                 }
                             ],
-                            "body": "{\n    \"data\": {\n        \"id\": 12,\n        \"period_id\": 1,\n        \"item_id\": \"f9940629-87b9-473a-914e-79dc801fc7ca\",\n        \"status\": \"approved\",\n        \"values\": {\n            \"3440f2b4-5d58-4c68-827e-19b628e30c9a\": 50\n        },\n        \"notes\": \"Pengelasan blok A selesai\",\n        \"submitted_by\": {\n            \"id\": 3,\n            \"name\": \"Budi Santoso\"\n        },\n        \"submitted_at\": \"2026-12-02T10:15:00+07:00\",\n        \"reviewed_by\": \"Sari Dewi\",\n        \"reviewed_at\": \"2026-12-02T14:05:00+07:00\",\n        \"review_note\": null,\n        \"attachments\": [\n            {\n                \"id\": 7,\n                \"kind\": \"photo\",\n                \"name\": \"lambung.jpg\",\n                \"mime\": \"image/jpeg\",\n                \"size\": 245123,\n                \"url\": \"http://127.0.0.1:8000/api/v1/submission-attachments/7\"\n            },\n            {\n                \"id\": 8,\n                \"kind\": \"document\",\n                \"name\": \"berita-acara.pdf\",\n                \"mime\": \"application/pdf\",\n                \"size\": 120400,\n                \"url\": \"http://127.0.0.1:8000/api/v1/submission-attachments/8\"\n            }\n        ]\n    }\n}"
+                            "body": "{\n    \"data\": {\n        \"id\": 12,\n        \"period_id\": 1,\n        \"item_id\": \"f9940629-87b9-473a-914e-79dc801fc7ca\",\n        \"stage_id\": \"3440f2b4-5d58-4c68-827e-19b628e30c9a\",\n        \"status\": \"approved\",\n        \"value\": 50,\n        \"notes\": \"Pengelasan blok A selesai\",\n        \"submitted_by\": {\n            \"id\": 3,\n            \"name\": \"Budi Santoso\"\n        },\n        \"submitted_at\": \"2026-12-02T10:15:00+07:00\",\n        \"reviewed_by\": \"Sari Dewi\",\n        \"reviewed_at\": \"2026-12-02T14:05:00+07:00\",\n        \"review_note\": null,\n        \"attachments\": [\n            {\n                \"id\": 7,\n                \"kind\": \"photo\",\n                \"name\": \"lambung.jpg\",\n                \"mime\": \"image/jpeg\",\n                \"size\": 245123,\n                \"url\": \"http://127.0.0.1:8000/api/v1/submission-attachments/7\"\n            },\n            {\n                \"id\": 8,\n                \"kind\": \"document\",\n                \"name\": \"berita-acara.pdf\",\n                \"mime\": \"application/pdf\",\n                \"size\": 120400,\n                \"url\": \"http://127.0.0.1:8000/api/v1/submission-attachments/8\"\n            }\n        ]\n    }\n}"
                         },
                         {
                             "name": "403 Pengajuan sendiri",
@@ -1527,7 +1546,7 @@
                                     "value": "application/json"
                                 }
                             ],
-                            "body": "{\n    \"data\": {\n        \"id\": 12,\n        \"period_id\": 1,\n        \"item_id\": \"f9940629-87b9-473a-914e-79dc801fc7ca\",\n        \"status\": \"rejected\",\n        \"values\": {\n            \"3440f2b4-5d58-4c68-827e-19b628e30c9a\": 50\n        },\n        \"notes\": \"Pengelasan blok A selesai\",\n        \"submitted_by\": {\n            \"id\": 3,\n            \"name\": \"Budi Santoso\"\n        },\n        \"submitted_at\": \"2026-12-02T10:15:00+07:00\",\n        \"reviewed_by\": \"Sari Dewi\",\n        \"reviewed_at\": \"2026-12-02T14:05:00+07:00\",\n        \"review_note\": \"Foto kurang jelas, mohon ulangi pengukuran.\",\n        \"attachments\": [\n            {\n                \"id\": 7,\n                \"kind\": \"photo\",\n                \"name\": \"lambung.jpg\",\n                \"mime\": \"image/jpeg\",\n                \"size\": 245123,\n                \"url\": \"http://127.0.0.1:8000/api/v1/submission-attachments/7\"\n            },\n            {\n                \"id\": 8,\n                \"kind\": \"document\",\n                \"name\": \"berita-acara.pdf\",\n                \"mime\": \"application/pdf\",\n                \"size\": 120400,\n                \"url\": \"http://127.0.0.1:8000/api/v1/submission-attachments/8\"\n            }\n        ]\n    }\n}"
+                            "body": "{\n    \"data\": {\n        \"id\": 12,\n        \"period_id\": 1,\n        \"item_id\": \"f9940629-87b9-473a-914e-79dc801fc7ca\",\n        \"stage_id\": \"3440f2b4-5d58-4c68-827e-19b628e30c9a\",\n        \"status\": \"rejected\",\n        \"value\": 50,\n        \"notes\": \"Pengelasan blok A selesai\",\n        \"submitted_by\": {\n            \"id\": 3,\n            \"name\": \"Budi Santoso\"\n        },\n        \"submitted_at\": \"2026-12-02T10:15:00+07:00\",\n        \"reviewed_by\": \"Sari Dewi\",\n        \"reviewed_at\": \"2026-12-02T14:05:00+07:00\",\n        \"review_note\": \"Foto kurang jelas, mohon ulangi pengukuran.\",\n        \"attachments\": [\n            {\n                \"id\": 7,\n                \"kind\": \"photo\",\n                \"name\": \"lambung.jpg\",\n                \"mime\": \"image/jpeg\",\n                \"size\": 245123,\n                \"url\": \"http://127.0.0.1:8000/api/v1/submission-attachments/7\"\n            },\n            {\n                \"id\": 8,\n                \"kind\": \"document\",\n                \"name\": \"berita-acara.pdf\",\n                \"mime\": \"application/pdf\",\n                \"size\": 120400,\n                \"url\": \"http://127.0.0.1:8000/api/v1/submission-attachments/8\"\n            }\n        ]\n    }\n}"
                         },
                         {
                             "name": "422 Alasan kosong",

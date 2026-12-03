@@ -8,7 +8,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
 use stdClass;
 
 /**
- * A period with the work groups, items, and stage values needed to fill the input form.
+ * A period with the work groups, items, stage values, and latest stage submissions needed to fill the input form.
  *
  * @property-read stdClass $resource
  */
@@ -16,8 +16,9 @@ class PeriodDetailResource extends JsonResource
 {
     /**
      * @param  array{groups: list<array<string, mixed>>, measured: int, expected: int}  $report
+     * @param  array<string, array<string, array<string, mixed>>>  $submissions  RealizationSubmission::latestByStage()
      */
-    public function __construct(stdClass $period, private readonly array $report)
+    public function __construct(stdClass $period, private readonly array $report, private readonly array $submissions = [])
     {
         parent::__construct($period);
     }
@@ -37,7 +38,7 @@ class PeriodDetailResource extends JsonResource
                 'weight' => PeriodResource::percent($group['weight']),
                 'progress' => PeriodResource::percent($group['progress']),
                 'contribution' => PeriodResource::percent($group['contribution']),
-                'items' => array_map(fn (array $item): array => self::item($group, $item), $group['items']),
+                'items' => array_map(fn (array $item): array => $this->item($group, $item), $group['items']),
             ], $this->report['groups']),
         ];
     }
@@ -50,7 +51,7 @@ class PeriodDetailResource extends JsonResource
         foreach ($this->report['groups'] as $group) {
             foreach ($group['items'] as $item) {
                 if ($item['id'] === $id) {
-                    return self::item($group, $item);
+                    return $this->item($group, $item);
                 }
             }
         }
@@ -63,7 +64,7 @@ class PeriodDetailResource extends JsonResource
      * @param  array<string, mixed>  $item  a calculated ProgressReport item of that group
      * @return array<string, mixed>
      */
-    public static function item(array $group, array $item): array
+    private function item(array $group, array $item): array
     {
         return [
             'id' => $item['id'],
@@ -79,6 +80,9 @@ class PeriodDetailResource extends JsonResource
                 'weight' => PeriodResource::percent($stage['weight'] ?? 0),
                 'value' => PeriodResource::percent($item['values'][$stage['id']]),
                 'previous' => $item['previous'][$stage['id']] ?? null,
+                'submission' => isset($this->submissions[$item['id']][$stage['id']])
+                    ? SubmissionResource::make($this->submissions[$item['id']][$stage['id']])
+                    : null,
             ], $group['stages']),
         ];
     }

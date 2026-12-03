@@ -233,7 +233,8 @@ class BaselineRevisionTest extends TestCase
     {
         $response = $this->patch(route('projects.update', [$this->project, $period]), [
             'item' => $this->group['items'][$item]['id'],
-            'values' => [$this->group['stages'][0]['id'] => $value],
+            'stage' => $this->group['stages'][0]['id'],
+            'value' => $value,
         ]);
         $this->approvePendingSubmissions();
 
