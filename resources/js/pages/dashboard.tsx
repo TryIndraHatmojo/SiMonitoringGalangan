@@ -599,7 +599,7 @@ export default function Dashboard(props: Monitoring) {
                                                                             'wbs.manage',
                                                                         ) ? (
                                                                             <Link
-                                                                                className="font-medium text-primary"
+                                                                                className="font-medium text-link"
                                                                                 href={workspace(
                                                                                     'wbs',
                                                                                     {

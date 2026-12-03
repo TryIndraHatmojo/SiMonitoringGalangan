@@ -13,7 +13,7 @@ export function PlanCurve({ rows }: { rows: PlanPoint[] }) {
         : [];
 
     return (
-        <figure className="min-w-0 rounded-lg bg-progress-surface p-3 text-progress-foreground">
+        <figure className="min-w-0 rounded-lg border bg-progress-surface p-3 text-progress-foreground">
             <figcaption className="text-sm font-medium">
                 Kurva S rencana (kumulatif)
             </figcaption>

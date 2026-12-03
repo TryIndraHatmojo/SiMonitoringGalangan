@@ -1,78 +1,87 @@
-/* Edit these tokens to change the shadcn and monitoring palette. */
+/*
+ * Palet "Maritime Biru". Terang adalah default; .dark dipakai bila pengguna
+ * memilih tema Gelap.
+ */
 :root {
     color-scheme: light;
 
-    --background: #f3f7f8;
-    --foreground: #142b36;
+    --background: #f3f6fb;
+    --foreground: #0f1a2e;
     --card: #fff;
     --card-foreground: var(--foreground);
     --popover: var(--card);
     --popover-foreground: var(--foreground);
-    --primary: #087e69;
+    --primary: #1d5fd6;
     --primary-foreground: #fff;
-    --secondary: #e7eff5;
-    --secondary-foreground: #245571;
-    --muted: #edf3f5;
-    --muted-foreground: #516675;
-    --accent: #e0f4ee;
-    --accent-foreground: #075b53;
-    --destructive: #b42318;
-    --destructive-foreground: #9f251b;
-    --border: #dbe5e8;
-    --input: #b8c9ce;
-    --ring: #088678;
+    --link: #1d5fd6;
+    --secondary: #e8eef7;
+    --secondary-foreground: #24344f;
+    --muted: #edf1f8;
+    --muted-foreground: #475569;
+    --accent: #e6eefc;
+    --accent-foreground: #174ca8;
+    --destructive: #dc3545;
+    --destructive-foreground: #b4232f;
+    --border: #dce3ee;
+    --input: #b9c5d8;
+    --ring: #1d5fd6;
 
-    --sidebar: #102e43;
-    --sidebar-foreground: #d1e0e7;
-    --sidebar-primary: #65dfc3;
-    --sidebar-primary-foreground: #123849;
-    --sidebar-accent: #25485a;
-    --sidebar-accent-foreground: #91f3db;
-    --sidebar-border: #395363;
-    --sidebar-ring: var(--sidebar-primary);
+    --sidebar: #fff;
+    --sidebar-foreground: #24344f;
+    --sidebar-primary: var(--primary);
+    --sidebar-primary-foreground: #fff;
+    --sidebar-accent: #e6eefc;
+    --sidebar-accent-foreground: #174ca8;
+    --sidebar-border: var(--border);
+    --sidebar-ring: var(--primary);
 
     --chart-1: var(--primary);
-    --chart-2: #657f96;
-    --chart-3: #8c510e;
-    --chart-4: #245571;
-    --chart-5: #a44820;
+    --chart-2: #475569;
+    --chart-3: #b45309;
+    --chart-4: #0b7a55;
+    --chart-5: #b4232f;
 
-    --progress-surface: #12354b;
-    --progress-foreground: #fff;
-    --progress-grid: #486577;
-    --progress-actual: #6ce3c3;
-    --progress-plan: #f8bf73;
+    /* Realisasi dan rencana lebih gelap dari swatch status agar legenda lolos 4.5:1. */
+    --progress-surface: var(--card);
+    --progress-foreground: var(--foreground);
+    --progress-grid: var(--border);
+    --progress-actual: #0b7a55;
+    --progress-plan: #b45309;
 }
 
 .dark {
     color-scheme: dark;
 
-    --background: #0e202b;
-    --foreground: #edf6f8;
-    --card: #132a38;
-    --card-foreground: var(--foreground);
-    --popover: var(--card);
-    --popover-foreground: var(--foreground);
-    --primary: #65dfc3;
-    --primary-foreground: #103c36;
-    --secondary: #203d4d;
-    --secondary-foreground: #d1e0e7;
-    --muted: #1a3341;
-    --muted-foreground: #a6bdc8;
-    --accent: #1c4742;
-    --accent-foreground: #91f3db;
-    --destructive: #a9362f;
-    --destructive-foreground: #ffb4a8;
-    --border: #2c4656;
-    --input: #496777;
-    --ring: var(--primary);
+    --background: #0b111c;
+    --foreground: #e7ecf4;
+    --card: #141d2e;
+    --primary: #2f6feb;
+    --primary-foreground: #fff;
+    --link: #7aaeff;
+    --secondary: #1d2941;
+    --secondary-foreground: #d5ddea;
+    --muted: #1a2436;
+    --muted-foreground: #a3aec0;
+    --accent: #1b2b4d;
+    --accent-foreground: #a9c9ff;
+    /* Sedikit lebih gelap dari #e5484d agar teks putih di tombol tetap terbaca. */
+    --destructive: #c93a40;
+    --destructive-foreground: #ff9ea2;
+    --border: #233047;
+    --input: #3a4a68;
+    --ring: #7aaeff;
 
-    --sidebar: #0b2331;
-    --sidebar-accent: #1d4051;
+    --sidebar: #101828;
+    --sidebar-foreground: #d5ddea;
+    --sidebar-accent: #1b2b4d;
+    --sidebar-accent-foreground: #a9c9ff;
 
-    --chart-1: var(--primary);
-    --chart-2: #a6bdc8;
-    --chart-3: #f8bf73;
-    --chart-4: #80b5d1;
-    --chart-5: #ffad87;
+    --chart-1: var(--link);
+    --chart-2: #a3aec0;
+    --chart-3: #f2a541;
+    --chart-4: #2fbf8a;
+    --chart-5: #ff9ea2;
+
+    --progress-actual: #2fbf8a;
+    --progress-plan: #f2a541;
 }

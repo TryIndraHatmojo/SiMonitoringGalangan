@@ -88,7 +88,7 @@ export function ShipSideView({
                         : 'Belum ada gambar side view. '}
                     {can('form-builder.manage') && (
                         <Link
-                            className="font-medium text-primary underline"
+                            className="font-medium text-link underline"
                             href={workspace('builder', {
                                 query: { project, tab: 'peta' },
                             })}

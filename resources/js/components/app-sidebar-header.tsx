@@ -54,7 +54,7 @@ export function AppSidebarHeader({
                     </div>
                     {can('proyek.manage') && (
                         <Link
-                            className="ml-auto shrink-0 text-sm font-medium text-primary"
+                            className="ml-auto shrink-0 text-sm font-medium text-link"
                             href={workspace('baru')}
                         >
                             + Buat proyek

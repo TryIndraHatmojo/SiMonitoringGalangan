@@ -45,6 +45,7 @@
     --color-border: var(--border);
     --color-input: var(--input);
     --color-ring: var(--ring);
+    --color-link: var(--link);
 
     --color-chart-1: var(--chart-1);
     --color-chart-2: var(--chart-2);
@@ -92,7 +93,7 @@
         @apply my-2 text-sm text-muted-foreground;
     }
     .monitoring small {
-        @apply text-xs font-medium tracking-wide text-primary;
+        @apply text-xs font-medium tracking-wide text-link;
     }
     .monitoring label {
         @apply grid gap-1.5 text-sm font-medium;
