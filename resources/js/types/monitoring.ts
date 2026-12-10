@@ -1,5 +1,14 @@
 export type Weight = string | number | null;
 export type WorkRow = { id: string; name: string; weight?: Weight };
+export type Stage = WorkRow & { children?: WorkRow[] };
+export type LeafStage = {
+    id: string;
+    name: string;
+    weight: number;
+    parent_id: string | null;
+    parent_name: string | null;
+    local_weight: number | null;
+};
 export type Item = WorkRow & {
     weight_tons?: Weight;
     cancelled?: boolean;
@@ -17,7 +26,8 @@ export type Group = {
     id: string;
     name: string;
     items: Item[];
-    stages: WorkRow[];
+    stages: Stage[];
+    leaf_stages?: LeafStage[];
     type?: 'standard' | 'construction' | null;
     manual_project_weight?: Weight;
     project_weight?: Weight;
@@ -84,6 +94,75 @@ export type EstimateDraft = Omit<EstimateInput, 'lines'> & {
 export type SideView = { url: string; width: number; height: number };
 export type Point = [number, number];
 export type BlockAreas = Record<string, Point[]>;
+export function stageLabel(stage: {
+    name: string;
+    parent_name?: string | null;
+}): string {
+    return stage.parent_name
+        ? `${stage.parent_name} › ${stage.name}`
+        : stage.name;
+}
+
+/**
+ * The stages that take realization. The server sends them with effective weights;
+ * a draft that was not calculated yet is flattened here for display only.
+ */
+export function leafStages(
+    group: Pick<Group, 'stages' | 'leaf_stages'>,
+): LeafStage[] {
+    if (group.leaf_stages) {
+        return group.leaf_stages;
+    }
+
+    return group.stages.flatMap((stage): LeafStage[] => {
+        const children = stage.children ?? [];
+
+        if (children.length === 0) {
+            return [
+                {
+                    id: stage.id,
+                    name: stage.name,
+                    weight: Number(stage.weight ?? 0),
+                    parent_id: null,
+                    parent_name: null,
+                    local_weight: null,
+                },
+            ];
+        }
+
+        return children.map((child) => ({
+            id: child.id,
+            name: child.name,
+            weight:
+                (Number(stage.weight ?? 0) * Number(child.weight ?? 0)) / 100,
+            parent_id: stage.id,
+            parent_name: stage.name,
+            local_weight: Number(child.weight ?? 0),
+        }));
+    });
+}
+
+/** Realization of a stage group: its sub-stages weighted by their local weight. Null while none is measured. */
+export function stageGroupProgress(
+    leaves: LeafStage[],
+    parentId: string,
+    values: Record<string, Weight> | undefined,
+): number | null {
+    let progress: number | null = null;
+
+    for (const leaf of leaves) {
+        const value = values?.[leaf.id];
+
+        if (leaf.parent_id === parentId && value != null && value !== '') {
+            progress =
+                (progress ?? 0) +
+                (Number(leaf.local_weight ?? 0) * Number(value)) / 100;
+        }
+    }
+
+    return progress;
+}
+
 export type MapBlock = {
     id: string;
     name: string;
@@ -95,7 +174,12 @@ export type BlockProgress = Record<
     {
         progress: number;
         period_label: string;
-        stages: { name: string; weight: number; value: number | null }[];
+        stages: {
+            name: string;
+            parent_name?: string | null;
+            weight: number;
+            value: number | null;
+        }[];
     }
 >;
 
@@ -107,7 +191,7 @@ export function constructionBlocks(groups: Group[]): MapBlock[] {
                 id: item.id,
                 name: item.name ?? '',
                 group: group.name ?? '',
-                stages: group.stages.map((stage) => stage.name),
+                stages: leafStages(group).map(stageLabel),
             })),
         );
 }

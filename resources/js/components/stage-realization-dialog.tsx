@@ -16,11 +16,13 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { update } from '@/routes/projects';
 import {
+    leafStages,
     percent,
+    stageLabel,
     type Group,
     type Item,
+    type LeafStage,
     type Submission,
-    type WorkRow,
 } from '@/types/monitoring';
 
 type Props = {
@@ -28,7 +30,7 @@ type Props = {
     period: number;
     group: Group;
     item: Item;
-    stage: WorkRow;
+    stage: LeafStage;
     ownPending?: Submission;
 };
 
@@ -41,7 +43,7 @@ function previewProgress(
 ): number | null {
     let progress: number | null = null;
 
-    for (const { id, weight } of group.stages) {
+    for (const { id, weight } of leafStages(group)) {
         const value = id === stage ? typed : item.values?.[id];
 
         if (value != null && value !== '') {
@@ -256,7 +258,7 @@ export function StageRealizationDialog(props: Props) {
                 <Button
                     type="button"
                     variant="outline"
-                    aria-label={`Isi realisasi tahap ${props.stage.name}`}
+                    aria-label={`Isi realisasi tahap ${stageLabel(props.stage)}`}
                 >
                     Isi realisasi
                 </Button>
@@ -264,7 +266,7 @@ export function StageRealizationDialog(props: Props) {
             <DialogContent className="max-h-[85dvh] overflow-y-auto sm:max-w-xl">
                 <DialogHeader>
                     <DialogTitle>
-                        Realisasi tahap {props.stage.name}
+                        Realisasi tahap {stageLabel(props.stage)}
                     </DialogTitle>
                     <DialogDescription>
                         {props.item.name} · {props.group.name}. Nilai masuk ke

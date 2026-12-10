@@ -54,7 +54,7 @@ class FormBuilderWorkbook
                 ? $this->cells($zip, $sheets[self::BLOCK_SHEET], $strings, '/\A[B-D][1-9]\d{0,6}\z/')
                 : null;
             $stageCells = isset($sheets[self::STAGE_SHEET])
-                ? $this->cells($zip, $sheets[self::STAGE_SHEET], $strings, '/\A[B-D][1-9]\d{0,6}\z/')
+                ? $this->cells($zip, $sheets[self::STAGE_SHEET], $strings, '/\A[B-E][1-9]\d{0,6}\z/')
                 : null;
 
             return ['cells' => $cells, 'blockCells' => $blockCells, 'stageCells' => $stageCells, 'uses1904Dates' => $uses1904Dates];

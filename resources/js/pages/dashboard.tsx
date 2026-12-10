@@ -1,5 +1,5 @@
 import { Form, Head, Link, router, usePage } from '@inertiajs/react';
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { FormBuilderWorkspace } from '@/components/form-builder-workspace';
 import { ShipSideView } from '@/components/ship-side-view';
 import { Button } from '@/components/ui/button';
@@ -22,9 +22,12 @@ import { useCan } from '@/hooks/use-can';
 import { workspace } from '@/routes';
 import { store, edit, update } from '@/routes/projects';
 import {
+    leafStages,
     money,
     percent,
     sections,
+    stageGroupProgress,
+    stageLabel,
     type Monitoring,
     type Group,
     type Period,
@@ -156,9 +159,11 @@ function WorkDetail({
     const itemSubmissions = submissions.filter(
         (submission) => submission.item === item.id,
     );
+    const leaves = leafStages(group);
     const stageNames = Object.fromEntries(
-        group.stages.map((stage) => [stage.id, stage.name]),
+        leaves.map((stage) => [stage.id, stageLabel(stage)]),
     );
+    const trailingColumns = (editing && period ? 1 : 0) + (canEdit ? 1 : 0);
     return (
         <>
             <section>
@@ -224,63 +229,126 @@ function WorkDetail({
                         </tr>
                     </thead>
                     <tbody>
-                        {group.stages.map((stage) => {
+                        {leaves.map((stage, index) => {
                             const stageSubmissions = itemSubmissions.filter(
                                 (submission) => submission.stage === stage.id,
                             );
                             const previous = item.previous?.[stage.id];
+                            const startsGroup =
+                                stage.parent_id !== null &&
+                                stage.parent_id !==
+                                    leaves[index - 1]?.parent_id;
+                            const groupWeight = leaves
+                                .filter(
+                                    (leaf) =>
+                                        leaf.parent_id === stage.parent_id,
+                                )
+                                .reduce((sum, leaf) => sum + leaf.weight, 0);
 
                             return (
-                                <tr key={stage.id}>
-                                    <td className="max-sm:font-semibold">
-                                        {stage.name}
-                                    </td>
-                                    <td data-label="Bobot tahap">
-                                        {percent(stage.weight)}
-                                    </td>
-                                    {period && (
-                                        <td data-label="Sebelumnya">
-                                            {previous ? (
-                                                <span>
-                                                    {percent(previous.value)}
-                                                    <small className="block text-muted-foreground">
-                                                        {previous.period_label}
-                                                    </small>
+                                <Fragment key={stage.id}>
+                                    {startsGroup && (
+                                        <tr className="bg-muted/40 font-medium">
+                                            <td>{stage.parent_name}</td>
+                                            <td data-label="Bobot tahap">
+                                                {percent(groupWeight)}
+                                            </td>
+                                            {period && (
+                                                <td className="max-sm:hidden" />
+                                            )}
+                                            <td data-label="Realisasi disetujui">
+                                                {percent(
+                                                    stageGroupProgress(
+                                                        leaves,
+                                                        stage.parent_id!,
+                                                        item.values,
+                                                    ),
+                                                )}
+                                            </td>
+                                            {trailingColumns > 0 && (
+                                                <td
+                                                    className="max-sm:hidden"
+                                                    colSpan={trailingColumns}
+                                                />
+                                            )}
+                                        </tr>
+                                    )}
+                                    <tr>
+                                        <td
+                                            className={
+                                                stage.parent_id
+                                                    ? 'max-sm:font-semibold sm:pl-6'
+                                                    : 'max-sm:font-semibold'
+                                            }
+                                        >
+                                            {stage.parent_id && (
+                                                <span className="text-muted-foreground sm:hidden">
+                                                    {stage.parent_name} ›{' '}
                                                 </span>
-                                            ) : (
-                                                'Belum ada'
+                                            )}
+                                            {stage.name}
+                                        </td>
+                                        <td data-label="Bobot tahap">
+                                            {percent(stage.weight)}
+                                            {stage.local_weight !== null && (
+                                                <small className="block text-muted-foreground">
+                                                    {percent(
+                                                        stage.local_weight,
+                                                    )}{' '}
+                                                    dari {stage.parent_name}
+                                                </small>
                                             )}
                                         </td>
-                                    )}
-                                    <td data-label="Realisasi disetujui">
-                                        {percent(item.values?.[stage.id])}
-                                    </td>
-                                    {editing && period && (
-                                        <td data-label="Pengajuan terakhir">
-                                            <LatestSubmission
-                                                submission={stageSubmissions[0]}
-                                            />
-                                        </td>
-                                    )}
-                                    {canEdit && (
-                                        <td className="max-sm:justify-end!">
-                                            <StageRealizationDialog
-                                                project={project}
-                                                period={period.id}
-                                                group={group}
-                                                item={item}
-                                                stage={stage}
-                                                ownPending={stageSubmissions.find(
-                                                    (submission) =>
-                                                        submission.status ===
-                                                            'pending' &&
-                                                        submission.submitted_by ===
-                                                            auth.user.id,
+                                        {period && (
+                                            <td data-label="Sebelumnya">
+                                                {previous ? (
+                                                    <span>
+                                                        {percent(
+                                                            previous.value,
+                                                        )}
+                                                        <small className="block text-muted-foreground">
+                                                            {
+                                                                previous.period_label
+                                                            }
+                                                        </small>
+                                                    </span>
+                                                ) : (
+                                                    'Belum ada'
                                                 )}
-                                            />
+                                            </td>
+                                        )}
+                                        <td data-label="Realisasi disetujui">
+                                            {percent(item.values?.[stage.id])}
                                         </td>
-                                    )}
-                                </tr>
+                                        {editing && period && (
+                                            <td data-label="Pengajuan terakhir">
+                                                <LatestSubmission
+                                                    submission={
+                                                        stageSubmissions[0]
+                                                    }
+                                                />
+                                            </td>
+                                        )}
+                                        {canEdit && (
+                                            <td className="max-sm:justify-end!">
+                                                <StageRealizationDialog
+                                                    project={project}
+                                                    period={period.id}
+                                                    group={group}
+                                                    item={item}
+                                                    stage={stage}
+                                                    ownPending={stageSubmissions.find(
+                                                        (submission) =>
+                                                            submission.status ===
+                                                                'pending' &&
+                                                            submission.submitted_by ===
+                                                                auth.user.id,
+                                                    )}
+                                                />
+                                            </td>
+                                        )}
+                                    </tr>
+                                </Fragment>
                             );
                         })}
                     </tbody>
@@ -458,7 +526,12 @@ export default function Dashboard(props: Monitoring) {
                                                     )
                                                 }
                                                 options={history.map(
-                                                    ({ id, start, end, label }) => {
+                                                    ({
+                                                        id,
+                                                        start,
+                                                        end,
+                                                        label,
+                                                    }) => {
                                                         const range = `${start} s.d. ${end}`;
 
                                                         return {

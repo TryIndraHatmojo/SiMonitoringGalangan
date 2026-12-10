@@ -105,6 +105,18 @@ Jika ada baris EE, bobot item dan bobot kelompok Konstruksi dihitung dari biaya 
 
 Bobot per item dan per tahap adalah input 0 sampai 100 dengan paling banyak 6 desimal. Angka 100% adalah definisi pekerjaan selesai.
 
+### Tahap bertingkat
+
+Sebuah tahap bisa dipecah menjadi sub-tahap, paling banyak dua tingkat. Bobot sub-tahap dihitung terhadap induknya. Realisasi hanya diisi pada tahap daun, yaitu sub-tahap atau tahap tanpa anak. Baseline lama yang hanya punya tahap datar tetap berlaku tanpa perubahan.
+
+```text
+bobot efektif sub-tahap = bobot induk × bobot sub-tahap ÷ 100
+```
+
+Contoh dari Ferry 1500 GT: Assembly berbobot 45% berisi Fit-up 40%, Welding 55%, dan Inspection 5%. Fit-up bernilai 45 × 40 ÷ 100 = 18% dari kelompok pekerjaan.
+
+Syarat tambahan saat menerbitkan: total bobot sub-tahap setiap induk = 100%, sub-tahap tidak boleh punya sub-tahap lagi, dan id tahap unik dalam kelompok. Bobot efektif dibagi dalam satuan bobot (1.000.000 per 1%) dengan sisa terbesar (`WorkBreakdown::leafStages`), jadi jumlah bobot semua tahap daun selalu tepat 100%.
+
 ### Blok Konstruksi (bobot dari tonase)
 
 ```text
@@ -159,6 +171,8 @@ Setiap periode memakai bobot dari revisi baseline yang ia rujuk. Baseline baru t
 | Realisasi tahap | Input 0 sampai 100, paling banyak 4 desimal (kolom `measurements.value`, `decimal(8,4)`). |
 | Bobot tahap, item, blok | Baseline yang dirujuk periode. |
 | `100` sebagai pembagi | Mengubah persen menjadi pecahan. |
+
+Rumus progres memakai tahap daun dengan bobot efektif, jadi tahap bertingkat tidak mengubah rumus. Progres sebuah induk hanya untuk tampilan: `Σ (bobot sub-tahap × realisasi sub-tahap ÷ 100)`, kosong selama belum ada sub-tahap yang terukur. Pengukuran diharapkan (bagian 4) dihitung per tahap daun.
 
 Tahap kosong tidak menyumbang apa pun, dan bobot tahap lain tetap. Nilai 0 adalah pengukuran yang sah. Pembagi progres kelompok tetap bobot seluruh kelompok, termasuk item yang belum diukur.
 

@@ -54,7 +54,7 @@ class BaselineRevisionTest extends TestCase
         $group = $this->group;
         $group['stages'] = [[...$group['stages'][1], 'weight' => 100]];
 
-        $this->publish($group)->assertSessionHasErrors(['groups' => 'Tahap Persiapan sudah punya realisasi dan tidak bisa dihapus. Ubah bobotnya menjadi 0%.']);
+        $this->publish($group)->assertSessionHasErrors(['groups' => 'Tahap Persiapan sudah punya realisasi dan tidak bisa dihapus atau dijadikan kelompok tahap. Ubah bobotnya menjadi 0%.']);
 
         $this->assertDatabaseCount('baselines', 1);
     }

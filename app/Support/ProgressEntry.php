@@ -103,7 +103,7 @@ class ProgressEntry
         self::ensureOpen($period);
         $groups = json_decode($period->structure, true, flags: JSON_THROW_ON_ERROR);
         $group = array_find($groups, fn (array $group): bool => in_array($data['item'], array_column($group['items'], 'id'), true));
-        abort_if(! $group || array_diff(array_keys($data['values']), array_column($group['stages'], 'id')), 404);
+        abort_if(! $group || array_diff(array_keys($data['values']), array_column(WorkBreakdown::leafStages($group), 'id')), 404);
         $item = array_find($group['items'], fn (array $item): bool => $item['id'] === $data['item']);
         if (WorkBreakdown::isCancelled($item)) {
             throw ValidationException::withMessages(['item' => 'Item ini dibatalkan pada revisi periode ini.']);
@@ -165,7 +165,7 @@ class ProgressEntry
             foreach ($group['items'] as &$item) {
                 $item['previous'] = [];
                 $item['previous_progress'] = null;
-                foreach ($group['stages'] as $stage) {
+                foreach ($group['leaf_stages'] as $stage) {
                     $earlier = $previous[$item['id']][$stage['id']] ?? null;
                     if ($earlier !== null) {
                         $item['previous'][$stage['id']] = $earlier;

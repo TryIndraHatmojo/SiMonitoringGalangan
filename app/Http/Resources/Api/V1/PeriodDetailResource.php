@@ -78,12 +78,15 @@ class PeriodDetailResource extends JsonResource
                 'id' => $stage['id'],
                 'name' => $stage['name'],
                 'weight' => PeriodResource::percent($stage['weight'] ?? 0),
+                'parent_id' => $stage['parent_id'],
+                'parent_name' => $stage['parent_name'],
+                'local_weight' => $stage['local_weight'] === null ? null : PeriodResource::percent($stage['local_weight']),
                 'value' => PeriodResource::percent($item['values'][$stage['id']]),
                 'previous' => $item['previous'][$stage['id']] ?? null,
                 'submission' => isset($this->submissions[$item['id']][$stage['id']])
                     ? SubmissionResource::make($this->submissions[$item['id']][$stage['id']])
                     : null,
-            ], $group['stages']),
+            ], $group['leaf_stages']),
         ];
     }
 }

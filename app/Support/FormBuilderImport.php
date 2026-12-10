@@ -56,6 +56,8 @@ class FormBuilderImport
 
     private const STAGE_HEADERS = ['B8' => 'Kelompok pekerjaan', 'C8' => 'Nama tahap', 'D8' => 'Bobot tahap (%)'];
 
+    private const STAGE_PARENT_HEADER = 'Induk tahap (opsional)';
+
     private const BLANK_CELL = ['type' => '', 'value' => '', 'formula' => false];
 
     public function __construct(private FormBuilderWorkbook $workbook) {}
@@ -203,6 +205,18 @@ class FormBuilderImport
                         'file' => "Total bobot tahap kelompok “{$group['name']}” pada lembar Tahap Pekerjaan harus 100%.",
                     ]);
                 }
+                foreach ($group['stages'] as $stage) {
+                    $childTotal = array_reduce(
+                        $stage['children'] ?? [],
+                        fn (BigDecimal $total, array $child): BigDecimal => $total->plus((string) $child['weight']),
+                        BigDecimal::zero(),
+                    );
+                    if (($stage['children'] ?? []) !== [] && ! $childTotal->isEqualTo(100)) {
+                        throw ValidationException::withMessages([
+                            'file' => "Total bobot sub-tahap “{$stage['name']}” di kelompok “{$group['name']}” pada lembar Tahap Pekerjaan harus 100%.",
+                        ]);
+                    }
+                }
             }
         }
 
@@ -321,12 +335,23 @@ class FormBuilderImport
     private function addStages(array $cells, array &$groups, array &$errors): void
     {
         $this->assertHeaders($cells, self::STAGE_HEADERS, 'Tahap Pekerjaan');
-        foreach ($this->rows($cells, $errors) as $row => $columns) {
+        $rows = $this->rows($cells, $errors);
+        $parentHeader = trim($cells['E8']['value'] ?? '');
+        if ($parentHeader !== '' && $parentHeader !== self::STAGE_PARENT_HEADER) {
+            $this->assertHeaders($cells, ['E8' => self::STAGE_PARENT_HEADER], 'Tahap Pekerjaan');
+        }
+
+        $entries = [];
+        foreach ($rows as $row => $columns) {
             $group = $this->text($columns['B'] ?? self::BLANK_CELL, 255, "B{$row}", $errors, required: true);
             $name = $this->text($columns['C'] ?? self::BLANK_CELL, 255, "C{$row}", $errors, required: true);
             $weight = $this->number($columns['D'] ?? self::BLANK_CELL, 3, "D{$row}", $errors);
+            $parent = $this->text($columns['E'] ?? self::BLANK_CELL, 255, "E{$row}", $errors);
             if ($weight?->isPositive() !== true || $weight->isGreaterThan(100)) {
                 $errors["D{$row}"] ??= 'Isi bobot tahap lebih dari 0 dan maksimal 100.';
+            }
+            if ($parent !== null && $parentHeader === '') {
+                $errors["E{$row}"] ??= 'Tambahkan judul “'.self::STAGE_PARENT_HEADER.'” di E8, atau unduh template Form Builder terbaru.';
             }
             if ($group !== null && ! isset($groups[$group])) {
                 $errors["B{$row}"] ??= 'Tulis nama kelompok yang ada di lembar Item Pekerjaan.';
@@ -334,8 +359,36 @@ class FormBuilderImport
                 continue;
             }
             if ($group !== null && $name !== null && $weight !== null) {
-                $groups[$group]['stages'][] = ['id' => (string) Str::uuid(), 'name' => $name, 'weight' => $weight->toFloat()];
+                $entries[$row] = ['group' => $group, 'name' => $name, 'weight' => $weight->toFloat(), 'parent' => $parent];
             }
+        }
+
+        $parentKeys = [];
+        foreach ($entries as $entry) {
+            if ($entry['parent'] !== null) {
+                continue;
+            }
+            $groups[$entry['group']]['stages'][] = ['id' => (string) Str::uuid(), 'name' => $entry['name'], 'weight' => $entry['weight']];
+            $position = array_key_last($groups[$entry['group']]['stages']);
+            $parentKeys[$entry['group']][$entry['name']][] = $position;
+        }
+        foreach ($entries as $row => $entry) {
+            if ($entry['parent'] === null) {
+                continue;
+            }
+            $positions = $parentKeys[$entry['group']][$entry['parent']] ?? [];
+            if (count($positions) !== 1) {
+                $errors["E{$row}"] ??= $positions === []
+                    ? 'Tulis nama tahap induk yang ada di kolom C pada kelompok yang sama, bukan sub-tahap.'
+                    : 'Nama tahap induk muncul lebih dari sekali pada kelompok ini. Beri nama yang berbeda.';
+
+                continue;
+            }
+            $groups[$entry['group']]['stages'][$positions[0]]['children'][] = [
+                'id' => (string) Str::uuid(),
+                'name' => $entry['name'],
+                'weight' => $entry['weight'],
+            ];
         }
     }
 

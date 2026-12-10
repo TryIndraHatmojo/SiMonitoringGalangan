@@ -207,7 +207,7 @@ class MonitoringController extends Controller
                 continue;
             }
             foreach ($group['items'] as $item) {
-                $blocks[] = ['id' => $item['id'], 'name' => $item['name'] ?? '', 'group' => $group['name'] ?? '', 'stages' => array_column($group['stages'], 'name')];
+                $blocks[] = ['id' => $item['id'], 'name' => $item['name'] ?? '', 'group' => $group['name'] ?? '', 'stages' => array_values(WorkBreakdown::stageLabels($group))];
             }
         }
 
@@ -231,10 +231,11 @@ class MonitoringController extends Controller
                         'progress' => round($item['progress'], 4),
                         'period_label' => $periodLabel,
                         'stages' => array_map(fn (array $stage): array => [
-                            'name' => $stage['name'],
+                            'name' => $stage['parent_name'] === null ? $stage['name'] : $stage['parent_name'].' › '.$stage['name'],
+                            'parent_name' => $stage['parent_name'],
                             'weight' => (float) ($stage['weight'] ?? 0),
                             'value' => isset($item['values'][$stage['id']]) ? (float) $item['values'][$stage['id']] : null,
-                        ], $group['stages']),
+                        ], $group['leaf_stages']),
                     ];
                 }
             }
@@ -271,7 +272,8 @@ class MonitoringController extends Controller
             'groups' => array_map(fn (array $group): array => [
                 'name' => $group['name'],
                 'item_count' => count($group['items']),
-                'stage_count' => count($group['stages']),
+                'stage_count' => count(WorkBreakdown::leafStages($group)),
+                'stage_group_count' => count(array_filter($group['stages'], fn (array $stage): bool => ($stage['children'] ?? []) !== [])),
             ] + (WorkBreakdown::isConstruction($group) ? [
                 'type' => 'construction',
                 'cost_count' => $costCounts[$group['id']] ?? 0,
@@ -496,6 +498,14 @@ class MonitoringController extends Controller
             ];
         }
 
+        $rules['groups.*.stages.*'] = 'array:id,name,weight,children';
+        $rules += [
+            'groups.*.stages.*.children' => 'sometimes|array|list',
+            'groups.*.stages.*.children.*' => 'array:id,name,weight',
+            'groups.*.stages.*.children.*.id' => 'required|uuid|distinct:ignore_case',
+            'groups.*.stages.*.children.*.name' => $name,
+            'groups.*.stages.*.children.*.weight' => $weight,
+        ];
         $rules['groups.*.items.*.cancelled'] = 'boolean';
 
         return $rules;
@@ -553,6 +563,12 @@ class MonitoringController extends Controller
             if (! $construction) {
                 unset($group['manual_project_weight']);
             }
+            foreach ($group['stages'] as &$stage) {
+                if (($stage['children'] ?? []) === []) {
+                    unset($stage['children']);
+                }
+            }
+            unset($stage);
             foreach ($group['items'] as &$item) {
                 if ($construction) {
                     unset($item['weight']);
@@ -696,11 +712,14 @@ class MonitoringController extends Controller
             foreach ([...$group['items'], ...$group['stages']] as $row) {
                 $currentNames[$row['id']] = $row['name'];
             }
+            foreach (WorkBreakdown::leafStages($group) as $leaf) {
+                $currentNames[$leaf['id']] = $leaf['name'];
+            }
         }
         $stages = [];
         foreach ($groups as $group) {
             foreach ($group['items'] as $item) {
-                $stages[$item['id']] = array_column($group['stages'], 'id');
+                $stages[$item['id']] = array_column(WorkBreakdown::leafStages($group), 'id');
             }
         }
 
@@ -713,7 +732,7 @@ class MonitoringController extends Controller
                 throw ValidationException::withMessages(['groups' => 'Item '.$currentNames[$measured->item].' sudah punya realisasi. Tandai dibatalkan, jangan dihapus.']);
             }
             if (! in_array($measured->stage, $stages[$measured->item], true)) {
-                throw ValidationException::withMessages(['groups' => 'Tahap '.$currentNames[$measured->stage].' sudah punya realisasi dan tidak bisa dihapus. Ubah bobotnya menjadi 0%.']);
+                throw ValidationException::withMessages(['groups' => 'Tahap '.$currentNames[$measured->stage].' sudah punya realisasi dan tidak bisa dihapus atau dijadikan kelompok tahap. Ubah bobotnya menjadi 0%.']);
             }
         }
     }

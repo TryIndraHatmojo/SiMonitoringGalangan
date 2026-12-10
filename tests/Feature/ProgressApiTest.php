@@ -233,6 +233,34 @@ class ProgressApiTest extends TestCase
             ->assertJsonPath('data.item.stages.0.previous', $expected);
     }
 
+    public function test_period_detail_lists_sub_stages_as_leaves_with_their_parent_and_effective_weight(): void
+    {
+        $user = User::factory()->create();
+        $ids = $this->vessel($user);
+        $structure = json_decode(DB::table('baselines')->where('project_id', $ids['project'])->value('structure'), true);
+        $structure[0]['stages'][0]['children'] = [
+            ['id' => (string) Str::uuid(), 'name' => 'Marking', 'weight' => 25],
+            ['id' => (string) Str::uuid(), 'name' => 'Cutting', 'weight' => 75],
+        ];
+        DB::table('baselines')->where('project_id', $ids['project'])->update(['structure' => json_encode($structure)]);
+        Sanctum::actingAs($user);
+
+        $this->getJson(route('api.v1.periods.show', [$ids['project'], $ids['period']]))
+            ->assertOk()
+            ->assertJsonPath('data.expected_stages', 3)
+            ->assertJsonCount(3, 'data.groups.0.items.0.stages')
+            ->assertJsonPath('data.groups.0.items.0.stages.0.name', 'Marking')
+            ->assertJsonPath('data.groups.0.items.0.stages.0.weight', 15)
+            ->assertJsonPath('data.groups.0.items.0.stages.0.parent_name', 'Persiapan')
+            ->assertJsonPath('data.groups.0.items.0.stages.0.local_weight', 25)
+            ->assertJsonPath('data.groups.0.items.0.stages.1.weight', 45)
+            ->assertJsonPath('data.groups.0.items.0.stages.2.name', 'Pengecatan')
+            ->assertJsonPath('data.groups.0.items.0.stages.2.parent_id', null)
+            ->assertJsonPath('data.groups.0.items.0.stages.2.local_weight', null);
+        $this->postJson(route('api.v1.periods.submissions.store', [$ids['project'], $ids['period']]), ['item' => $ids['item'], 'stage' => $ids['prep'], 'value' => 60])
+            ->assertNotFound();
+    }
+
     public function test_returns_404_for_a_stage_outside_the_period_baseline(): void
     {
         $user = User::factory()->create();

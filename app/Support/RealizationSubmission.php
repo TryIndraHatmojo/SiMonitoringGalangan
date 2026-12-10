@@ -259,7 +259,7 @@ class RealizationSubmission
         foreach (json_decode($structure, true, flags: JSON_THROW_ON_ERROR) as $group) {
             foreach ($group['items'] as $row) {
                 if ($row['id'] === $item) {
-                    return ['item_name' => $row['name'] ?? '', 'stage_name' => array_column($group['stages'], 'name', 'id')[$stage] ?? ''];
+                    return ['item_name' => $row['name'] ?? '', 'stage_name' => WorkBreakdown::stageLabels($group)[$stage] ?? ''];
                 }
             }
         }
