@@ -17,7 +17,7 @@ class UserSeeder extends Seeder
         $demo = User::query()->firstOrCreate(
             ['email' => 'demo@gmail.com'],
             [
-                'name' => 'Demo SigmaPro',
+                'name' => 'Demo Monitoring Galangan',
                 'email_verified_at' => now(),
                 'password' => 'Merdeka1945!!!',
             ],
