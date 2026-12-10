@@ -2,6 +2,28 @@
 setlocal EnableExtensions DisableDelayedExpansion
 pushd "%~dp0" || exit /b 1
 
+set "STEP=Menyiapkan lingkungan Laragon"
+rem Utamakan PHP, Composer, dan Node.js dari Laragon bila proyek ada di folder www Laragon.
+for %%I in ("%~dp0..\..") do set "LARAGON_ROOT=%%~fI"
+set "PHP_READY="
+if exist "%LARAGON_ROOT%\bin\php\php84\php.exe" (
+    "%LARAGON_ROOT%\bin\php\php84\php.exe" -r "exit(PHP_VERSION_ID >= 80401 ? 0 : 1);" >nul 2>&1 && (
+        set "PATH=%LARAGON_ROOT%\bin\php\php84;%PATH%"
+        set "PHP_READY=1"
+    )
+)
+if not defined PHP_READY for /d %%D in ("%LARAGON_ROOT%\bin\php\*") do (
+    if not defined PHP_READY if exist "%%~fD\php.exe" (
+        "%%~fD\php.exe" -r "exit(PHP_VERSION_ID >= 80401 ? 0 : 1);" >nul 2>&1 && (
+            set "PATH=%%~fD;%PATH%"
+            set "PHP_READY=1"
+        )
+    )
+)
+if exist "%LARAGON_ROOT%\bin\composer\composer.bat" set "PATH=%LARAGON_ROOT%\bin\composer;%PATH%"
+for /d %%D in ("%LARAGON_ROOT%\bin\nodejs\*") do if exist "%%~fD\node.exe" set "PATH=%%~fD;%PATH%"
+if exist "%LARAGON_ROOT%\bin\git\bin\git.exe" set "PATH=%PATH%;%LARAGON_ROOT%\bin\git\bin"
+
 set "STEP=Memeriksa Git, PHP, Composer, Node.js, npm, PowerShell, dan curl"
 for %%T in (git composer node npm powershell curl.exe) do (
     where %%T >nul 2>&1 || (
@@ -9,19 +31,10 @@ for %%T in (git composer node npm powershell curl.exe) do (
         goto :failed
     )
 )
+if defined PHP_READY goto :php_ready
 php -r "exit(PHP_VERSION_ID >= 80401 ? 0 : 1);" >nul 2>&1
 if not errorlevel 1 goto :php_ready
-
-rem Jika clone ada di folder www Laragon, cari PHP yang kompatibel.
-for /d %%D in ("%~dp0..\..\bin\php\*") do (
-    if exist "%%~fD\php.exe" (
-        "%%~fD\php.exe" -r "exit(PHP_VERSION_ID >= 80401 ? 0 : 1);" >nul 2>&1 && (
-            set "PATH=%%~fD;%PATH%"
-            goto :php_ready
-        )
-    )
-)
-echo PHP 8.4.1 atau lebih baru diperlukan. Tambahkan folder PHP ke PATH.
+echo PHP 8.4.1 atau lebih baru diperlukan. Pasang PHP 8.4 di Laragon atau tambahkan ke PATH.
 goto :failed
 
 :php_ready
