@@ -48,6 +48,23 @@ git rev-parse --show-toplevel >nul 2>&1 || (
     goto :failed
 )
 
+set "STEP=Memeriksa MySQL di port 3306"
+set "MYSQLD="
+for /d %%D in ("%LARAGON_ROOT%\bin\mysql\*") do if exist "%%~fD\bin\mysqld.exe" if exist "%%~fD\my.ini" set "MYSQLD=%%~fD"
+powershell -NoProfile -Command "if ([Net.NetworkInformation.IPGlobalProperties]::GetIPGlobalProperties().GetActiveTcpListeners().Port -contains 3306) { exit 0 } else { exit 1 }"
+if errorlevel 1 (
+    if not defined MYSQLD (
+        echo MySQL tidak berjalan dan MySQL Laragon tidak ditemukan. Jalankan MySQL lebih dulu.
+        goto :failed
+    )
+    echo MySQL belum berjalan. Menjalankan MySQL Laragon di latar belakang...
+    powershell -NoProfile -Command "Start-Process -WindowStyle Hidden -FilePath ($env:MYSQLD + '\bin\mysqld.exe') -ArgumentList ('--defaults-file=' + $env:MYSQLD + '\my.ini')"
+    powershell -NoProfile -Command "$until = (Get-Date).AddSeconds(40); while ((Get-Date) -lt $until) { if ([Net.NetworkInformation.IPGlobalProperties]::GetIPGlobalProperties().GetActiveTcpListeners().Port -contains 3306) { exit 0 }; Start-Sleep -Milliseconds 500 }; exit 1" || (
+        echo MySQL tidak siap dalam 40 detik. Periksa log di folder data MySQL Laragon.
+        goto :failed
+    )
+)
+
 rem IP bisa diisi manual, mis. saat laptop menjadi hotspot: start-client.bat 192.168.137.1
 set "STEP=Mendeteksi alamat IP Wi-Fi atau LAN"
 set "LAN_IP=%~1"
