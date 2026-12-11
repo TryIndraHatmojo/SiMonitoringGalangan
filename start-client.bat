@@ -73,13 +73,17 @@ if not defined LAN_IP (
     echo IP Wi-Fi atau LAN tidak ditemukan. Sambungkan jaringan, atau jalankan: start-client.bat ALAMAT_IP
     goto :failed
 )
-set "APP_URL=http://%LAN_IP%:8000"
-
-set "STEP=Memeriksa port 8000"
-powershell -NoProfile -Command "$ErrorActionPreference = 'Stop'; $listeners = [Net.NetworkInformation.IPGlobalProperties]::GetIPGlobalProperties().GetActiveTcpListeners(); if ($listeners.Port -contains 8000) { exit 1 }" || (
-    echo Port 8000 sudah dipakai atau tidak dapat dibuka. Tutup server sebelumnya.
+rem Coba bind langsung ke LAN_IP agar port yang dicadangkan Windows (Hyper-V/WSL) ikut terdeteksi, lalu pakai port bebas berikutnya.
+set "STEP=Mencari port server yang bebas mulai dari 8000"
+set "APP_PORT="
+for /f "usebackq delims=" %%P in (`powershell -NoProfile -Command "foreach ($p in 8000..8010) { try { $l = New-Object Net.Sockets.TcpListener([Net.IPAddress]::Parse($env:LAN_IP), $p); $l.Start(); $l.Stop(); $p; break } catch { } }"`) do set "APP_PORT=%%P"
+if not defined APP_PORT (
+    echo Port 8000-8010 tidak dapat dibuka di %LAN_IP%. Periksa dengan: netstat -ano ^| findstr :8000
     goto :failed
 )
+if not "%APP_PORT%"=="8000" echo Port 8000 tidak tersedia. Memakai port %APP_PORT%.
+set "APP_URL=http://%LAN_IP%:%APP_PORT%"
+set "STEP=Memeriksa perubahan lokal pada Git"
 git diff --quiet -- && git diff --cached --quiet --
 if errorlevel 1 (
     echo Ada perubahan lokal pada file yang dilacak Git. Simpan perubahan sebelum update.
@@ -140,7 +144,7 @@ echo Alamat API untuk aplikasi mobile: %APP_URL%/api/v1
 echo HP harus berada di jaringan yang sama. Jika Windows Firewall bertanya, izinkan PHP.
 echo.
 start "" /b powershell -NoProfile -Command "curl.exe --noproxy '*' --fail --silent --output NUL --max-time 2 --retry 30 --retry-connrefused --retry-delay 1 --retry-max-time 35 ($env:APP_URL + '/up'); if ($LASTEXITCODE -eq 0) { Start-Process $env:APP_URL } else { Write-Host 'Server belum siap. Periksa keluaran Laravel.' }" || goto :failed
-php artisan serve --host=%LAN_IP% --port=8000 --tries=1 --no-reload --no-interaction || goto :failed
+php artisan serve --host=%LAN_IP% --port=%APP_PORT% --tries=1 --no-reload --no-interaction || goto :failed
 
 popd
 exit /b 0
