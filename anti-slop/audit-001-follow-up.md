@@ -14,22 +14,22 @@ Server yang memakai `.env` sendiri perlu `APP_LOCALE=id`. Jika konfigurasi di-ca
 
 ## Verifikasi
 
-| Pemeriksaan | Hasil |
-|---|---|
-| `php artisan test --compact` | 171 lulus, 0 gagal |
-| `npx tsc --noEmit` | tanpa error |
-| `npm run build` | selesai |
-| `vendor/bin/pint --dirty` | lulus |
+| Pemeriksaan                           | Hasil                                                                          |
+| ------------------------------------- | ------------------------------------------------------------------------------ |
+| `php artisan test --compact`          | 171 lulus, 0 gagal                                                             |
+| `npx tsc --noEmit`                    | tanpa error                                                                    |
+| `npm run build`                       | selesai                                                                        |
+| `vendor/bin/pint --dirty`             | lulus                                                                          |
 | Pindai ulang string di `resources/js` | tidak ada sisa di komponen yang dipakai, kecuali nama tombol keyboard "Delete" |
 
 ## Delivery Gate (hanya butir yang menyangkut teks)
 
-| Aturan | Status | Bukti |
-|---|---|---|
-| R-02 em dash | PASS | Satu-satunya em dash di UI (`money()`) diganti |
-| R-17, R-18, R-36, R-38 klaim palsu | PASS | Tidak ada angka, testimoni, atau klaim baru |
-| R-39 bahasa dokumen dan label | PASS dari kode | `<html lang>` mengikuti locale `id`; label pembaca layar diterjemahkan |
-| R-35 klik di browser | BELUM | Tidak ada klik manual di browser; layout teks yang lebih panjang belum dilihat |
+| Aturan                             | Status         | Bukti                                                                          |
+| ---------------------------------- | -------------- | ------------------------------------------------------------------------------ |
+| R-02 em dash                       | PASS           | Satu-satunya em dash di UI (`money()`) diganti                                 |
+| R-17, R-18, R-36, R-38 klaim palsu | PASS           | Tidak ada angka, testimoni, atau klaim baru                                    |
+| R-39 bahasa dokumen dan label      | PASS dari kode | `<html lang>` mengikuti locale `id`; label pembaca layar diterjemahkan         |
+| R-35 klik di browser               | BELUM          | Tidak ada klik manual di browser; layout teks yang lebih panjang belum dilihat |
 
 ## Ditemukan saat mengerjakan, belum diubah
 
