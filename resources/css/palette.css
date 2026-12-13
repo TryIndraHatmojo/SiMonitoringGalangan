@@ -45,8 +45,8 @@
     --progress-surface: var(--card);
     --progress-foreground: var(--foreground);
     --progress-grid: var(--border);
-    --progress-actual: #0b7a55;
-    --progress-plan: #b45309;
+    --progress-actual: #1d5fd6;
+    --progress-plan: #c2410c;
 }
 
 .dark {
@@ -82,6 +82,6 @@
     --chart-4: #2fbf8a;
     --chart-5: #ff9ea2;
 
-    --progress-actual: #2fbf8a;
-    --progress-plan: #f2a541;
+    --progress-actual: #7aaeff;
+    --progress-plan: #ff9f43;
 }

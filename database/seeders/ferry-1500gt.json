@@ -1,0 +1,3896 @@
+{
+  "source": {
+    "workbook": "reference/9. Laporan Progres Ferry 1500 GT_28-10-26.xlsx",
+    "period": "2026-10-28",
+    "note": "Bobot item proyek dibagi dengan sisa terbesar agar total tepat 100%. Tahap bertanda Asumsi pada source belum dirinci di workbook."
+  },
+  "project": {
+    "code": "B.167.01.25",
+    "name": "Ferry RO-RO 1500 GT \"KMP. Samudera Kencana\"",
+    "owner": "PT Sadena Mitra Bahari",
+    "yard": "PT Dumas Tanjung Perak Shipyards",
+    "start": "2026-01-01",
+    "end": "2027-07-31"
+  },
+  "months": [
+    {
+      "label": "Jan 2026",
+      "start": "2026-01-01",
+      "end": "2026-01-31",
+      "plan_percent": 0.0,
+      "actual_percent": 0.5776
+    },
+    {
+      "label": "Feb 2026",
+      "start": "2026-02-01",
+      "end": "2026-02-28",
+      "plan_percent": 0.0,
+      "actual_percent": 2.1667
+    },
+    {
+      "label": "Mar 2026",
+      "start": "2026-03-01",
+      "end": "2026-03-31",
+      "plan_percent": 1.1586,
+      "actual_percent": 3.5881
+    },
+    {
+      "label": "Apr 2026",
+      "start": "2026-04-01",
+      "end": "2026-04-30",
+      "plan_percent": 3.0782,
+      "actual_percent": 22.9386
+    },
+    {
+      "label": "May 2026",
+      "start": "2026-05-01",
+      "end": "2026-05-31",
+      "plan_percent": 5.6952,
+      "actual_percent": 27.004
+    },
+    {
+      "label": "Jun 2026",
+      "start": "2026-06-01",
+      "end": "2026-06-30",
+      "plan_percent": 9.0307,
+      "actual_percent": 34.085
+    },
+    {
+      "label": "Jul 2026",
+      "start": "2026-07-01",
+      "end": "2026-07-31",
+      "plan_percent": 12.8025,
+      "actual_percent": 38.1646
+    },
+    {
+      "label": "Aug 2026",
+      "start": "2026-08-01",
+      "end": "2026-08-31",
+      "plan_percent": 17.4737,
+      "actual_percent": 41.4329
+    },
+    {
+      "label": "Sep 2026",
+      "start": "2026-09-01",
+      "end": "2026-09-30",
+      "plan_percent": 23.1502,
+      "actual_percent": 49.1389
+    },
+    {
+      "label": "Oct 2026",
+      "start": "2026-10-01",
+      "end": "2026-10-28",
+      "plan_percent": 30.693,
+      "actual_percent": 50.065
+    },
+    {
+      "label": "Nov 2026",
+      "start": "2026-11-01",
+      "end": "2026-11-30",
+      "plan_percent": 39.5835,
+      "actual_percent": null
+    },
+    {
+      "label": "Dec 2026",
+      "start": "2026-12-01",
+      "end": "2026-12-31",
+      "plan_percent": 48.9126,
+      "actual_percent": null
+    },
+    {
+      "label": "Jan 2027",
+      "start": "2027-01-01",
+      "end": "2027-01-31",
+      "plan_percent": 58.2651,
+      "actual_percent": null
+    },
+    {
+      "label": "Feb 2027",
+      "start": "2027-02-01",
+      "end": "2027-02-28",
+      "plan_percent": 67.8483,
+      "actual_percent": null
+    },
+    {
+      "label": "Mar 2027",
+      "start": "2027-03-01",
+      "end": "2027-03-31",
+      "plan_percent": 77.7693,
+      "actual_percent": null
+    },
+    {
+      "label": "Apr 2027",
+      "start": "2027-04-01",
+      "end": "2027-04-30",
+      "plan_percent": 87.0456,
+      "actual_percent": null
+    },
+    {
+      "label": "May 2027",
+      "start": "2027-05-01",
+      "end": "2027-05-31",
+      "plan_percent": 95.1466,
+      "actual_percent": null
+    },
+    {
+      "label": "Jun 2027",
+      "start": "2027-06-01",
+      "end": "2027-06-30",
+      "plan_percent": 98.9481,
+      "actual_percent": null
+    },
+    {
+      "label": "Jul 2027",
+      "start": "2027-07-01",
+      "end": "2027-07-31",
+      "plan_percent": 99.9996,
+      "actual_percent": null
+    }
+  ],
+  "groups": [
+    {
+      "id": "bf373ce6-e737-51f6-b9fd-07847260a8c4",
+      "name": "Material Konstruksi",
+      "type": "standard",
+      "stages": [
+        {
+          "id": "ec396921-9c3d-5ffa-80cf-e8208d38b1b1",
+          "name": "Pembayaran s/d pelunasan",
+          "weight": 80
+        },
+        {
+          "id": "226b558e-5633-50fb-a7f5-1983eab33df5",
+          "name": "On site",
+          "weight": 10
+        },
+        {
+          "id": "5613cc77-4143-5bb0-acb0-84ef6c297969",
+          "name": "Digunakan/terpakai",
+          "weight": 10
+        }
+      ],
+      "source": "A.Material!B12:Q35",
+      "items": [
+        {
+          "id": "597631a7-e00a-56b8-bcac-59591b48ef10",
+          "name": "Total Material Konstruksi",
+          "weight": 26.166
+        },
+        {
+          "id": "04fb45b4-6b7f-5c79-9ff2-dd1c49fec9d1",
+          "name": "Las Elektroda",
+          "weight": 2.54
+        },
+        {
+          "id": "c8d3b8b2-dae2-550d-86af-b9bdc92a229b",
+          "name": "Gouging",
+          "weight": 2.193
+        },
+        {
+          "id": "fc2a4b46-2928-5ca0-bd08-f3ba0d1cad8b",
+          "name": "Oxygen",
+          "weight": 1.049
+        },
+        {
+          "id": "ea0bd1da-aa21-5626-9bc5-633dc5df4831",
+          "name": "LPG",
+          "weight": 0.798
+        },
+        {
+          "id": "6c549848-8a1a-53e1-9da3-90a745f1c004",
+          "name": "Sand blasting",
+          "weight": 2.258
+        },
+        {
+          "id": "d8a6c4fc-ef78-5309-aeda-99986bff6f78",
+          "name": "Cat Primer (Jasa + Material)",
+          "weight": 1.284
+        },
+        {
+          "id": "ffa7f8da-a542-5470-a0b8-e89caf6da022",
+          "name": "Cat Anti Karat (AC) (Jasa + Material)",
+          "weight": 0.358
+        },
+        {
+          "id": "fed4d7ab-f1a3-5e1f-abc9-ca3899e8f327",
+          "name": "Cat Anti Fouling (AF) (Jasa + Material)",
+          "weight": 0.28
+        },
+        {
+          "id": "54cfd566-c515-568c-ae8e-9b252cf9cc80",
+          "name": "Cat Akhir (Finish) (Jasa + Material)",
+          "weight": 1.117
+        },
+        {
+          "id": "872565ff-74b4-51ec-ae01-90a8d86968cc",
+          "name": "Cat Epoxy (Jasa + Material)",
+          "weight": 1.135
+        },
+        {
+          "id": "937ea825-df2e-51f4-80a1-93e6814ec1d1",
+          "name": "Cat Tar Epoxy (Jasa + Material)",
+          "weight": 0.402
+        },
+        {
+          "id": "bb8e27c2-6b5f-59ac-b86d-f467f48a48fe",
+          "name": "Thinner (Jasa + Material)",
+          "weight": 0.169
+        },
+        {
+          "id": "bc8a810c-d8bc-5f77-8d9e-97f6506762c6",
+          "name": "Zink Anode - Sea Chest @ 4Kg",
+          "weight": 0.005
+        },
+        {
+          "id": "f3875203-f9b0-57f8-b6e2-0d8d72411871",
+          "name": "Zink Anode - Kemudi @8 Kg",
+          "weight": 0.007
+        },
+        {
+          "id": "715f2c97-2939-51f6-9dee-27f347d9482d",
+          "name": "Zink Anode - Lambung @8 Kg",
+          "weight": 0.044
+        }
+      ]
+    },
+    {
+      "id": "09e76a20-a196-55ef-adfa-1266a48a4258",
+      "name": "Material Perlengkapan Lambung",
+      "type": "standard",
+      "stages": [
+        {
+          "id": "ba60ca4d-d7c7-5546-b63f-1118e8b9fdfa",
+          "name": "Pembayaran s/d pelunasan",
+          "weight": 80
+        },
+        {
+          "id": "baf3d717-edd6-5201-b5d7-e102ab44043d",
+          "name": "On site",
+          "weight": 10
+        },
+        {
+          "id": "01dae50a-d58f-5d5d-b4e3-067461b6f5ff",
+          "name": "Digunakan/terpakai",
+          "weight": 10
+        }
+      ],
+      "source": "A.Material!B36:Q635",
+      "items": [
+        {
+          "id": "5b2f5e55-a737-599e-a457-472b28ce9b62",
+          "name": "Tangga Vertikal ke Steering Gear Room",
+          "weight": 0.006
+        },
+        {
+          "id": "c1d537a4-3d7a-5819-8f65-853af3eccbd9",
+          "name": "Tangga Vertikal ke Water Ballast Tank 1 (PS/SB/C)",
+          "weight": 0.017
+        },
+        {
+          "id": "130c3317-145d-579e-a673-79b18d4de7f5",
+          "name": "Tangga Vertikal ke Fuel Oil Tank (PS/SB)",
+          "weight": 0.012
+        },
+        {
+          "id": "76a132db-d913-5101-b275-5740dd590adb",
+          "name": "Tangga Vertikal ke void 1 (PS/SB)",
+          "weight": 0.012
+        },
+        {
+          "id": "965e2e1c-5f89-5f96-aa1c-b5f625eefbdf",
+          "name": "Tangga Vertikal ke Fresh Water Tank (PS/SB)",
+          "weight": 0.012
+        },
+        {
+          "id": "9a3f9de0-0304-5a2f-a12e-c9feeb4dbef1",
+          "name": "Tangga Vertikal ke Water Ballast Tank 2 (PS/SB)",
+          "weight": 0.012
+        },
+        {
+          "id": "80b2afbd-6718-59ea-97af-0792809a5ab1",
+          "name": "Tangga Vertikal ke Water Ballast Tank 3 (PS/SB)",
+          "weight": 0.012
+        },
+        {
+          "id": "b06fe4d2-d378-5c3b-b701-903fd7a18ae2",
+          "name": "Tangga Vertikal ke Water Ballast Tank 4 (PS/SB)",
+          "weight": 0.012
+        },
+        {
+          "id": "d5562baf-8c4c-506b-8ec7-105c4e9b289f",
+          "name": "Tangga Vertikal ke Sludge dan Bilge Tank",
+          "weight": 0.006
+        },
+        {
+          "id": "daa098c0-eae2-596e-84e6-76a63cdc3202",
+          "name": "Tangga Vertikal ke Forepeak Tank",
+          "weight": 0.012
+        },
+        {
+          "id": "804a3a58-960d-57ca-9ff7-34bbf78e8a78",
+          "name": "Tangga Vertikal Emergency Exit Auxilary Engine Room",
+          "weight": 0.014
+        },
+        {
+          "id": "291b55d9-4936-5b4b-b8a3-693afba42b17",
+          "name": "Tangga Vertikal Void (PS/C/SB)",
+          "weight": 0.131
+        },
+        {
+          "id": "e8e8eefc-0b1c-5923-a44e-a73e6303a91d",
+          "name": "Tangga Vertikal akses kamar mesin ke Funnel",
+          "weight": 0.047
+        },
+        {
+          "id": "13614577-cf21-53cc-9929-be34b65af62c",
+          "name": "Tiang Utama Navigasi & Komunikasi",
+          "weight": 0.044
+        },
+        {
+          "id": "101f34c8-f163-5daf-85a3-72c675b282b4",
+          "name": "Tiang Navigasi Buritan",
+          "weight": 0.009
+        },
+        {
+          "id": "0504fe36-0199-58aa-a6eb-9aef477bb98c",
+          "name": "Railing Geladak Penumpang",
+          "weight": 0.056
+        },
+        {
+          "id": "07392123-4bb7-5001-b868-0ad321763589",
+          "name": "Railing Geladak Navigasi",
+          "weight": 0.063
+        },
+        {
+          "id": "f4974080-777b-5027-bdc8-da548125c7d6",
+          "name": "Railing Geladak Atap",
+          "weight": 0.039
+        },
+        {
+          "id": "fd3807fb-152c-5ccc-a759-a5770007b2b6",
+          "name": "Railing Geladak Antara",
+          "weight": 0.054
+        },
+        {
+          "id": "cdc1a871-3ad7-55dc-89f2-bc8c28433e35",
+          "name": "Guard railing depan VIP dan platform untuk bersih kaca",
+          "weight": 0.021
+        },
+        {
+          "id": "003694ff-20c4-5e96-a7f4-76cc440ace77",
+          "name": "Nama Kapal, Draft Mark, Tank Mark, IMO Number",
+          "weight": 0.044
+        },
+        {
+          "id": "c5840357-fb33-5419-985b-b88b4b40f655",
+          "name": "Manhole",
+          "weight": 0.332
+        },
+        {
+          "id": "9ce64037-4e5e-5b38-9474-9c5b3d68ae2c",
+          "name": "Manhole Bak Rantai",
+          "weight": 0.015
+        },
+        {
+          "id": "8d1dd5c0-6019-5346-83f2-afea86906fb5",
+          "name": "Hatch Cover",
+          "weight": 0.173
+        },
+        {
+          "id": "a4d4f8a5-4718-59e4-9c0f-06e33b698319",
+          "name": "Ventilasi Kamar Mesin Induk - Marine Axial Fan (Reversible) + Rumah Jamur",
+          "weight": 0.068
+        },
+        {
+          "id": "7257e748-209a-5629-a1a4-bcc5fb11505b",
+          "name": "Ventilasi Kamar Mesin Induk - Marine Axial Fan (Supply) + Rumah Jamur",
+          "weight": 0.068
+        },
+        {
+          "id": "5e9f7997-fff4-5290-a43f-d252657ac684",
+          "name": "Ventilasi Kamar Mesin Induk - Ducting",
+          "weight": 0.116
+        },
+        {
+          "id": "b075821e-f112-5943-8f2d-8be5588d330a",
+          "name": "Ventilasi Kamar Mesin Bantu - Marine Axial Fan (Supply) + Rumah Jamur",
+          "weight": 0.068
+        },
+        {
+          "id": "8248052b-1e67-5e90-be6e-66b5425f8029",
+          "name": "Ventilasi Kamar Mesin Bantu - Ducting",
+          "weight": 0.044
+        },
+        {
+          "id": "4b8e62fe-7250-592c-97fe-191f43a70d08",
+          "name": "WC/Kamar Mandi di Car deck - Rumah Jamur",
+          "weight": 0.018
+        },
+        {
+          "id": "49382bab-e89a-5c70-82a4-18bf39c666e1",
+          "name": "WC/Kamar Mandi di Car deck - Ceiling Exhaust Fan",
+          "weight": 0.006
+        },
+        {
+          "id": "0b96dffb-836e-58b5-a49e-ef5fb6cda3bb",
+          "name": "WC/Kamar Mandi di Ruang Ekonomi III - Rumah Jamur",
+          "weight": 0.018
+        },
+        {
+          "id": "2df5c9b8-1f9b-5e2c-9e32-26b85ede32da",
+          "name": "WC/Kamar Mandi di Ruang Ekonomi III - Ceiling Exhaust Fan",
+          "weight": 0.006
+        },
+        {
+          "id": "f8981037-c3e1-55d4-a1c8-7b0786c0f3e1",
+          "name": "WC/Kamar Mandi di Ruang Ekonomi II - Rumah Jamur",
+          "weight": 0.018
+        },
+        {
+          "id": "2ee26710-543b-5a6c-862d-c95339b1416a",
+          "name": "WC/Kamar Mandi di Ruang Ekonomi II - Ducting Pipa",
+          "weight": 0.009
+        },
+        {
+          "id": "2cbfbdbb-61da-5fea-af05-a04bd2f4e05b",
+          "name": "WC/Kamar Mandi di Ruang Ekonomi II - Ceiling Exhaust Fan",
+          "weight": 0.006
+        },
+        {
+          "id": "88572893-482d-5417-86aa-5926199f3a6f",
+          "name": "WC/Kamar Mandi di Ruang Ekonomi I dan Loby - Rumah Jamur",
+          "weight": 0.018
+        },
+        {
+          "id": "a2f53198-79ba-5e66-947f-2ddc07cba27d",
+          "name": "WC/Kamar Mandi di Ruang Ekonomi I dan Loby - Ducting Pipa",
+          "weight": 0.022
+        },
+        {
+          "id": "b21a91bf-7e2d-560f-8816-ce97d1ac93d8",
+          "name": "WC/Kamar Mandi di Ruang Ekonomi I dan Loby - Ceiling Exhaust Fan",
+          "weight": 0.022
+        },
+        {
+          "id": "4b4bd951-4c16-5e45-8376-4abe3af49902",
+          "name": "WC/Kamar Mandi di Ruang VIP - Rumah Jamur",
+          "weight": 0.018
+        },
+        {
+          "id": "bdb510bd-3013-5d10-b6e8-fa4e9f247838",
+          "name": "WC/Kamar Mandi di Ruang VIP - Ducting Pipa",
+          "weight": 0.009
+        },
+        {
+          "id": "dc315c3c-fafa-5b65-90fc-92c9b5171e86",
+          "name": "WC/Kamar Mandi di Ruang VIP - Ceiling Exhaust Fan",
+          "weight": 0.006
+        },
+        {
+          "id": "e01c5320-be45-51c1-8a1a-270be25c0a59",
+          "name": "WC/Kamar Mandi di Ruang Akomodasi ABK Deck Navigasi - Rumah Jamur",
+          "weight": 0.037
+        },
+        {
+          "id": "bbb8ab54-9b3f-55a1-a03f-8e9f768ba086",
+          "name": "WC/Kamar Mandi di Ruang Akomodasi ABK Deck Navigasi - Ceiling Exhaust Fan",
+          "weight": 0.011
+        },
+        {
+          "id": "7b045459-c2aa-5ccc-bf2e-e147a572307b",
+          "name": "Ruang Laundry - Rumah Jamur",
+          "weight": 0.009
+        },
+        {
+          "id": "34a29fd2-64ad-540c-9429-032fff756941",
+          "name": "Ruang Laundry - Ceiling Exhaust Fan",
+          "weight": 0.003
+        },
+        {
+          "id": "0bd4d71c-eaf1-5181-b8a8-c91a3e148b5f",
+          "name": "Ventilasi Dapur - Marine Axial Fan + Rumah Jamur",
+          "weight": 0.015
+        },
+        {
+          "id": "2c42cb31-a950-523a-a69d-425fe1d6b638",
+          "name": "Ventilasi Dapur - Ducting dan Hood Exhaust",
+          "weight": 0.007
+        },
+        {
+          "id": "26ca479c-4bf8-58d5-bd3f-080d41f7ac89",
+          "name": "Ventilasi Ruang Genset Emergency - Marine Axial Fan + Rumah Jamur",
+          "weight": 0.015
+        },
+        {
+          "id": "26722815-4631-54c9-9188-f39859f32bbb",
+          "name": "Ventilasi Ruang Genset Emergency - Ducting",
+          "weight": 0.007
+        },
+        {
+          "id": "405a429a-8df4-5179-9cb3-8df45313db8e",
+          "name": "Funnel",
+          "weight": 0.145
+        },
+        {
+          "id": "f45f9f30-c781-5741-ad7f-db3046d297a7",
+          "name": "Jangkar, rantai jangkar (16 Segel)",
+          "weight": 0.693
+        },
+        {
+          "id": "25eb2381-8aae-5353-a9f7-c054997cc471",
+          "name": "Hawse Pipe & Bellmouth",
+          "weight": 0.014
+        },
+        {
+          "id": "2ac9ba74-474f-5c54-a103-d4de078bae0e",
+          "name": "Perlengkapan Jangkar",
+          "weight": 0.032
+        },
+        {
+          "id": "ad862887-7e05-5bbe-bc68-8c6cd124183a",
+          "name": "Anchor Windlass Combination winch",
+          "weight": 0.642
+        },
+        {
+          "id": "065db2a1-4bda-52e3-89e6-f4f7d7c10cee",
+          "name": "Anchor Windlass",
+          "weight": 0.642
+        },
+        {
+          "id": "1f790d79-914e-505b-b512-53cf0bd3a27e",
+          "name": "Winch Buritan",
+          "weight": 0.988
+        },
+        {
+          "id": "9f210fba-6cb0-5684-a985-debe944c37ac",
+          "name": "Rampdoor dilengkap lidah - lidah dan sistemnya",
+          "weight": 0.75
+        },
+        {
+          "id": "21c77a6e-b70f-5df7-8f66-c437a110c4a1",
+          "name": "Fairlead",
+          "weight": 0.241
+        },
+        {
+          "id": "1231b631-579d-5eec-ab21-97ba63747d24",
+          "name": "Bollard",
+          "weight": 0.193
+        },
+        {
+          "id": "609c9ebe-aa3a-5afa-9c0d-561d06829780",
+          "name": "Steel Fender",
+          "weight": 0.201
+        },
+        {
+          "id": "a5e7a186-a2e5-5ad0-933f-2339c907e711",
+          "name": "Dampra dari bahan karet ban dan diikat dengan tali/rantai",
+          "weight": 0.055
+        },
+        {
+          "id": "1a6fe27d-1e76-5a89-a83e-bb19826dc8f9",
+          "name": "Tali Tambat dengan beban putus = 160 kN",
+          "weight": 0.031
+        },
+        {
+          "id": "8939c8ee-c74b-57ae-961a-c238c8a055d9",
+          "name": "Tali Tarik dg beban putus = 370 kN",
+          "weight": 0.025
+        },
+        {
+          "id": "e1187c80-5583-5992-be07-d3922c4bde66",
+          "name": "Lashing pengikat kendaraan",
+          "weight": 0.061
+        },
+        {
+          "id": "53d7f1e5-d784-5c59-94cb-d5676bb06a82",
+          "name": "Dinding Panel Galvanized steel sheet Finished with PVC (PVC one side), Core materials Rock wool. t= 25 mm, Fire Class B15",
+          "weight": 0.053
+        },
+        {
+          "id": "835921db-982b-5997-baca-8105c9bcd4cf",
+          "name": "Atap Panel Galvanized steel sheet Finished with PVC (PVC one side), Core materials Rock wool. t= 25 mm, Fire Class B0",
+          "weight": 0.044
+        },
+        {
+          "id": "bc39cd35-1de4-516d-95d9-cd40d8a84d8e",
+          "name": "Lantai Vynil Tile 3 mm + Lapisan dasar deck composite",
+          "weight": 0.056
+        },
+        {
+          "id": "99fefca3-bf3b-5c79-a5fc-87f7a8247229",
+          "name": "Jendela kotak Ukuran 1000 x 1000",
+          "weight": 0.01
+        },
+        {
+          "id": "76b5ff10-4274-558d-b4ae-fb55529370ef",
+          "name": "Jendela kotak Ukuran 1050 x 1000",
+          "weight": 0.035
+        },
+        {
+          "id": "a09048f6-b463-56c0-bce6-0e478220ba04",
+          "name": "Jendela Jajar Genjang Ukuran 1050 x 1200",
+          "weight": 0.015
+        },
+        {
+          "id": "c8ecc480-2209-5663-a95e-312c0f4ef392",
+          "name": "Jendela Trapesium Ukuran 1050 x 1160",
+          "weight": 0.014
+        },
+        {
+          "id": "433a377f-a6c6-56ac-a252-c996c8b83298",
+          "name": "Pintu Wheatertight dilengkapi door stoper",
+          "weight": 0.023
+        },
+        {
+          "id": "748baa2c-e218-500b-b6ad-73cf382bdf05",
+          "name": "Pintu kabin",
+          "weight": 0.017
+        },
+        {
+          "id": "18ef34a7-6b0b-511b-8a75-ce33b7e09bd4",
+          "name": "Kursi kemudi 1 bh & kursi pilot 1 bh",
+          "weight": 0.042
+        },
+        {
+          "id": "1df4651d-3dd6-55bf-bba8-224daa4d506c",
+          "name": "Kursi sofa panjang",
+          "weight": 0.018
+        },
+        {
+          "id": "5c79c887-94c4-566f-8d84-7015f8f9069e",
+          "name": "Meja Kemudi",
+          "weight": 0.124
+        },
+        {
+          "id": "91fe40c4-4f42-59fd-b176-71dc920a0e4e",
+          "name": "Kursi Kerja",
+          "weight": 0.002
+        },
+        {
+          "id": "dc7f73cc-50dd-5a80-ace7-e4b2f4b9928a",
+          "name": "Meja peta dan radio",
+          "weight": 0.006
+        },
+        {
+          "id": "e160cd95-e2de-5ffe-864b-fb8f295d356d",
+          "name": "Lemari alat-alat",
+          "weight": 0.004
+        },
+        {
+          "id": "38d81675-0286-5e04-a55d-14d674bb4640",
+          "name": "Lemari peta dan bendera",
+          "weight": 0.004
+        },
+        {
+          "id": "4a44da47-851a-5ccc-a6ba-77ff8c117c36",
+          "name": "AC Split 2 PK",
+          "weight": 0.033
+        },
+        {
+          "id": "84ee7b26-0364-5958-b060-9063082f9a26",
+          "name": "Dinding Panel Galvanized steel sheet Finished with PVC (PVC one side), Core materials Rock wool. t= 25 mm, Fire Class B15",
+          "weight": 0.022
+        },
+        {
+          "id": "1fb570c1-f0ad-5e4c-b7ae-c08fd1d362dd",
+          "name": "Atap Panel Galvanized steel sheet Finished with PVC (PVC one side), Core materials Rock wool. t= 25 mm, Fire Class B0",
+          "weight": 0.009
+        },
+        {
+          "id": "2c4616d5-c6ae-535c-a4b0-e3fcb83ecab5",
+          "name": "Partisi Panel Galvanized steel sheet Finished with PVC (PVC one side), Core materials Rock wool. t= 50 mm, Fire Class B15",
+          "weight": 0.004
+        },
+        {
+          "id": "014b20b9-f13d-537d-941c-38555ecb9149",
+          "name": "Lantai Vynil Tile + Lapisan dasar deck composite",
+          "weight": 0.013
+        },
+        {
+          "id": "b9231f0e-cdd2-582c-ab6b-2d5f56bf6000",
+          "name": "Tempat tidur (king size) dengan laci dan dilengkapi dengan perlengkapan tidur",
+          "weight": 0.012
+        },
+        {
+          "id": "d9998e73-8e0b-56bf-8093-a31532807221",
+          "name": "Lemari yang dilengkapi rak-rak, hanger dan cantolan",
+          "weight": 0.004
+        },
+        {
+          "id": "0dd7b8aa-0cf0-50fa-8361-5403c99983ca",
+          "name": "Sofa dan meja",
+          "weight": 0.006
+        },
+        {
+          "id": "ecd59841-8c85-5de3-99a9-585daacae8a0",
+          "name": "Meja & Kursi + 1 (satu) set lampu meja",
+          "weight": 0.019
+        },
+        {
+          "id": "d6350bfc-1a81-53c9-8590-d5f2fb1e0f4d",
+          "name": "TV LED 32”",
+          "weight": 0.005
+        },
+        {
+          "id": "9dd5e2d6-101d-5b5a-abf8-12f8abe72854",
+          "name": "AC Split 3/4 PK (pendingin ruangan)",
+          "weight": 0.006
+        },
+        {
+          "id": "e2aa3286-71c6-5acd-b162-c7d5b1c7ecee",
+          "name": "Jendela kotak open hinge berukuran 450 mm x 600 mm",
+          "weight": 0.004
+        },
+        {
+          "id": "7e95f9e4-ac16-535f-8352-a56025a4f574",
+          "name": "Pintu kabin",
+          "weight": 0.008
+        },
+        {
+          "id": "f3d5a34e-6bd4-5009-93a0-3af406cbeb79",
+          "name": "a. Dinding Panel Galvanized steel sheet Finished with PVC (PVC one side), Core materials Rock wool. t= 25 mm, Fire Class B15",
+          "weight": 0.01
+        },
+        {
+          "id": "dcc38765-9792-5b40-ab67-5dbb45ee0f81",
+          "name": "b. Atap Panel Galvanized steel sheet Finished with PVC (PVC one side), Core materials Rock wool. t= 25 mm, Fire Class B0",
+          "weight": 0.002
+        },
+        {
+          "id": "73e5087c-4591-5c59-b7fb-b3784ab31561",
+          "name": "c. Lantai Semen + Keramik",
+          "weight": 0.002
+        },
+        {
+          "id": "ba4b4bbf-262b-5250-8929-c045ded2ec3f",
+          "name": "d. Shower",
+          "weight": 0.001
+        },
+        {
+          "id": "b82dc4e5-9765-5900-9a58-e1631d7ecf11",
+          "name": "e. kran air",
+          "weight": 0.001
+        },
+        {
+          "id": "570353dd-8758-5f4d-8ea9-93fde97a1c04",
+          "name": "f. Closet Duduk + Accessoris",
+          "weight": 0.008
+        },
+        {
+          "id": "18e7a5bc-9cbb-5f8a-9a0a-e59bf22c6ac8",
+          "name": "g. Jendela bulat fix dengan tutup berukuran diameter 300 mm",
+          "weight": 0.005
+        },
+        {
+          "id": "7661a25f-4d7a-5ccc-9492-f0823ffd7d21",
+          "name": "h. Pintu kabin",
+          "weight": 0.008
+        },
+        {
+          "id": "87af52b2-f290-5fad-8442-58e2a600bd9a",
+          "name": "Dinding Panel Galvanized steel sheet Finished with PVC (PVC one side), Core materials Rock wool. t= 25 mm, Fire Class B15",
+          "weight": 0.022
+        },
+        {
+          "id": "b08fc7af-45e9-5093-a815-218d0cf583db",
+          "name": "Atap Panel Galvanized steel sheet Finished with PVC (PVC one side), Core materials Rock wool. t= 25 mm, Fire Class B0",
+          "weight": 0.009
+        },
+        {
+          "id": "2bcbd5e9-8937-593b-afb5-0291e785f396",
+          "name": "Partisi Panel Galvanized steel sheet Finished with PVC (PVC one side), Core materials Rock wool. t= 50 mm, Fire Class B15",
+          "weight": 0.004
+        },
+        {
+          "id": "9ded5c9b-2ef1-5958-b85e-d3b84cbb2e6b",
+          "name": "Lantai Vynil Tile + Lapisan dasar deck composite",
+          "weight": 0.013
+        },
+        {
+          "id": "7c00601f-841f-5c4c-b24f-7a032d60e5c8",
+          "name": "Tempat tidur (king size) dengan laci dan dilengkapi dengan perlengkapan tidur",
+          "weight": 0.012
+        },
+        {
+          "id": "632e361f-de82-582c-bcd9-35da6f1c6e03",
+          "name": "Lemari yang dilengkapi rak-rak, hanger dan cantolan",
+          "weight": 0.004
+        },
+        {
+          "id": "daf7b63e-a5a9-521b-90e3-ea93bc7f7f92",
+          "name": "Sofa dan Meja",
+          "weight": 0.006
+        },
+        {
+          "id": "3f71b832-7e94-514d-8baa-05c60c6c37ee",
+          "name": "Meja & Kursi + 1 (satu) set lampu meja",
+          "weight": 0.019
+        },
+        {
+          "id": "30900c32-b50a-56d0-8ba2-7414f88f755a",
+          "name": "TV LED 32”",
+          "weight": 0.005
+        },
+        {
+          "id": "39bd6eeb-783e-5d89-88af-5999bc68c04c",
+          "name": "AC Split 3/4 PK (pendingin ruangan)",
+          "weight": 0.006
+        },
+        {
+          "id": "81faf145-2738-5952-8924-5eb5a0031da0",
+          "name": "Jendela kotak open hinge berukuran 450 mm x 600 mm",
+          "weight": 0.003
+        },
+        {
+          "id": "7aee8f20-6855-5410-959b-2291d6f14699",
+          "name": "Pintu kabin",
+          "weight": 0.008
+        },
+        {
+          "id": "2c6f9d10-0992-5285-84ce-4036b2d51f41",
+          "name": "a. Dinding Panel Galvanized steel sheet Finished with PVC (PVC one side), Core materials Rock wool. t= 25 mm, Fire Class B15",
+          "weight": 0.01
+        },
+        {
+          "id": "086864a3-bcea-53b9-8639-49523bbb9915",
+          "name": "b. Atap Panel Galvanized steel sheet Finished with PVC (PVC one side), Core materials Rock wool. t= 25 mm, Fire Class B0",
+          "weight": 0.002
+        },
+        {
+          "id": "80780da2-78a1-58a0-b360-ab013459ad00",
+          "name": "c. Lantai Semen + Keramik",
+          "weight": 0.002
+        },
+        {
+          "id": "652650f3-4911-5e31-b690-d3fbd56222dc",
+          "name": "d. Shower",
+          "weight": 0.001
+        },
+        {
+          "id": "bbaa6ce0-7807-5596-95d5-d4210ee9541c",
+          "name": "e. kran air",
+          "weight": 0.001
+        },
+        {
+          "id": "4208744d-11d3-5301-8beb-ad956fa3dc9f",
+          "name": "f. Closet Duduk + Accessoris",
+          "weight": 0.008
+        },
+        {
+          "id": "742dfeb5-d756-5ecf-8726-f0eecd0f0371",
+          "name": "g. Jendela bulat open dengan tutup berukuran diameter 300 mm",
+          "weight": 0.005
+        },
+        {
+          "id": "c33f9e40-9777-593f-83bd-531581cbd6cd",
+          "name": "h. Pintu kabin",
+          "weight": 0.008
+        },
+        {
+          "id": "c55b03af-618d-5a80-82ba-cad7f76b7021",
+          "name": "Dinding Panel Galvanized steel sheet Finished with PVC (PVC one side), Core materials Rock wool. t= 25 mm, Fire Class B15",
+          "weight": 0.016
+        },
+        {
+          "id": "ca47e787-c17a-5117-80da-a1dfe10a38d8",
+          "name": "Atap Panel Galvanized steel sheet Finished with PVC (PVC one side), Core materials Rock wool. t= 25 mm, Fire Class B0",
+          "weight": 0.011
+        },
+        {
+          "id": "ea6d5c3c-1027-53b1-be90-ef3234de86d7",
+          "name": "Partisi Panel Galvanized steel sheet Finished with PVC (PVC one side), Core materials Rock wool. t= 50 mm, Fire Class B15",
+          "weight": 0.008
+        },
+        {
+          "id": "cd6967c5-9b46-5559-b31c-2bd82b0bccb6",
+          "name": "Lantai Vynil Tile + Lapisan dasar deck composite",
+          "weight": 0.015
+        },
+        {
+          "id": "d80be2d2-22c7-5d40-97f8-a20a5df46a36",
+          "name": "Tempat tidur dengan laci dan dilengkapi dengan perlengkapan tidur",
+          "weight": 0.025
+        },
+        {
+          "id": "2368420e-41c4-507c-96b3-f8bc96f708fc",
+          "name": "Lemari yang dilengkapi rak-rak, hanger dan cantolan",
+          "weight": 0.008
+        },
+        {
+          "id": "9eeb37f0-b861-517e-a6b3-d83738070409",
+          "name": "Meja & Kursi + 1 (satu) set lampu meja",
+          "weight": 0.019
+        },
+        {
+          "id": "69140d6e-b113-5949-80ff-08879a90b60a",
+          "name": "TV LED 32”",
+          "weight": 0.005
+        },
+        {
+          "id": "20633797-ae72-5e5b-8027-4cec01e87000",
+          "name": "AC Split 3/4 PK (pendingin ruangan)",
+          "weight": 0.006
+        },
+        {
+          "id": "1ddf25d1-8e8c-5ebc-8e8f-63442d782b42",
+          "name": "Jendela kotak open hinge berukuran 450 mm x 600 mm",
+          "weight": 0.003
+        },
+        {
+          "id": "7d649a4f-704d-552d-9ff0-305c4279d43f",
+          "name": "Pintu kabin",
+          "weight": 0.008
+        },
+        {
+          "id": "3eef797a-b377-5a4a-b4d8-4d398e7864eb",
+          "name": "Dinding Panel Galvanized steel sheet Finished with PVC (PVC one side), Core materials Rock wool. t= 25 mm, Fire Class B15",
+          "weight": 0.016
+        },
+        {
+          "id": "5ac57983-2502-517a-a3a5-606cbeb0dbae",
+          "name": "Atap Panel Galvanized steel sheet Finished with PVC (PVC one side), Core materials Rock wool. t= 25 mm, Fire Class B0",
+          "weight": 0.011
+        },
+        {
+          "id": "deda087d-f0e7-5739-85a7-28004aa8b807",
+          "name": "Partisi Panel Galvanized steel sheet Finished with PVC (PVC one side), Core materials Rock wool. t= 50 mm, Fire Class B15",
+          "weight": 0.008
+        },
+        {
+          "id": "a9b69c7b-df19-5ee0-b007-55a24775ee38",
+          "name": "Lantai Vynil Tile + Lapisan dasar deck composite",
+          "weight": 0.015
+        },
+        {
+          "id": "61465579-60cf-58ea-8077-03cacf561cd9",
+          "name": "Tempat tidur dengan laci dan dilengkapi dengan perlengkapan tidur",
+          "weight": 0.025
+        },
+        {
+          "id": "6770202a-5f5b-5417-a7f8-c299b75b33aa",
+          "name": "Lemari yang dilengkapi rak-rak, hanger dan cantolan",
+          "weight": 0.008
+        },
+        {
+          "id": "5f1b95a9-43e1-5e98-aa43-bc63a376a8fb",
+          "name": "Meja & Kursi + 1 (satu) set lampu meja",
+          "weight": 0.019
+        },
+        {
+          "id": "40a4ebad-ae16-597f-bcd3-59ea22ef6e5a",
+          "name": "TV LED 32”",
+          "weight": 0.005
+        },
+        {
+          "id": "84ddf1ab-a0ff-5a98-9300-eddbf5fc1f32",
+          "name": "AC Split 3/4 PK (pendingin ruangan)",
+          "weight": 0.006
+        },
+        {
+          "id": "d6dcac2f-8b87-5831-bfd1-5e225b1493e9",
+          "name": "Jendela kotak open hinge berukuran 450 mm x 600 mm",
+          "weight": 0.003
+        },
+        {
+          "id": "49f6bfcc-b30a-536d-a9ed-30406be54375",
+          "name": "Pintu kabin",
+          "weight": 0.008
+        },
+        {
+          "id": "ce33791e-175a-53a9-bc14-39f3ff0cd01e",
+          "name": "Dinding Panel Galvanized steel sheet Finished with PVC (PVC one side), Core materials Rock wool. t= 25 mm, Fire Class B15",
+          "weight": 0.017
+        },
+        {
+          "id": "cbd22935-d263-58d7-b852-34db1252c156",
+          "name": "Atap Panel Galvanized steel sheet Finished with PVC (PVC one side), Core materials Rock wool. t= 25 mm, Fire Class B0",
+          "weight": 0.009
+        },
+        {
+          "id": "0085a926-35c2-57b5-9ef9-45b7a8aaad3e",
+          "name": "Lantai Vynil Tile + Lapisan dasar deck composite",
+          "weight": 0.013
+        },
+        {
+          "id": "19b43ed3-3603-533d-a4ab-c6778796ca8c",
+          "name": "Tempat tidur tingkat dengan laci dan dilengkapi dengan perlengkapan tidur",
+          "weight": 0.051
+        },
+        {
+          "id": "e04a79ab-afec-55bc-b383-f494666bc65d",
+          "name": "Lemari yang dilengkapi rak-rak, hanger dan cantolan",
+          "weight": 0.016
+        },
+        {
+          "id": "e4eaf591-af03-5eef-af15-ec666ef93fb4",
+          "name": "Meja & Kursi + 1 (satu) set lampu meja",
+          "weight": 0.019
+        },
+        {
+          "id": "52bbf3fc-87c1-542a-bbea-c1379b0d8b8d",
+          "name": "AC Split 3/4 PK (pendingin ruangan)",
+          "weight": 0.006
+        },
+        {
+          "id": "e04267a0-bd0a-53c7-a2a7-34e7b68203c2",
+          "name": "Jendela kotak open hinge berukuran 450 mm x 600 mm",
+          "weight": 0.003
+        },
+        {
+          "id": "60ece630-5378-5ba0-908f-8eec7ed16ddd",
+          "name": "Pintu kabin",
+          "weight": 0.008
+        },
+        {
+          "id": "d5bf1509-cace-54bf-9fcc-510cc32a2c8b",
+          "name": "Dinding Panel Galvanized steel sheet Finished with PVC (PVC one side), Core materials Rock wool. t= 25 mm, Fire Class B15",
+          "weight": 0.017
+        },
+        {
+          "id": "ec283596-d070-5f2a-97cd-1b50a4be36c6",
+          "name": "Atap Panel Galvanized steel sheet Finished with PVC (PVC one side), Core materials Rock wool. t= 25 mm, Fire Class B0",
+          "weight": 0.009
+        },
+        {
+          "id": "61124c8a-d402-5526-8d68-5020fe8fb222",
+          "name": "Lantai Vynil Tile + Lapisan dasar deck composite",
+          "weight": 0.013
+        },
+        {
+          "id": "c5cbb309-72fe-5828-b90a-1fc39d860c19",
+          "name": "Tempat tidur tingkat dengan laci dan dilengkapi dengan perlengkapan tidur",
+          "weight": 0.051
+        },
+        {
+          "id": "a83e6872-78d9-5b95-a694-5cfed7e78324",
+          "name": "Lemari yang dilengkapi rak-rak, hanger dan cantolan",
+          "weight": 0.016
+        },
+        {
+          "id": "a2615942-08d4-5427-b955-467ebd3ce55d",
+          "name": "Meja & Kursi + 1 (satu) set lampu meja",
+          "weight": 0.019
+        },
+        {
+          "id": "f3ed142d-8ce8-5e1b-b6b8-9e8944486e07",
+          "name": "AC Split 3/4 PK (pendingin ruangan)",
+          "weight": 0.006
+        },
+        {
+          "id": "9a2317b0-1584-5131-9c0a-6598a122bde1",
+          "name": "Jendela kotak open hinge berukuran 450 mm x 600 mm",
+          "weight": 0.003
+        },
+        {
+          "id": "04588f6d-3a39-5543-acf4-8a499aea5fc9",
+          "name": "Pintu kabin",
+          "weight": 0.008
+        },
+        {
+          "id": "698cf62e-46c7-54ad-8810-15274b7e80d5",
+          "name": "Dinding Panel Galvanized steel sheet Finished with PVC (PVC one side), Core materials Rock wool. t= 25 mm, Fire Class B15",
+          "weight": 0.01
+        },
+        {
+          "id": "326d669b-5dbc-5d36-b463-da5c06b81f14",
+          "name": "Atap Panel Galvanized steel sheet Finished with PVC (PVC one side), Core materials Rock wool. t= 25 mm, Fire Class B0",
+          "weight": 0.002
+        },
+        {
+          "id": "269c936d-52a3-5e99-a97f-4d05737a086e",
+          "name": "Lantai Semen + Keramik",
+          "weight": 0.002
+        },
+        {
+          "id": "b9d4f635-5db4-5147-aacc-7680783abac1",
+          "name": "Shower",
+          "weight": 0.001
+        },
+        {
+          "id": "bc551f2a-001c-5536-bfe3-42e9b516361f",
+          "name": "kran air",
+          "weight": 0.001
+        },
+        {
+          "id": "b25aa4b5-7710-5548-879a-790bfe7bf3e1",
+          "name": "Closet Duduk + Accessoris",
+          "weight": 0.008
+        },
+        {
+          "id": "d7eda946-637d-5c39-b1ff-bc294e979a53",
+          "name": "Jendela bulat fix dengan tutup berukuran diameter 300 mm",
+          "weight": 0.005
+        },
+        {
+          "id": "7477c0f3-52a8-5d71-b611-fcb620c5e03a",
+          "name": "Pintu kabin",
+          "weight": 0.008
+        },
+        {
+          "id": "af111609-06ea-50fb-aa06-ede1c4510281",
+          "name": "wastafel",
+          "weight": 0.003
+        },
+        {
+          "id": "53ef04d7-d917-5a5a-828b-a96c48e3550c",
+          "name": "Dinding Panel Galvanized steel sheet Finished with PVC (PVC one side), Core materials Rock wool. t= 25 mm, Fire Class B15",
+          "weight": 0.01
+        },
+        {
+          "id": "3475e447-391b-583d-8924-5d333946fe22",
+          "name": "Atap Panel Galvanized steel sheet Finished with PVC (PVC one side), Core materials Rock wool. t= 25 mm, Fire Class B0",
+          "weight": 0.002
+        },
+        {
+          "id": "8c1e657e-d256-5f37-93c0-933fdf9d999a",
+          "name": "Lantai Semen + Keramik",
+          "weight": 0.002
+        },
+        {
+          "id": "74d38de1-2ca6-50b9-807b-88c7129fe271",
+          "name": "Shower",
+          "weight": 0.001
+        },
+        {
+          "id": "cba1a5cb-ad7f-5111-9f93-125eaf953dc8",
+          "name": "kran air",
+          "weight": 0.001
+        },
+        {
+          "id": "2fb19268-e558-5f0f-97a8-9012c3c3d9a8",
+          "name": "Closet Duduk + Accessoris",
+          "weight": 0.008
+        },
+        {
+          "id": "46a1b1b0-68ed-5afa-9cb1-cde06a1ff906",
+          "name": "Jendela bulat fix dengan tutup berukuran diameter 300 mm",
+          "weight": 0.005
+        },
+        {
+          "id": "6ebc929d-aa1c-5ee5-b6de-9d763b3657ce",
+          "name": "Pintu kabin",
+          "weight": 0.008
+        },
+        {
+          "id": "7f4de517-1e6f-5350-8311-80ab5468b563",
+          "name": "wastafel",
+          "weight": 0.003
+        },
+        {
+          "id": "196ce0bd-35c2-513f-b1ed-9c58851e9930",
+          "name": "Dinding Panel Galvanized steel sheet Finished with PVC (PVC one side), Core materials Rock wool. t= 25 mm, Fire Class B15",
+          "weight": 0.022
+        },
+        {
+          "id": "543abe33-08d9-5d19-8a57-65c054da1f27",
+          "name": "Atap Panel Galvanized steel sheet Finished with PVC (PVC one side), Core materials Rock wool. t= 25 mm, Fire Class B0",
+          "weight": 0.008
+        },
+        {
+          "id": "272e6228-9061-50a0-aa21-c246993a5ee5",
+          "name": "Lantai Vynil Tile + Lapisan dasar deck composite",
+          "weight": 0.011
+        },
+        {
+          "id": "aa2cd8d2-6087-5d69-b311-964f500cc6cc",
+          "name": "TV LED 32”",
+          "weight": 0.005
+        },
+        {
+          "id": "14a08767-d1b8-5029-a9dc-a353d0575174",
+          "name": "meja panjang + kursi sesuai gambar rencana umum",
+          "weight": 0.015
+        },
+        {
+          "id": "f2adaf08-8767-56f8-a945-cf9692167178",
+          "name": "AC Split 3/4 PK (pendingin ruangan)",
+          "weight": 0.006
+        },
+        {
+          "id": "c844989d-8953-512b-9e60-dc6133a0c57d",
+          "name": "rak penyimpanan perlengkapan",
+          "weight": 0.006
+        },
+        {
+          "id": "55dfd4ef-c21d-58ce-af47-153f7bbe8678",
+          "name": "wastafel",
+          "weight": 0.003
+        },
+        {
+          "id": "4eaa046a-cc8b-5385-b2c1-445ac6e20776",
+          "name": "pintu kabin",
+          "weight": 0.008
+        },
+        {
+          "id": "996aaade-8810-5670-8e49-9bd02406e87b",
+          "name": "Refrigerator, kapasitas 100 liter",
+          "weight": 0.006
+        },
+        {
+          "id": "6283c597-ed67-543f-959f-4096603fcc92",
+          "name": "Dinding Panel Galvanized steel sheet Finished with PVC (PVC one side), Core materials Rock wool. t= 25 mm, Fire Class B15",
+          "weight": 0.013
+        },
+        {
+          "id": "f10102ae-9d8e-558d-90b7-868eeba3db6c",
+          "name": "Atap Panel Galvanized steel sheet Finished with PVC (PVC one side), Core materials Rock wool. t= 25 mm, Fire Class B0",
+          "weight": 0.003
+        },
+        {
+          "id": "5f30f131-6fff-5dc2-81ed-e5721a1358c1",
+          "name": "Lantai Semen + Keramik",
+          "weight": 0.003
+        },
+        {
+          "id": "33561e80-9dd5-5ab1-8b17-53a43c510ce6",
+          "name": "rak untuk menjemur/gantungan pakaian",
+          "weight": 0.002
+        },
+        {
+          "id": "ead16d3c-4dc0-55be-bd46-d398e7eb43d6",
+          "name": "pintu kabin",
+          "weight": 0.008
+        },
+        {
+          "id": "c7f0b0d6-b9a1-5c60-b325-f02c545c3740",
+          "name": "Mesin cuci kapasitas 20 liter",
+          "weight": 0.037
+        },
+        {
+          "id": "4759abd5-f68f-5a03-bdbd-8ea2ed7933ec",
+          "name": "Lemari untuk menyimpan pakaian",
+          "weight": 0.004
+        },
+        {
+          "id": "c3070c5f-ff3f-5e37-bdd1-4eb2475b5a97",
+          "name": "Dinding Panel Galvanized steel sheet + stainless steel 304 (st. st. one side) , Core materials Rock wool. t= 25 mm, Fire Class A60",
+          "weight": 0.037
+        },
+        {
+          "id": "d58fd592-13c8-5d94-b6f3-430f50c826bf",
+          "name": "Atap Panel Galvanized steel sheet + stainless steel 304 (st. st. one side) , Core materials Rock wool. t= 25 mm, Fire Class A60",
+          "weight": 0.01
+        },
+        {
+          "id": "48de1d2c-fa8d-529a-bbdd-cd87b6d030ee",
+          "name": "Lantai Semen + Keramik",
+          "weight": 0.004
+        },
+        {
+          "id": "4f74702a-e24c-5504-8e54-138e249e937f",
+          "name": "kitchen set with double wash basin",
+          "weight": 0.037
+        },
+        {
+          "id": "68ceaa61-4a98-5ab7-9ea8-f2b403d079d3",
+          "name": "meja panjang",
+          "weight": 0.005
+        },
+        {
+          "id": "f6d63c50-8fb9-5308-bc32-6b0161f25490",
+          "name": "pintu kabin",
+          "weight": 0.008
+        },
+        {
+          "id": "c3563deb-4363-5837-9eb2-baf9fe340f01",
+          "name": "Dinding Panel Galvanized steel sheet Finished with PVC (PVC one side), Core materials Rock wool. t= 25 mm, Fire Class B15",
+          "weight": 0.104
+        },
+        {
+          "id": "27ad3281-dfa4-5d7d-92ec-9b6156104205",
+          "name": "Atap Panel Galvanized steel sheet Finished with PVC (PVC one side), Core materials Rock wool. t= 25 mm, Fire Class B0",
+          "weight": 0.035
+        },
+        {
+          "id": "ec7d347e-99d1-5c4c-a24d-0cc7498ba7fd",
+          "name": "Lantai Vynil Tile + Lapisan dasar deck composite",
+          "weight": 0.048
+        },
+        {
+          "id": "b99a9fca-d752-5182-b09a-f6a78f9be2de",
+          "name": "Pintu Kabin",
+          "weight": 0.017
+        },
+        {
+          "id": "80ec7fd9-e464-50a8-842f-0de9e9fa860a",
+          "name": "Dinding Panel Galvanized steel sheet Finished with PVC (PVC one side), Core materials Rock wool. t= 25 mm, Fire Class B15",
+          "weight": 0.029
+        },
+        {
+          "id": "a98745f2-73fb-5781-9f73-85e04c7cd86e",
+          "name": "Atap Panel Galvanized steel sheet Finished with PVC (PVC one side), Core materials Rock wool. t= 25 mm, Fire Class B0",
+          "weight": 0.012
+        },
+        {
+          "id": "da641045-57b5-57c1-97ee-3806fdf04854",
+          "name": "Lantai Vynil Tile + Lapisan dasar deck composite",
+          "weight": 0.016
+        },
+        {
+          "id": "f3fe6f61-1206-54c6-aa5c-86ecb5de44b7",
+          "name": "TV LED 42”",
+          "weight": 0.007
+        },
+        {
+          "id": "08630792-449c-5728-9194-3b77935fa762",
+          "name": "meja panjang + kursi",
+          "weight": 0.018
+        },
+        {
+          "id": "b2f971d2-1896-5483-ad95-36485c7ba305",
+          "name": "sofa bentuk L + meja",
+          "weight": 0.024
+        },
+        {
+          "id": "3a901a28-e147-55a2-87e5-6b4eb88177ca",
+          "name": "meja kerja kursi",
+          "weight": 0.018
+        },
+        {
+          "id": "b34368cc-16d1-506e-ae8c-9d5fecf0ecf9",
+          "name": "AC Split 1 PK",
+          "weight": 0.008
+        },
+        {
+          "id": "3c303bdb-dff6-52cf-a38f-3ce7634d6c53",
+          "name": "wastafel",
+          "weight": 0.003
+        },
+        {
+          "id": "5a66a1dc-0125-56eb-a74c-2e485632fc1b",
+          "name": "jendela kotak open hinge berukuran 450 mm x 600 mm",
+          "weight": 0.021
+        },
+        {
+          "id": "67d3577c-b8e0-59c3-98d6-56a04f23e6ac",
+          "name": "pintu kabin",
+          "weight": 0.008
+        },
+        {
+          "id": "ffcf98c0-46c4-5fa8-a137-324c63b8bb48",
+          "name": "Dinding Panel Galvanized steel sheet Finished with PVC (PVC one side), Core materials Rock wool. t= 25 mm, Fire Class B15",
+          "weight": 0.015
+        },
+        {
+          "id": "442c65d0-d8bb-5113-af6a-0bcc2d5f637e",
+          "name": "Atap Panel Galvanized steel sheet Finished with PVC (PVC one side), Core materials Rock wool. t= 25 mm, Fire Class B0",
+          "weight": 0.006
+        },
+        {
+          "id": "109b259e-b69e-50a6-831e-0e852b6db1f0",
+          "name": "Lantai Vynil Tile + Lapisan dasar deck composite",
+          "weight": 0.009
+        },
+        {
+          "id": "3cdf15ee-cce5-596e-8b94-d789faffa8a9",
+          "name": "lemari + rak",
+          "weight": 0.01
+        },
+        {
+          "id": "1c0dab94-d03d-5946-bd02-b6c2b9dcea65",
+          "name": "kursi bundar putar",
+          "weight": 0.007
+        },
+        {
+          "id": "e66c5c0a-8f32-5474-8185-1760418b9cd5",
+          "name": "AC Split 3/4 PK",
+          "weight": 0.006
+        },
+        {
+          "id": "08521b6c-2d82-52c1-99cf-c077e555cdee",
+          "name": "Jendela kotak Ukuran 1000 x 1000",
+          "weight": 0.005
+        },
+        {
+          "id": "ed389ad7-1150-5ef0-9533-f667d19f06af",
+          "name": "jendela kotak open hinge berukuran 450 mm x 600 mm",
+          "weight": 0.007
+        },
+        {
+          "id": "7a3ab9f1-6d1a-5adb-b12e-966f5929d956",
+          "name": "Pintu Wheatertight",
+          "weight": 0.012
+        },
+        {
+          "id": "223db2ea-db0d-5735-b0ff-3aad8394601d",
+          "name": "Dinding Panel Galvanized steel sheet Finished with PVC (PVC one side), Core materials Rock wool. t= 25 mm, Fire Class B15",
+          "weight": 0.013
+        },
+        {
+          "id": "b01273fe-616c-549b-9592-adf4e747339d",
+          "name": "Atap Panel Galvanized steel sheet Finished with PVC (PVC one side), Core materials Rock wool. t= 25 mm, Fire Class B0",
+          "weight": 0.005
+        },
+        {
+          "id": "80357888-40a6-5893-997f-f9cd3f7ddf58",
+          "name": "Partisi Panel Galvanized steel sheet Finished with PVC (PVC one side), Core materials Rock wool. t= 50 mm, Fire Class B15",
+          "weight": 0.005
+        },
+        {
+          "id": "71d5a9be-9a8d-55af-8b1b-07d4be78a88c",
+          "name": "Lantai Semen + Keramik",
+          "weight": 0.005
+        },
+        {
+          "id": "2508949a-d0ee-51c6-bfb7-41646971c4dd",
+          "name": "AC Split 1/2 PK yang dapat menjaga suhu max 20° Celcius",
+          "weight": 0.006
+        },
+        {
+          "id": "183694da-7d2a-51ac-b37d-55ddae4e2f45",
+          "name": "Rak dan lemari penyimpan dari bahan yang tahan suhu dingin",
+          "weight": 0.005
+        },
+        {
+          "id": "8aaf7721-b5a0-5eda-ad4c-2a26ee4c4c22",
+          "name": "jendela kotak open hinge berukuran 450 mm x 600 mm",
+          "weight": 0.003
+        },
+        {
+          "id": "e4534477-966a-5f8a-8fd9-77ec128b3bd0",
+          "name": "pintu kabin",
+          "weight": 0.008
+        },
+        {
+          "id": "9bd64d7b-1ae6-58be-8ec0-b58c78226ab6",
+          "name": "freezer 500 liter untuk penyimpanan daging dan ikan",
+          "weight": 0.011
+        },
+        {
+          "id": "8e0326ca-af48-5932-b622-6a719b0b1264",
+          "name": "refrigerator, kapasitas 100 liter",
+          "weight": 0.006
+        },
+        {
+          "id": "b4e68278-9891-5a1d-adbb-920f510648c2",
+          "name": "Dinding Panel Galvanized steel sheet Finished with PVC (PVC one side), Core materials Rock wool. t= 25 mm, Fire Class B15",
+          "weight": 0.063
+        },
+        {
+          "id": "4226d8fd-6dfc-5292-8642-8a7a580f9487",
+          "name": "Atap Panel Galvanized steel sheet Finished with PVC (PVC one side), Core materials Rock wool. t= 25 mm, Fire Class B0",
+          "weight": 0.045
+        },
+        {
+          "id": "4ca7bcf9-2083-5275-9d23-88a1c862b34e",
+          "name": "Lantai Vynil Tile + Lapisan dasar deck composite",
+          "weight": 0.063
+        },
+        {
+          "id": "2c9bab7b-852e-567b-b13c-74ae32cdc124",
+          "name": "Pintu Wheatertight",
+          "weight": 0.047
+        },
+        {
+          "id": "8eaeafe0-7456-5130-9ab5-970a27e016be",
+          "name": "set tangga miring (Inclined ladder) acces ke geladak atap",
+          "weight": 0.033
+        },
+        {
+          "id": "80d92ed0-9a1e-5c53-8e26-31874064dfc0",
+          "name": "kursi duduk panjang",
+          "weight": 0.035
+        },
+        {
+          "id": "0bb5f01d-1d17-54dd-8599-e32c58f50f97",
+          "name": "meja panjang",
+          "weight": 0.017
+        },
+        {
+          "id": "c97b29c0-b617-538a-bb66-274789ac097d",
+          "name": "Dinding Panel Galvanized steel sheet Finished with PVC (PVC one side), Core materials Rock wool. t= 25 mm, Fire Class B15",
+          "weight": 0.072
+        },
+        {
+          "id": "72dfce33-aa84-58a2-9170-2ba6675fb3bd",
+          "name": "Atap Panel Galvanized steel sheet Finished with PVC (PVC one side), Core materials Rock wool. t= 25 mm, Fire Class B0",
+          "weight": 0.074
+        },
+        {
+          "id": "a660ba3b-50bb-54b6-9f33-7115d9ca8f30",
+          "name": "Lantai Vynil Tile + Lapisan dasar deck composite",
+          "weight": 0.123
+        },
+        {
+          "id": "dbb8a30e-e9bd-5557-9893-72c174f45668",
+          "name": "Jendela kotak open geser kedap berukuran berukuran 1200 mm x 1000 mm",
+          "weight": 0.037
+        },
+        {
+          "id": "be3a39f0-53b7-5a07-b3a5-cd2fc5b9ac5a",
+          "name": "Jendela kotak fix kedap berukuran berukuran 1000 mm x 1360 mm",
+          "weight": 0.044
+        },
+        {
+          "id": "32611a75-91c5-58b0-8ce2-f3f80294f5d8",
+          "name": "Pintu Wheatertight",
+          "weight": 0.023
+        },
+        {
+          "id": "cee01f8a-1c7a-533d-aaaf-4cd6eda2698c",
+          "name": "Kursi rebah (Recleaning Seat)",
+          "weight": 0.262
+        },
+        {
+          "id": "3e3b1cf1-1073-57cd-8b8d-a5854e5edc4a",
+          "name": "sofa dan Meja saling berhadapan dengan kapasitas 4 (empat) orang",
+          "weight": 0.057
+        },
+        {
+          "id": "7844415d-25b0-5c49-ac08-db22d289c83f",
+          "name": "TV LED 42”",
+          "weight": 0.014
+        },
+        {
+          "id": "cf938b8f-29bd-5617-accc-6d09c313af0d",
+          "name": "lemari untuk menyimpan life jacket sebanyak 64 orang",
+          "weight": 0.029
+        },
+        {
+          "id": "0c725969-fb81-5cd9-8a28-09ec5518477b",
+          "name": "AC Split 2 PK (pendingin ruangan)",
+          "weight": 0.066
+        },
+        {
+          "id": "6c806167-21fb-5b62-b7c8-fade4d612740",
+          "name": "a. Dinding Panel Galvanized steel sheet Finished with PVC (PVC one side), Core materials Rock wool. t= 25 mm, Fire Class B15",
+          "weight": 0.021
+        },
+        {
+          "id": "8b5d793e-ce34-5ebb-af5f-fa2a4b64f6d4",
+          "name": "b. Atap Panel Galvanized steel sheet Finished with PVC (PVC one side), Core materials Rock wool. t= 25 mm, Fire Class B0",
+          "weight": 0.004
+        },
+        {
+          "id": "72fc012e-4642-5f78-a002-bbb16143b570",
+          "name": "c. Lantai Semen + Keramik",
+          "weight": 0.003
+        },
+        {
+          "id": "698c04ea-fcd5-56b0-9d0b-154d5125ac8f",
+          "name": "e. kran air",
+          "weight": 0.001
+        },
+        {
+          "id": "bc94543b-b55f-5040-bdaa-63dcd56c4dd4",
+          "name": "f. Closet Duduk + Accessoris",
+          "weight": 0.016
+        },
+        {
+          "id": "8b692fb7-6c80-5910-bac2-e19b4f8c6589",
+          "name": "g. Wastafel",
+          "weight": 0.006
+        },
+        {
+          "id": "cd980e16-a3a2-598e-807f-10de3d1dc27e",
+          "name": "h. Jendela bulat",
+          "weight": 0.01
+        },
+        {
+          "id": "00d81916-a785-5302-b45f-5a1431b5c57c",
+          "name": "i. Pintu kabin",
+          "weight": 0.017
+        },
+        {
+          "id": "021ae7a0-8279-5e02-b19c-c6de67865f09",
+          "name": "Dinding Panel Galvanized steel sheet Finished with PVC (PVC one side), Core materials Rock wool. t= 25 mm, Fire Class B15",
+          "weight": 0.067
+        },
+        {
+          "id": "fde3d4f4-a0da-56cc-b8b5-5b970fbf755a",
+          "name": "Atap Panel Galvanized steel sheet Finished with PVC (PVC one side), Core materials Rock wool. t= 25 mm, Fire Class B0",
+          "weight": 0.075
+        },
+        {
+          "id": "2c92f480-e449-55f5-ab6f-6623c507c13c",
+          "name": "Lantai Vynil Tile + Lapisan dasar deck composite",
+          "weight": 0.105
+        },
+        {
+          "id": "fa1af311-2420-5b3c-823e-0406a2793369",
+          "name": "Jendela kotak open geser kedap berukuran 1500 mm x 1000 mm",
+          "weight": 0.026
+        },
+        {
+          "id": "953f1f57-ab8d-50bd-bba4-a4cca65e2fa8",
+          "name": "pintu kabin",
+          "weight": 0.017
+        },
+        {
+          "id": "b7932d93-3258-561c-8c79-27c1bccde059",
+          "name": "kursi ekonomi (fibreglass) + dilapisi jok dan sandaran busa",
+          "weight": 0.281
+        },
+        {
+          "id": "7e10e7ef-43db-5ab8-be0b-8ef5522ac8f2",
+          "name": "TV LED 42”",
+          "weight": 0.014
+        },
+        {
+          "id": "7b48c36a-4dcb-52e9-ba6d-982a86745a49",
+          "name": "lemari untuk menyimpan life jacket sebanyak 88 orang",
+          "weight": 0.022
+        },
+        {
+          "id": "7573632f-dc22-537c-b781-0134528618e3",
+          "name": "kipas angin",
+          "weight": 0.007
+        },
+        {
+          "id": "e03f2128-a560-5ecd-a51d-c08fc1597d10",
+          "name": "a. Dinding Panel Galvanized steel sheet Finished with PVC (PVC one side), Core materials Rock wool. t= 25 mm, Fire Class B15",
+          "weight": 0.021
+        },
+        {
+          "id": "8e963ca9-92b1-5cd4-9c9c-fcae027b4f57",
+          "name": "b. Atap Panel Galvanized steel sheet Finished with PVC (PVC one side), Core materials Rock wool. t= 25 mm, Fire Class B0",
+          "weight": 0.004
+        },
+        {
+          "id": "e74e9f6b-7ff3-5a4a-83a8-077b19ae9090",
+          "name": "c. Lantai Semen + Keramik",
+          "weight": 0.003
+        },
+        {
+          "id": "c185c0d9-49f7-58af-8e6d-be98b05e8b2f",
+          "name": "e. kran air",
+          "weight": 0.001
+        },
+        {
+          "id": "c0dcc2af-dd95-535b-b336-512095857a16",
+          "name": "f. Closet Duduk / jongkok + Accessoris",
+          "weight": 0.016
+        },
+        {
+          "id": "68880953-54b0-5086-b41e-ad65bedcb325",
+          "name": "g. Wastafel",
+          "weight": 0.006
+        },
+        {
+          "id": "bae36656-cbaf-5810-9463-824530cf61d6",
+          "name": "h. Jendela bulat",
+          "weight": 0.01
+        },
+        {
+          "id": "591dc197-8264-5471-8c21-be903d909c1f",
+          "name": "i. Pintu kabin",
+          "weight": 0.017
+        },
+        {
+          "id": "468fad9d-e86b-5079-9573-04fbb6fbb522",
+          "name": "Dinding Panel Galvanized steel sheet Finished with PVC (PVC one side), Core materials Rock wool. t= 25 mm, Fire Class B15",
+          "weight": 0.067
+        },
+        {
+          "id": "f01afd09-f4d3-5293-bf49-80577208961a",
+          "name": "Atap Panel Galvanized steel sheet Finished with PVC (PVC one side), Core materials Rock wool. t= 25 mm, Fire Class B0",
+          "weight": 0.072
+        },
+        {
+          "id": "ac789fe7-5a66-5c3c-a3c4-ecadac5ca111",
+          "name": "Lantai Vynil Tile + Lapisan dasar deck composite",
+          "weight": 0.101
+        },
+        {
+          "id": "23cfc78f-0851-50f1-a55f-cba3b98240ce",
+          "name": "Jendela kotak open geser kedap berukuran 1500 mm x 1000 mm",
+          "weight": 0.039
+        },
+        {
+          "id": "7d7a1f90-0359-52c2-bfe9-13263856c235",
+          "name": "Pintu Wheatertight",
+          "weight": 0.023
+        },
+        {
+          "id": "fdd66b01-85fa-5694-a58f-6cd1e33007f5",
+          "name": "Pintu kabin",
+          "weight": 0.017
+        },
+        {
+          "id": "d41c7d58-5af5-5f7c-a5ae-19d743cfc5ab",
+          "name": "kursi ekonomi (fibreglass) + dilapisi jok dan sandaran busa",
+          "weight": 0.256
+        },
+        {
+          "id": "7e18f5dd-72ff-5b5c-864d-15eebcef3022",
+          "name": "TV LED 42”",
+          "weight": 0.014
+        },
+        {
+          "id": "404ff335-fdcb-5d2b-8cc2-5fd1248bc339",
+          "name": "lemari untuk menyimpan life jacket sebanyak 80 orang",
+          "weight": 0.022
+        },
+        {
+          "id": "b4d03b54-be2c-5902-a307-58fc7f2d2651",
+          "name": "kipas angin",
+          "weight": 0.004
+        },
+        {
+          "id": "d1e6624a-d5ff-51f0-8ba3-de2b8cd72a9d",
+          "name": "a. Dinding Panel Galvanized steel sheet Finished with PVC (PVC one side), Core materials Rock wool. t= 25 mm, Fire Class B15",
+          "weight": 0.027
+        },
+        {
+          "id": "15c5c17c-9193-5b14-a2db-725c00f1883b",
+          "name": "b. Atap Panel Galvanized steel sheet Finished with PVC (PVC one side), Core materials Rock wool. t= 25 mm, Fire Class B0",
+          "weight": 0.006
+        },
+        {
+          "id": "4acad74f-7191-5a9a-89a2-851c1abd58ac",
+          "name": "c. Lantai Semen + Keramik",
+          "weight": 0.006
+        },
+        {
+          "id": "e402eb68-609f-5825-997a-3c03070891c7",
+          "name": "e. kran air",
+          "weight": 0.001
+        },
+        {
+          "id": "bdceddfa-d53a-5eb7-9bae-839f77c9128f",
+          "name": "f. Closet Duduk / Jongkok + Accessoris",
+          "weight": 0.016
+        },
+        {
+          "id": "e0627079-5376-5e27-91cd-b89c84eda820",
+          "name": "g. Wastafel",
+          "weight": 0.006
+        },
+        {
+          "id": "bca8461e-7969-5126-bce3-7fb97246a2ab",
+          "name": "h. Jendela bulat",
+          "weight": 0.01
+        },
+        {
+          "id": "d6d305ef-000c-50fa-a10d-5a86f2eee10a",
+          "name": "i. Pintu kabin",
+          "weight": 0.017
+        },
+        {
+          "id": "1a5c2920-8d92-59f6-95f0-a942c62d789f",
+          "name": "Dinding Panel Galvanized steel sheet Finished with PVC (PVC one side), Core materials Rock wool. t= 25 mm, Fire Class B15",
+          "weight": 0.082
+        },
+        {
+          "id": "da346730-5fb6-59d6-b2b6-68f9ff949ff2",
+          "name": "Atap Panel Galvanized steel sheet Finished with PVC (PVC one side), Core materials Rock wool. t= 25 mm, Fire Class B0",
+          "weight": 0.086
+        },
+        {
+          "id": "5e7701b5-83ca-5bf0-b3f1-a0ff360699dc",
+          "name": "Lantai Vynil Tile + Lapisan dasar deck composite",
+          "weight": 0.121
+        },
+        {
+          "id": "cbe30194-8f89-5013-ac43-b3343b8fdc68",
+          "name": "Jendela kotak fix kedap berukuran 1500 mm x 1000 mm",
+          "weight": 0.013
+        },
+        {
+          "id": "d9b367a6-488d-5164-a1bd-2a39fd2c442e",
+          "name": "Jendela kotak open geser kedap berukuran berukuran 1200 mm x 1000 mm",
+          "weight": 0.018
+        },
+        {
+          "id": "24831bf5-45d1-5e46-bf97-eb4455bb2f59",
+          "name": "Jendela kotak open geser kedap berukuran berukuran 800 mm x 1000 mm",
+          "weight": 0.01
+        },
+        {
+          "id": "3e393662-640b-5e2e-9260-afd15584eaf3",
+          "name": "pintu dua daun kedap cuaca",
+          "weight": 0.032
+        },
+        {
+          "id": "0a84db80-3a61-5eab-804a-a705f5e4d253",
+          "name": "pintu kabin",
+          "weight": 0.017
+        },
+        {
+          "id": "abc2fbfe-1c6a-5d0b-913d-574ee7bdec42",
+          "name": "kursi ekonomi (fibreglass) + dilapisi jok dan sandaran busa",
+          "weight": 0.179
+        },
+        {
+          "id": "6e15ffcc-71dc-5180-8ef8-8255628a1d78",
+          "name": "Set sofa dan meja berbentuk U berkapasitas 6 (enam) orang",
+          "weight": 0.019
+        },
+        {
+          "id": "65ef0946-84bf-5ff9-9c6d-8e370174115e",
+          "name": "TV LED 42”",
+          "weight": 0.014
+        },
+        {
+          "id": "a2bd7c01-c916-55e0-af18-a2953592f088",
+          "name": "lemari untuk menyimpan life jacket sebanyak 68 orang",
+          "weight": 0.065
+        },
+        {
+          "id": "a4d68a34-6654-5f21-8e48-a8766914d943",
+          "name": "kipas angin",
+          "weight": 0.007
+        },
+        {
+          "id": "6b014d9c-9a2c-5791-a0ae-a60eb6b9369e",
+          "name": "a. Dinding Panel Galvanized steel sheet Finished with PVC (PVC one side), Core materials Rock wool. t= 25 mm, Fire Class B15",
+          "weight": 0.027
+        },
+        {
+          "id": "65846bcb-1924-58f2-b5c5-195b73c500e7",
+          "name": "b. Atap Panel Galvanized steel sheet Finished with PVC (PVC one side), Core materials Rock wool. t= 25 mm, Fire Class B0",
+          "weight": 0.006
+        },
+        {
+          "id": "9ea9188c-1bbc-55f1-9cf1-189165339bae",
+          "name": "c. Lantai Semen + Keramik",
+          "weight": 0.006
+        },
+        {
+          "id": "4e588f50-664e-59f1-a365-352c00d9c952",
+          "name": "e. kran air",
+          "weight": 0.001
+        },
+        {
+          "id": "e5e4b6a9-450b-5959-82db-3e8126335030",
+          "name": "f. Closet Duduk / Jongkok + Accessoris",
+          "weight": 0.016
+        },
+        {
+          "id": "2857db37-3fc8-52d1-93b1-a0b927893ed7",
+          "name": "g. Wastafel",
+          "weight": 0.006
+        },
+        {
+          "id": "39ff5667-88ac-512b-9183-b04d314d8933",
+          "name": "h. pintu kabin",
+          "weight": 0.017
+        },
+        {
+          "id": "7bf82560-6f59-5e8e-a741-486aaa47d4be",
+          "name": "Dinding Panel Galvanized steel sheet Finished with PVC (PVC one side), Core materials Rock wool. t= 25 mm, Fire Class B15",
+          "weight": 0.05
+        },
+        {
+          "id": "01ea3929-8776-5c4b-9763-a13abbae92aa",
+          "name": "Atap Panel Galvanized steel sheet Finished with PVC (PVC one side), Core materials Rock wool. t= 25 mm, Fire Class B0",
+          "weight": 0.022
+        },
+        {
+          "id": "91f59c14-0d65-5922-b653-a66915d9a4b8",
+          "name": "Lantai Vynil Tile + Lapisan dasar deck composite",
+          "weight": 0.031
+        },
+        {
+          "id": "94e3ec00-ab49-5a0d-90ee-e147365dd201",
+          "name": "Rak penyimpanan buku dan sajadah",
+          "weight": 0.004
+        },
+        {
+          "id": "f834d056-674a-577e-9291-1078ec44b782",
+          "name": "Jendela kotak fix kedap berukuran 1500 mm x 1000 mm",
+          "weight": 0.013
+        },
+        {
+          "id": "cc069e32-f4fe-565a-9132-34aaad486a29",
+          "name": "Pintu Wheatertight",
+          "weight": 0.023
+        },
+        {
+          "id": "56b9c832-2cac-5c2d-b6c8-2dd0129a3ea9",
+          "name": "AC Split 3/4 PK (pendingin ruangan)",
+          "weight": 0.012
+        },
+        {
+          "id": "c8029b05-7c5c-5a6f-8bc6-14de0096d082",
+          "name": "a. kran air",
+          "weight": 0.001
+        },
+        {
+          "id": "5fc17d81-3ee5-5a61-ba66-5195ce8389c3",
+          "name": "b. Lantai dan dinding Semen + Keramik",
+          "weight": 0.01
+        },
+        {
+          "id": "f0d146f7-d2fc-5c2b-b95d-72e737349d49",
+          "name": "Dinding Panel Galvanized steel sheet Finished with PVC (PVC one side), Core materials Rock wool. t= 25 mm, Fire Class B15",
+          "weight": 0.067
+        },
+        {
+          "id": "3148e897-18e4-56e1-9717-bdf777078f99",
+          "name": "Atap Panel Galvanized steel sheet Finished with PVC (PVC one side), Core materials Rock wool. t= 25 mm, Fire Class B0",
+          "weight": 0.06
+        },
+        {
+          "id": "7ca04480-6002-5d50-a221-12447a4263dc",
+          "name": "Lantai Vynil Tile + Lapisan dasar deck composite",
+          "weight": 0.083
+        },
+        {
+          "id": "a98beaa2-0b66-5b44-840c-bfb738655986",
+          "name": "tangga miring (Inclined ladder) acces ke geladak navigasi",
+          "weight": 0.066
+        },
+        {
+          "id": "9ef2764f-97d6-5ee2-a8bd-c2f41d9cebb5",
+          "name": "meja bundar Cafetaria dilengkapi rak dibawahnya untuk penyimpanan barang",
+          "weight": 0.051
+        },
+        {
+          "id": "59b85351-9247-59be-a17b-dfb9f76a084b",
+          "name": "lemari + rak",
+          "weight": 0.008
+        },
+        {
+          "id": "3c9f2739-c4ab-5c43-9ea7-af3c49348c3c",
+          "name": "kursi bundar putar",
+          "weight": 0.007
+        },
+        {
+          "id": "dd6aec5e-d9b5-5938-9932-9f4d11da7f60",
+          "name": "meja bundar dengan 4 (empat) buah kursi di masing-masing meja",
+          "weight": 0.015
+        },
+        {
+          "id": "078f65db-49fa-5be4-a190-d559d2056df4",
+          "name": "kipas angin",
+          "weight": 0.004
+        },
+        {
+          "id": "688988be-9255-5a84-83d7-97ccf69114fd",
+          "name": "Pintu dua daun kedap cuaca",
+          "weight": 0.032
+        },
+        {
+          "id": "06022648-b041-5713-a364-00759702eafa",
+          "name": "Jendela kotak open hinge berukuran 450 mm x 600 mm",
+          "weight": 0.007
+        },
+        {
+          "id": "232b12cf-0664-5b2a-afcb-066ee8d6fd59",
+          "name": "a. Dinding Panel Galvanized steel sheet Finished with PVC (PVC one side), Core materials Rock wool. t= 25 mm, Fire Class B15",
+          "weight": 0.043
+        },
+        {
+          "id": "03e36fdd-86e4-5a74-a2d6-fe8986f88b5e",
+          "name": "b. Atap Panel Galvanized steel sheet Finished with PVC (PVC one side), Core materials Rock wool. t= 25 mm, Fire Class B0",
+          "weight": 0.008
+        },
+        {
+          "id": "23dca21b-870e-5d14-ba99-de6d473042be",
+          "name": "c. Lantai Semen + Keramik",
+          "weight": 0.008
+        },
+        {
+          "id": "c6c93d1e-7727-51ed-85d2-360f1ee70ff8",
+          "name": "e. kran air",
+          "weight": 0.001
+        },
+        {
+          "id": "871a9246-fd94-5477-ae63-152916ae10c6",
+          "name": "f. Closet Duduk / Jongkok + Accessoris",
+          "weight": 0.033
+        },
+        {
+          "id": "18f06432-ac57-535e-a14f-a990b55b1250",
+          "name": "g. wastafel",
+          "weight": 0.006
+        },
+        {
+          "id": "93cfc7be-7cf8-5d0f-bf44-29c5bc731648",
+          "name": "h. jendela bulat",
+          "weight": 0.02
+        },
+        {
+          "id": "76c2b8e0-55a0-5dcb-a279-f1f2a267c9db",
+          "name": "i. pintu kabin",
+          "weight": 0.051
+        },
+        {
+          "id": "50355fd9-2b85-549b-ad3c-f25f1f10bee4",
+          "name": "Dinding Panel Galvanized steel sheet Finished with PVC (PVC one side), Core materials Rock wool. t= 25 mm, Fire Class B15",
+          "weight": 0.017
+        },
+        {
+          "id": "92da5e83-4d89-5ffd-9cb8-1ea2ed8b8898",
+          "name": "Atap Panel Galvanized steel sheet Finished with PVC (PVC one side), Core materials Rock wool. t= 25 mm, Fire Class B0",
+          "weight": 0.005
+        },
+        {
+          "id": "3b240f13-7101-5917-85d5-f74a2a00ad7a",
+          "name": "Lantai Vynil Tile + Lapisan dasar deck composite",
+          "weight": 0.007
+        },
+        {
+          "id": "31fd0c78-8bd8-5223-8fe8-fa1af94c7b67",
+          "name": "Meja dan kursi sofa",
+          "weight": 0.008
+        },
+        {
+          "id": "b4ae8449-ea77-5534-965e-5970311ab977",
+          "name": "Jendela kotak open hinge berukuran 450 mm x 600 mm",
+          "weight": 0.007
+        },
+        {
+          "id": "848e2e3c-ff24-59bc-ac65-9a91e73f5756",
+          "name": "pintu kabin",
+          "weight": 0.008
+        },
+        {
+          "id": "2f58f733-a261-5376-81e2-8136ca185bba",
+          "name": "AC Split 1/2 PK(pendingin ruangan)",
+          "weight": 0.006
+        },
+        {
+          "id": "35fb9ac8-b087-5578-bed0-9b627e0f29ca",
+          "name": "Dinding Panel Galvanized steel sheet Finished with PVC (PVC one side), Core materials Rock wool. t= 25 mm, Fire Class B15",
+          "weight": 0.017
+        },
+        {
+          "id": "906dd9e3-e01d-5125-ac22-d938edf52d59",
+          "name": "Atap Panel Galvanized steel sheet Finished with PVC (PVC one side), Core materials Rock wool. t= 25 mm, Fire Class B0",
+          "weight": 0.005
+        },
+        {
+          "id": "0825f9d7-0c63-599a-ab6f-8db776ab39ff",
+          "name": "Lantai Vynil Tile + Lapisan dasar deck composite",
+          "weight": 0.007
+        },
+        {
+          "id": "d41fdeb5-ab9a-549f-ab44-f42e162ce8e0",
+          "name": "Tempat tidur Medis Lengkap",
+          "weight": 0.016
+        },
+        {
+          "id": "37aad483-e2ea-5fcf-ae0e-d3031f8c34e3",
+          "name": "meja dan kursi",
+          "weight": 0.018
+        },
+        {
+          "id": "b844ff55-9a65-5dec-85e1-af0a116b1936",
+          "name": "lemari untuk penyimpanan obat-obatan, peralatan kesehatan dan pertolongan pertama",
+          "weight": 0.006
+        },
+        {
+          "id": "bfd52c11-1609-5024-a007-138de7804c31",
+          "name": "Jendela kotak open hinge berukuran 450 mm x 600 mm",
+          "weight": 0.007
+        },
+        {
+          "id": "aa73c787-e6ee-551e-a914-fd41cca25c76",
+          "name": "pintu kabin double",
+          "weight": 0.014
+        },
+        {
+          "id": "5b8b6e40-ec0f-503b-b0b9-62cc22e9f0a6",
+          "name": "AC Split 1/2 PK (pendingin ruangan",
+          "weight": 0.006
+        },
+        {
+          "id": "051a3620-07d2-5685-b95e-216ba2d8f1e4",
+          "name": "Tangga miring (Inclined ladder) acces ke geladak navigasi",
+          "weight": 0.099
+        },
+        {
+          "id": "1cc3da2d-9c63-5192-84d7-7b62e34b2126",
+          "name": "kursi duduk",
+          "weight": 0.026
+        },
+        {
+          "id": "8a32b100-1ac8-5764-88b3-c535905b646b",
+          "name": "kursi duduk panjang",
+          "weight": 0.035
+        },
+        {
+          "id": "781c2e73-0ffe-5c72-99e7-7c26fd5bf62f",
+          "name": "meja panjang",
+          "weight": 0.012
+        },
+        {
+          "id": "223b50d1-efba-53be-9ced-879fb6ba40b6",
+          "name": "meja",
+          "weight": 0.015
+        },
+        {
+          "id": "2faf648b-53cc-5d37-9574-b1ed128d1bf7",
+          "name": "tangga miring (inclined Ladder) acces ke geladak penumpang",
+          "weight": 0.066
+        },
+        {
+          "id": "7e6b49c7-4414-50eb-b744-60e986d4daab",
+          "name": "tangga miring (inclined Ladder) acces dari geladak kendaraan",
+          "weight": 0.066
+        },
+        {
+          "id": "7aab3d9a-5d36-52dc-b398-95ab08a9cce2",
+          "name": "Pintu Kedap Baja Tahan Air",
+          "weight": 0.015
+        },
+        {
+          "id": "86970c84-d939-50be-84fc-62d7d6a906b4",
+          "name": "Pintu Kedap Baja Tahan Air",
+          "weight": 0.015
+        },
+        {
+          "id": "65021030-9244-587c-89e3-2f91075e5c74",
+          "name": "Rak",
+          "weight": 0.005
+        },
+        {
+          "id": "23efb8d6-40f0-5c28-b813-a6be75201f37",
+          "name": "Pintu weathertight di lambung kapal",
+          "weight": 0.049
+        },
+        {
+          "id": "f117c94d-e565-5527-a5f2-ee297b3afce8",
+          "name": "Pintu Kedap Baja Tahan Air",
+          "weight": 0.029
+        },
+        {
+          "id": "39cb8e6b-b84a-5ffa-98f9-f82009f7ae77",
+          "name": "Dinding Panel Galvanized steel sheet Finished with PVC (PVC one side), Core materials Rock wool. t= 25 mm, Fire Class B15",
+          "weight": 0.024
+        },
+        {
+          "id": "1b3c15b9-f57a-540b-93c0-c7121ef599a4",
+          "name": "Atap Panel Galvanized steel sheet Finished with PVC (PVC one side), Core materials Rock wool. t= 25 mm, Fire Class B0",
+          "weight": 0.008
+        },
+        {
+          "id": "0ad532b7-8ab1-5688-8d17-ff84535c699e",
+          "name": "Lantai Vynil Tile + Lapisan dasar deck composite",
+          "weight": 0.012
+        },
+        {
+          "id": "914e4f87-9005-532f-a169-7c0db96d925e",
+          "name": "Tempat tidur tingkat dengan laci dan dilengkapi dengan lampu baca",
+          "weight": 0.051
+        },
+        {
+          "id": "577d0009-6633-526a-8405-5fc56e100da4",
+          "name": "Lemari yang dilengkapi rak-rak, hanger dan cantolan",
+          "weight": 0.016
+        },
+        {
+          "id": "4757388e-edbb-5e1a-a36b-ef7c0b2bf27a",
+          "name": "Meja & Kursi + 1 (satu) set lampu meja",
+          "weight": 0.019
+        },
+        {
+          "id": "0e687ace-bb6b-5386-bcdc-31857a68fa72",
+          "name": "AC Split 1/2 PK (pendingin ruangan)",
+          "weight": 0.006
+        },
+        {
+          "id": "470652a3-0524-5b00-be32-e254de7ccc26",
+          "name": "Pintu Kedap Baja Tahan Air",
+          "weight": 0.015
+        },
+        {
+          "id": "bd0a9add-e50a-5e5a-a390-cc58bf3c3cc5",
+          "name": "Dinding Panel Galvanized steel sheet Finished with PVC (PVC one side), Core materials Rock wool. t= 25 mm, Fire Class B15",
+          "weight": 0.02
+        },
+        {
+          "id": "027622aa-bbd7-5d88-b171-567a28fd0c29",
+          "name": "Atap Panel Galvanized steel sheet Finished with PVC (PVC one side), Core materials Rock wool. t= 25 mm, Fire Class B0",
+          "weight": 0.006
+        },
+        {
+          "id": "90ea0062-2fda-546a-b71e-efb0d72903d0",
+          "name": "Lantai Vynil Tile + Lapisan dasar deck composite",
+          "weight": 0.009
+        },
+        {
+          "id": "dad44aef-bb1a-5d22-9676-2c2734768528",
+          "name": "Tempat tidur tingkat dengan laci dan dilengkapi dengan lampu baca",
+          "weight": 0.025
+        },
+        {
+          "id": "7913e74f-bc6e-520c-b1a0-136268dc2aad",
+          "name": "Lemari yang dilengkapi rak-rak, hanger dan cantolan",
+          "weight": 0.008
+        },
+        {
+          "id": "b90bcf13-a731-532a-9d02-667cdba22fb0",
+          "name": "Meja & Kursi + 1 (satu) set lampu meja",
+          "weight": 0.019
+        },
+        {
+          "id": "def601e4-fd9d-51ce-8a17-13913f5d3f0f",
+          "name": "AC Split 1/2 PK (pendingin ruangan)",
+          "weight": 0.006
+        },
+        {
+          "id": "3925f6f4-6c58-5ba6-8bc2-fb085f927956",
+          "name": "Pintu Kedap Baja Tahan Air",
+          "weight": 0.015
+        },
+        {
+          "id": "1cc21bea-6c63-5d02-8368-e360451a7b8e",
+          "name": "Dinding Panel Galvanized steel sheet Finished with PVC (PVC one side), Core materials Rock wool. t= 25 mm, Fire Class B15",
+          "weight": 0.018
+        },
+        {
+          "id": "0adf45c3-7b3e-5648-8c8f-bda56c1fdb90",
+          "name": "Atap Panel Galvanized steel sheet Finished with PVC (PVC one side), Core materials Rock wool. t= 25 mm, Fire Class B0",
+          "weight": 0.005
+        },
+        {
+          "id": "db2b9db3-090d-5cdd-8043-1ee4aa203b23",
+          "name": "Lantai Vynil Tile + Lapisan dasar deck composite",
+          "weight": 0.008
+        },
+        {
+          "id": "6e172093-564f-5e47-bd82-b3838e4de9ee",
+          "name": "Tempat tidur tingkat dengan laci dan dilengkapi dengan lampu baca",
+          "weight": 0.025
+        },
+        {
+          "id": "bd28b89e-3bf9-5ee4-8ad0-8bef5bfd7340",
+          "name": "Lemari yang dilengkapi rak-rak, hanger dan cantolan",
+          "weight": 0.008
+        },
+        {
+          "id": "6aaae39e-42a6-5b0c-a42e-a714dd97a934",
+          "name": "Meja & Kursi + 1 (satu) set lampu meja",
+          "weight": 0.019
+        },
+        {
+          "id": "317024d3-d3c6-5f4b-8a35-22df4219fd69",
+          "name": "AC Split 1/2 PK (pendingin ruangan)",
+          "weight": 0.006
+        },
+        {
+          "id": "c30cf14c-7a8b-5bb5-b4e4-e4e8b3b72c74",
+          "name": "Pintu Kedap Baja Tahan Air",
+          "weight": 0.015
+        },
+        {
+          "id": "c44746b5-6faa-592d-b7c7-03296a77eb5d",
+          "name": "Pintu Kedap Baja Tahan Air",
+          "weight": 0.029
+        },
+        {
+          "id": "e56387a3-05d4-5783-aadc-f9e130718f21",
+          "name": "Pintu Kedap Baja Tahan Air",
+          "weight": 0.015
+        },
+        {
+          "id": "a5515b5d-9bc0-5e19-8fc9-2953ed5baa4c",
+          "name": "rak peyimpanan botol Co2 System",
+          "weight": 0.005
+        },
+        {
+          "id": "ed5ea1d8-f84e-5ca4-b820-2b12f7a2d68d",
+          "name": "Pintu Kedap Baja Tahan Air",
+          "weight": 0.015
+        },
+        {
+          "id": "d3e5c0c0-7cc5-5830-a249-bb802dbd2ae4",
+          "name": "rak peyimpanan",
+          "weight": 0.005
+        },
+        {
+          "id": "bd4c471f-25e4-52d9-8820-fa906f0e0f7b",
+          "name": "Pintu Kedap Baja Tahan Air",
+          "weight": 0.015
+        },
+        {
+          "id": "58ca81df-039d-5634-917c-99c93a1ad0a1",
+          "name": "Dinding Panel Galvanized steel sheet Finished with PVC (PVC one side), Core materials Rock wool. t= 25 mm, Fire Class B15",
+          "weight": 0.012
+        },
+        {
+          "id": "0f510c7d-87fc-5464-b0ab-8a40a8441691",
+          "name": "Atap Panel Galvanized steel sheet Finished with PVC (PVC one side), Core materials Rock wool. t= 25 mm, Fire Class B0",
+          "weight": 0.002
+        },
+        {
+          "id": "71845c77-2c52-5429-911a-4070bf8939df",
+          "name": "Lantai Semen + Keramik",
+          "weight": 0.002
+        },
+        {
+          "id": "fd347629-6945-534b-a1e7-6ddc0ed07af8",
+          "name": "kran air",
+          "weight": 0.001
+        },
+        {
+          "id": "33a8ee13-7575-5e93-9ffe-dfd86b734a2f",
+          "name": "Closet Jongkok",
+          "weight": 0.008
+        },
+        {
+          "id": "8143a969-c7dd-5aac-81a9-0bde83806346",
+          "name": "Wastafel",
+          "weight": 0.003
+        },
+        {
+          "id": "ae110dce-10f4-5697-b1c9-53fcb6e7f511",
+          "name": "Pintu Kedap Baja Tahan Air",
+          "weight": 0.015
+        },
+        {
+          "id": "1f03f2a1-2ec1-5490-8daa-92ca792c4d15",
+          "name": "Dinding Panel Galvanized steel sheet Finished with PVC (PVC one side), Core materials Rock wool. t= 25 mm, Fire Class B15",
+          "weight": 0.028
+        },
+        {
+          "id": "ca716fdb-efd4-5091-9235-a75379388136",
+          "name": "Atap Panel Galvanized steel sheet Finished with PVC (PVC one side), Core materials Rock wool. t= 25 mm, Fire Class B0",
+          "weight": 0.003
+        },
+        {
+          "id": "5befe2be-54a1-510c-ad67-2fd377fead42",
+          "name": "Lantai Semen + Keramik",
+          "weight": 0.003
+        },
+        {
+          "id": "160add7b-58f7-5ebe-9459-e573b02c184f",
+          "name": "kran air",
+          "weight": 0.001
+        },
+        {
+          "id": "4e299204-9c97-5bb3-a8e7-1f0f2c7f9073",
+          "name": "Closet Duduk",
+          "weight": 0.008
+        },
+        {
+          "id": "c4e46669-fd1f-5ce8-8b19-6f5f05419993",
+          "name": "Wastafel",
+          "weight": 0.003
+        },
+        {
+          "id": "b6dac446-d872-51a2-840a-3bb6d8fbf7b6",
+          "name": "Pintu Kedap Baja Tahan Air",
+          "weight": 0.015
+        },
+        {
+          "id": "c1184f2d-ec7a-5988-8318-abc2fd0bfe99",
+          "name": "Pintu Kedap Baja Tahan Air",
+          "weight": 0.015
+        },
+        {
+          "id": "e048125e-458d-5c1a-b9a9-1b3b45c2086a",
+          "name": "Rockwool + Glass cloth Atap",
+          "weight": 0.156
+        },
+        {
+          "id": "0d72049e-f544-51fe-9613-2516f61d1d1d",
+          "name": "Rockwool + Glass cloth Dinding",
+          "weight": 0.149
+        },
+        {
+          "id": "df88adb4-1aa2-5e4b-b8dc-0ea0e774b396",
+          "name": "Lantai Plat Boardesk",
+          "weight": 0.218
+        },
+        {
+          "id": "64e4fb08-975e-5059-a260-73798495cd9b",
+          "name": "Tangga Miring (Inclined ladder) acces ke geladak navigasi",
+          "weight": 0.05
+        },
+        {
+          "id": "22d304a8-e6f1-5a1b-865a-bf93b381f324",
+          "name": "Pintu Geser Kedap Hidrolis",
+          "weight": 0.3
+        },
+        {
+          "id": "66c01312-f613-55d9-805b-a97ebaa819b4",
+          "name": "Rockwool + Glass cloth Atap",
+          "weight": 0.104
+        },
+        {
+          "id": "68cc0e60-6c44-5f5e-a22a-ef42b4a84ddf",
+          "name": "Rockwool + Glass cloth Dinding",
+          "weight": 0.163
+        },
+        {
+          "id": "3b232872-d2f5-5b8f-9b90-009fa2e60e45",
+          "name": "Lantai Plat Boardesk",
+          "weight": 0.178
+        },
+        {
+          "id": "ce1c78ae-f19d-573a-854b-b4788bebd6eb",
+          "name": "Air Conditioning 1 PK (AC Split)",
+          "weight": 0.008
+        },
+        {
+          "id": "69ad2d79-4f9c-56cd-8b8b-04eb489897da",
+          "name": "Dinding Panel Galvanized steel sheet Finished with PVC (PVC one side), Core materials Rock wool. t= 25 mm, Fire Class B15",
+          "weight": 0.023
+        },
+        {
+          "id": "bd0a035f-30d2-5505-869e-e685625357e9",
+          "name": "Atap Panel Galvanized steel sheet Finished with PVC (PVC one side), Core materials Rock wool. t= 25 mm, Fire Class B0",
+          "weight": 0.009
+        },
+        {
+          "id": "dbd6e496-7f24-5c21-8952-e8e53c9c2d37",
+          "name": "Lantai Plat + Vynil Karet",
+          "weight": 0.019
+        },
+        {
+          "id": "6b8be7f9-3f5e-5cd5-9480-b0f7b1b1091e",
+          "name": "Pintu",
+          "weight": 0.012
+        },
+        {
+          "id": "a5da3ba5-f292-5419-a1da-09309d9bbd1a",
+          "name": "Meja Kontrol",
+          "weight": 0.027
+        },
+        {
+          "id": "2d355301-983f-50a4-ac49-c08d910df36f",
+          "name": "Kursi Kerja",
+          "weight": 0.002
+        },
+        {
+          "id": "92e27159-21aa-5980-968b-013d2ccc1aa2",
+          "name": "Jendela kotak Fix berukuran 850 mm x 900 mm",
+          "weight": 0.009
+        },
+        {
+          "id": "8fa8e12d-3c0c-5020-8283-62bb875f1083",
+          "name": "Rak Penyimpanan",
+          "weight": 0.005
+        }
+      ]
+    },
+    {
+      "id": "53c32921-1a0b-5b6b-be93-a6c5a067112c",
+      "name": "Material Navigasi, Komunikasi, Keselamatan, dan Kebakaran",
+      "type": "standard",
+      "stages": [
+        {
+          "id": "bda7de94-1647-575c-996b-337042fedd9e",
+          "name": "Pembayaran s/d pelunasan",
+          "weight": 80
+        },
+        {
+          "id": "c1cccd99-68ae-5a12-bc9a-87538bdd3ca1",
+          "name": "On site",
+          "weight": 10
+        },
+        {
+          "id": "1a3c25ac-4eec-5b78-97c4-d806cba12608",
+          "name": "Digunakan/terpakai",
+          "weight": 10
+        }
+      ],
+      "source": "A.Material!B636:Q692",
+      "items": [
+        {
+          "id": "b7af28ea-61bc-5806-9eee-f4cab9dafbee",
+          "name": "Marine Radar 24 NM",
+          "weight": 0.07
+        },
+        {
+          "id": "9f27d3e5-4e99-5bfe-b6f2-9ef196e450c4",
+          "name": "AIS",
+          "weight": 0.138
+        },
+        {
+          "id": "615ed8ed-c64c-594d-a431-c9015ac70db2",
+          "name": "Echo Sounder",
+          "weight": 0.094
+        },
+        {
+          "id": "18ea65df-c370-544b-ad8d-5695cfdc0b13",
+          "name": "GPS",
+          "weight": 0.07
+        },
+        {
+          "id": "cca40cb4-9190-58fb-a446-244103a2a79c",
+          "name": "NAVTEX",
+          "weight": 0.035
+        },
+        {
+          "id": "0c7c250d-46a1-5d65-8ff2-297ddcea0c87",
+          "name": "Magnetic Compas Table",
+          "weight": 0.02
+        },
+        {
+          "id": "03e0c771-5db2-54ab-b94f-931ddd24c8ca",
+          "name": "Anemometer & Wind Direction",
+          "weight": 0.069
+        },
+        {
+          "id": "7020782a-eb1b-50fa-81c0-d778c0f87f2b",
+          "name": "Clear View Screen",
+          "weight": 0.032
+        },
+        {
+          "id": "45dc39c2-14e5-59a4-9f9d-e76ee77c26ee",
+          "name": "Electric Horn",
+          "weight": 0.011
+        },
+        {
+          "id": "cb17465c-6d44-5911-b820-48c2f351ea32",
+          "name": "VHF Radio Equipment with DSC Watch Receiver",
+          "weight": 0.075
+        },
+        {
+          "id": "c9bb8cf3-3e69-5f7c-b4b7-533576fdf472",
+          "name": "MF/HF Radio Equipment/ DSC Watch Receiver",
+          "weight": 0.107
+        },
+        {
+          "id": "7426d753-ade0-5acb-8be0-713f718b6985",
+          "name": "Two Way Portable Radio VHF",
+          "weight": 0.019
+        },
+        {
+          "id": "41c07ae3-c315-54cc-a668-de57ae510874",
+          "name": "SART",
+          "weight": 0.047
+        },
+        {
+          "id": "dd5b8a2f-25de-5c40-be79-8f0203bd32b9",
+          "name": "EPIRB",
+          "weight": 0.023
+        },
+        {
+          "id": "812bbfba-201d-55c6-8d67-8a681a147b8b",
+          "name": "Interphone",
+          "weight": 0.035
+        },
+        {
+          "id": "40022aa5-298e-59f3-b665-61949d1cc718",
+          "name": "Interphone Emergency",
+          "weight": 0.013
+        },
+        {
+          "id": "8964f83d-cf74-512c-9f27-b74b7f302341",
+          "name": "Public Adressor",
+          "weight": 0.113
+        },
+        {
+          "id": "73b6c656-f64f-543e-9eba-fc39b6e4c760",
+          "name": "- Microphone - Megaphone jinjing",
+          "weight": 0.002
+        },
+        {
+          "id": "6180a229-b955-5996-a7b0-b21d2f7d0fbc",
+          "name": "a) Monitor LED minimal 18\"",
+          "weight": 0.006
+        },
+        {
+          "id": "9dd97d16-0cdb-5e5b-a26d-4df06fe003d1",
+          "name": "b) Workstation 10 channel, HD 1 terra",
+          "weight": 0.012
+        },
+        {
+          "id": "a4b9f25d-879f-5976-910b-e95870f0f559",
+          "name": "c) Kamera Monitor - Outdoor",
+          "weight": 0.064
+        },
+        {
+          "id": "7fad5b03-8472-5194-8ed4-78c06b7a755b",
+          "name": "c) Kamera Monitor - Indoor",
+          "weight": 0.008
+        },
+        {
+          "id": "ca93257c-c618-56b9-8ee2-477450453d00",
+          "name": "Sekoci Kapasitas 6 Orang + outboard engine 25 HP + Davit manual",
+          "weight": 0.864
+        },
+        {
+          "id": "30764df7-53f1-5d5a-84ea-456750d63146",
+          "name": "Inflatable Liferaft Kapasitas 25 Orang",
+          "weight": 0.574
+        },
+        {
+          "id": "091000f1-5dc7-563c-859c-977b064fafd6",
+          "name": "Life buoy + light",
+          "weight": 0.007
+        },
+        {
+          "id": "0ac08777-9e1e-5283-9fdb-1a965809fa0a",
+          "name": "Life buoy + light + line 30m",
+          "weight": 0.002
+        },
+        {
+          "id": "0bc6702a-c2ea-510f-b8fc-94b64d3826ed",
+          "name": "Life buoy + line + light + smoke signal",
+          "weight": 0.002
+        },
+        {
+          "id": "80089db8-c2c2-51f3-9584-4bc3aaeac76a",
+          "name": "Lifejacket dewasa dengan lampu",
+          "weight": 0.198
+        },
+        {
+          "id": "9df9be50-b0cc-54cb-bfa7-a4abdf0209eb",
+          "name": "Lifejacket anak-anak",
+          "weight": 0.017
+        },
+        {
+          "id": "a738df8b-1629-59ab-937a-2bc7810bb71f",
+          "name": "Rocket Parachute Signal",
+          "weight": 0.004
+        },
+        {
+          "id": "d1efedfb-81b7-5b29-a1a2-4d7afc5026d5",
+          "name": "Red Hand Flare",
+          "weight": 0.001
+        },
+        {
+          "id": "53046c78-106e-5eb6-9580-a530c233993b",
+          "name": "Sinyal Asap Otomatis",
+          "weight": 0.001
+        },
+        {
+          "id": "581ff32b-dabf-5506-a28b-de780329c8e1",
+          "name": "Busa (foam) 45 liter",
+          "weight": 0.005
+        },
+        {
+          "id": "54142578-7747-5d2e-a82d-e9ef0a0db40b",
+          "name": "Busa (foam) 9 liter",
+          "weight": 0.006
+        },
+        {
+          "id": "b2306db6-2202-5cdf-a828-eee64f6b9f77",
+          "name": "Bubuk (powder) 6 kg",
+          "weight": 0.015
+        },
+        {
+          "id": "b41c5e87-d28f-59cc-9c1a-f7c1306135b0",
+          "name": "Bubuk (powder) 4,5 kg",
+          "weight": 0.004
+        },
+        {
+          "id": "efc20b62-6c9b-5d98-8bd4-0de393176a4c",
+          "name": "Alat Bantu Pernapasan (EEBD)",
+          "weight": 0.008
+        },
+        {
+          "id": "bd035b89-d24b-5611-8137-192bb76025bd",
+          "name": "Perlengkapan Petugas Pemadam set",
+          "weight": 0.012
+        },
+        {
+          "id": "97b6c0c9-d5df-5c57-968b-da0f5901c002",
+          "name": "Bel kebakaran (fire alarm bell)",
+          "weight": 0.372
+        },
+        {
+          "id": "afe36efd-1449-52ee-92e6-c83b8a9389c5",
+          "name": "Sprinkler",
+          "weight": 0.081
+        },
+        {
+          "id": "5d9d4fef-9540-5680-ac75-0e420060b2e1",
+          "name": "Hydrant",
+          "weight": 0.061
+        },
+        {
+          "id": "a7d5a88a-7534-5bc6-b881-79beb418fc10",
+          "name": "CO2 Fire Extinguser Sistem",
+          "weight": 0.449
+        }
+      ]
+    },
+    {
+      "id": "2850d0b0-51ea-5f0e-afca-e386fa1f1631",
+      "name": "Material Permesinan Kapal",
+      "type": "standard",
+      "stages": [
+        {
+          "id": "701e7fcd-14c4-5bd1-b639-2a1a0f412ab0",
+          "name": "Pembayaran s/d pelunasan",
+          "weight": 80
+        },
+        {
+          "id": "4e8f075e-ab11-5e50-8a12-8808b433e53d",
+          "name": "On site",
+          "weight": 10
+        },
+        {
+          "id": "924cfd3e-aeb6-58a4-98cc-c1cb058e34a4",
+          "name": "Digunakan/terpakai",
+          "weight": 10
+        }
+      ],
+      "source": "A.Material!B693:Q750",
+      "items": [
+        {
+          "id": "379c7f4a-c6e9-513f-a3f3-b4a8807cea82",
+          "name": "Propultion System",
+          "weight": 3.457
+        },
+        {
+          "id": "5d874cc9-d9b9-5c52-aaec-60476c37c004",
+          "name": "Hydraulic Steering System",
+          "weight": 0.744
+        },
+        {
+          "id": "0bde40d2-a2ca-5c52-aaeb-c609c885c943",
+          "name": "General Service Pump (GS Pump)/ Fire Fighting Pump",
+          "weight": 0.166
+        },
+        {
+          "id": "05e18bd2-3b73-5800-a5fe-d7269897c666",
+          "name": "Pompa Pemadam Kebakaran Darurat (Emergency Fire Pump)",
+          "weight": 0.206
+        },
+        {
+          "id": "164dfd97-424e-5a1f-9707-94fc9c7a90a4",
+          "name": "Pompa Bilga/Ballast (Bilge/Ballast Pump)",
+          "weight": 0.332
+        },
+        {
+          "id": "0e71ddf1-bb3d-5dbb-8603-d851c43d07ba",
+          "name": "Pompa Air Tawar & Hidrofor (FW Pump & Hidrophore)",
+          "weight": 0.276
+        },
+        {
+          "id": "6bd80b70-f272-5788-8ba2-aeb6a6bdf891",
+          "name": "Pompa Tangan (Hand Pump) Air Tawar",
+          "weight": 0.003
+        },
+        {
+          "id": "d377efd3-3cbf-57f7-96be-c2b584737fea",
+          "name": "Pompa Air Laut & Hidrofor (SW Pump & Hidrophore)",
+          "weight": 0.276
+        },
+        {
+          "id": "1da55ced-4d9f-5075-b070-ab9655fe9ead",
+          "name": "Pompa Tangan (Hand Pump) Air Laut",
+          "weight": 0.003
+        },
+        {
+          "id": "643a9067-5020-57a3-a509-ced7248272cc",
+          "name": "Pompa Transfer Bahan Bakar (Fuel Oil Transfer Pump)",
+          "weight": 0.26
+        },
+        {
+          "id": "2d03b1e6-b0b0-5837-80ac-fd8957bf31b2",
+          "name": "Pompa Tangan (Hand Pump) Fuel Oil",
+          "weight": 0.003
+        },
+        {
+          "id": "ea3b11e3-18af-5be0-bee3-28cb1a9b0b67",
+          "name": "Sprinkler Pump & Hidrofor",
+          "weight": 0.237
+        },
+        {
+          "id": "22e79dbb-8f32-5199-8dcd-ccdd99232cb5",
+          "name": "Pompa Air Kotor (Sewage Pump)",
+          "weight": 0.11
+        },
+        {
+          "id": "7fb1b57d-a02a-529d-9d6c-e974c8e6e13a",
+          "name": "Kompresor Kerja",
+          "weight": 0.011
+        },
+        {
+          "id": "2ae5bc12-5f7c-5c05-b74c-24ec5360751d",
+          "name": "Pemisah Air Minyak (Oily water separator)",
+          "weight": 0.345
+        },
+        {
+          "id": "c5bacc53-cca9-5ea8-bc63-fbf2e621e3b6",
+          "name": "Sistem Pipa Duga Isi dan Udara",
+          "weight": 0.269
+        },
+        {
+          "id": "794d14cf-1455-5ea3-b0c7-6fbf5d2c5c93",
+          "name": "Sistem Pipa Pendingin Air Laut & Air Tawar",
+          "weight": 0.438
+        },
+        {
+          "id": "0a2472e8-880d-5e1b-badc-0aeb7a71a4ab",
+          "name": "Sistem Pipa Bahan Bakar",
+          "weight": 0.227
+        },
+        {
+          "id": "7d95646f-ea35-538a-9aaf-cb69b544f93e",
+          "name": "Sistem Pipa Sanitasi Air Tawar",
+          "weight": 0.424
+        },
+        {
+          "id": "4eee3413-a71c-5566-8add-61fb80c18790",
+          "name": "Sistem Pipa Sanitasi Air Laut",
+          "weight": 0.406
+        },
+        {
+          "id": "492c032c-67d8-547d-8db1-379ea5e23827",
+          "name": "Sistem Pipa Bilga dan Ballast",
+          "weight": 0.707
+        },
+        {
+          "id": "00febbfb-e86a-53bd-97ad-75665f8ce3a4",
+          "name": "Sistem Pipa Air Kotor/Sewage",
+          "weight": 0.448
+        },
+        {
+          "id": "d4154568-77bd-521e-8cef-14f232adcf10",
+          "name": "Sistem Pipa Pemadam Kebakaran (Termasuk Emergency Fire sistem)",
+          "weight": 0.48
+        },
+        {
+          "id": "ba1f3956-887b-55f8-8262-ffaa52c9cdb5",
+          "name": "Sistem Pipa Sprinkler",
+          "weight": 0.462
+        },
+        {
+          "id": "688b2b26-216c-5e34-b04a-c1df342268ee",
+          "name": "Sistem Pipa Gas Buang",
+          "weight": 0.579
+        },
+        {
+          "id": "76964bc1-e1c1-5761-9333-22e6364a91cf",
+          "name": "Sistem Pipa Pengeringan Geladak",
+          "weight": 0.304
+        },
+        {
+          "id": "76582779-edca-5d18-8912-f6eacd55009a",
+          "name": "Sistem Pipa Minyak Kotor",
+          "weight": 0.087
+        },
+        {
+          "id": "a8fbd909-65af-5d16-a078-84707bc23f2b",
+          "name": "1) Instalasi Pipa Hidraulic (termasuk minyak hydraulic dan Flushing)",
+          "weight": 0.225
+        }
+      ]
+    },
+    {
+      "id": "7e8302a7-5aef-511f-8990-092faee25060",
+      "name": "Material Instalasi Listrik",
+      "type": "standard",
+      "stages": [
+        {
+          "id": "f246935f-5273-53ea-bee5-2df308c2db7b",
+          "name": "Pembayaran s/d pelunasan",
+          "weight": 80
+        },
+        {
+          "id": "25f2d90e-fc7e-586e-a7a6-181735159ced",
+          "name": "On site",
+          "weight": 10
+        },
+        {
+          "id": "0084fc23-5f23-595e-9081-b58b9713f392",
+          "name": "Digunakan/terpakai",
+          "weight": 10
+        }
+      ],
+      "source": "A.Material!B751:Q767",
+      "items": [
+        {
+          "id": "ad12fac4-47b5-50b8-a384-892e94709a4d",
+          "name": "Kabel / Fitting",
+          "weight": 1.755
+        },
+        {
+          "id": "d81ccb74-0ee2-58a7-8530-14a7388dc9b9",
+          "name": "Main Switchboard",
+          "weight": 0.436
+        },
+        {
+          "id": "e04dfb84-ceec-524f-b3cd-b427fed21ad0",
+          "name": "Panel Penerangan",
+          "weight": 0.109
+        },
+        {
+          "id": "56160e1c-fd4d-5ae4-a9f3-e74fdc8b5b4b",
+          "name": "Panel Starter Box",
+          "weight": 0.217
+        },
+        {
+          "id": "440a8969-96a3-505d-add2-2b25af98c151",
+          "name": "Panel Hubung Darat",
+          "weight": 0.058
+        },
+        {
+          "id": "e0aaee60-4ab6-58f6-8fc8-f502e7753f4e",
+          "name": "Panel Darurat",
+          "weight": 0.185
+        },
+        {
+          "id": "248e7216-d701-50b7-8425-1e7ef48a82ec",
+          "name": "Panel Navigasi dan Komunikasi",
+          "weight": 0.058
+        },
+        {
+          "id": "6b907182-5245-510c-bbce-0bd64731409d",
+          "name": "Flood light pintu pendarat",
+          "weight": 0.004
+        },
+        {
+          "id": "5bb927e2-990a-564c-a1b4-833ded4abbb9",
+          "name": "Lampu Navigasi",
+          "weight": 0.02
+        },
+        {
+          "id": "1cf7d0fc-3481-558b-b2d2-72e8fd22bf64",
+          "name": "Morse Light",
+          "weight": 0.003
+        },
+        {
+          "id": "e96cd370-21cd-5507-85f3-a63e99652506",
+          "name": "Lampu Search light 1000 watt",
+          "weight": 0.01
+        },
+        {
+          "id": "7a86222b-e17c-559d-a412-72a766e4c641",
+          "name": "Lampu Akomodasi",
+          "weight": 0.48
+        },
+        {
+          "id": "2515ad61-17a6-5109-b1c0-26d3947e382d",
+          "name": "Batrai charger + Battery",
+          "weight": 0.14
+        }
+      ]
+    },
+    {
+      "id": "026880c6-2f02-540e-ac92-d96964b03812",
+      "name": "Konstruksi Lambung (Jasa)",
+      "type": "construction",
+      "stages": [
+        {
+          "id": "5e4bba90-e6e2-5e86-9e93-5f118a48c7db",
+          "name": "Fabrication",
+          "weight": 35,
+          "children": [
+            {
+              "id": "fe8657df-32e1-5553-adeb-e6b1d16525ed",
+              "name": "Marking",
+              "weight": 40
+            },
+            {
+              "id": "4979e1d2-eacd-5147-b0a2-8e460b00a6e7",
+              "name": "Cutting",
+              "weight": 55
+            },
+            {
+              "id": "faa709dd-d3cb-522c-9684-0de00f69b29e",
+              "name": "Inspection",
+              "weight": 5
+            }
+          ]
+        },
+        {
+          "id": "add62a49-ebfb-5293-a157-e3683b8b9297",
+          "name": "Assembly",
+          "weight": 45,
+          "children": [
+            {
+              "id": "c572a25c-b42d-5858-a282-2ad9b178c3e7",
+              "name": "Fit-up",
+              "weight": 40
+            },
+            {
+              "id": "bf52bb20-eda9-5847-80da-0207dc53e4de",
+              "name": "Welding",
+              "weight": 55
+            },
+            {
+              "id": "10498f16-ee84-54eb-81e0-51b7b2e54001",
+              "name": "Inspection",
+              "weight": 5
+            }
+          ]
+        },
+        {
+          "id": "1c0ec168-0644-5f29-b221-c3e10e2de3b8",
+          "name": "Erection",
+          "weight": 20,
+          "children": [
+            {
+              "id": "c48f8ee1-d9bb-5199-9573-2c1eeeb23d6c",
+              "name": "Fit-up",
+              "weight": 40
+            },
+            {
+              "id": "4604cfdf-86e4-5885-8a4c-987ec2f6b6d6",
+              "name": "Welding",
+              "weight": 55
+            },
+            {
+              "id": "becd9c68-025a-5dd7-9b3f-095856abed82",
+              "name": "Inspection",
+              "weight": 5
+            }
+          ]
+        }
+      ],
+      "source": "konstruksi!A14:E",
+      "manual_project_weight": 8.55,
+      "items": [
+        {
+          "id": "32d8a86d-98b6-514b-a6ca-b97844384a07",
+          "name": "101",
+          "weight_tons": 39.72
+        },
+        {
+          "id": "47d91d17-209d-589e-9e1e-557e8720e084",
+          "name": "102",
+          "weight_tons": 39.72
+        },
+        {
+          "id": "4281b779-cf95-5f2a-8d35-ca7328fe4c8a",
+          "name": "103",
+          "weight_tons": 39.72
+        },
+        {
+          "id": "d0ded8b7-b63b-5e5b-b631-d31015ebb786",
+          "name": "104 (DB)",
+          "weight_tons": 19.86
+        },
+        {
+          "id": "856bf24d-9f4d-5254-8843-da0ecb74c095",
+          "name": "104 (MD)",
+          "weight_tons": 19.86
+        },
+        {
+          "id": "fee77980-ae62-5535-97cb-f64bc0c97680",
+          "name": "105 (DB)",
+          "weight_tons": 49.65
+        },
+        {
+          "id": "7d762889-0e67-5fd6-a8a1-da91655c61ba",
+          "name": "105 (MD)",
+          "weight_tons": 36.410000000000004
+        },
+        {
+          "id": "f4890c9e-521a-5077-826a-55eb3101bfe4",
+          "name": "106 (DB)",
+          "weight_tons": 49.65
+        },
+        {
+          "id": "eb697c07-65eb-594c-8ed5-a8538e6f9181",
+          "name": "106 (MD)",
+          "weight_tons": 36.410000000000004
+        },
+        {
+          "id": "56392826-6be5-5758-b689-a39573255cd6",
+          "name": "107 (DB)",
+          "weight_tons": 49.65
+        },
+        {
+          "id": "48ca4534-36fe-57b9-8f31-57573398ebf2",
+          "name": "107 (MD)",
+          "weight_tons": 36.410000000000004
+        },
+        {
+          "id": "192d81fa-a772-56f2-8b5f-3124def89f3c",
+          "name": "108 (DB)",
+          "weight_tons": 49.65
+        },
+        {
+          "id": "d1f8e925-147c-56e9-9c1c-45215929930a",
+          "name": "108 (MD)",
+          "weight_tons": 36.410000000000004
+        },
+        {
+          "id": "ba2bef81-bdba-5eea-80ec-f9564357faa1",
+          "name": "109 (DB)",
+          "weight_tons": 49.65
+        },
+        {
+          "id": "5b01a0c6-ed50-585e-b945-6a205fe8d176",
+          "name": "109 (MD)",
+          "weight_tons": 36.410000000000004
+        },
+        {
+          "id": "2eebb06a-d17f-5318-87f9-9a26c407a75a",
+          "name": "110 (DB)",
+          "weight_tons": 49.65
+        },
+        {
+          "id": "f3c2c82c-bb3c-5a1f-aa94-988c11176b23",
+          "name": "110 (MD)",
+          "weight_tons": 36.410000000000004
+        },
+        {
+          "id": "07e7d9d0-4b15-57d6-a52e-7dbafdf6f747",
+          "name": "111 (DB)",
+          "weight_tons": 49.65
+        },
+        {
+          "id": "07202597-2ac4-5e46-89a8-15f8019966a4",
+          "name": "111 (MD)",
+          "weight_tons": 36.410000000000004
+        },
+        {
+          "id": "2a490df6-3f7a-51ed-bec4-06b77ba47c6f",
+          "name": "112 (DB)",
+          "weight_tons": 49.65
+        },
+        {
+          "id": "99e2e397-bbde-5f02-97b8-cc5ff1674050",
+          "name": "112 (MD)",
+          "weight_tons": 36.410000000000004
+        },
+        {
+          "id": "da5fa03a-c980-589a-9a30-490d30cd6229",
+          "name": "113",
+          "weight_tons": 36.410000000000004
+        },
+        {
+          "id": "d2166705-53ba-57c9-9df7-f1c66714d752",
+          "name": "201",
+          "weight_tons": 19.86
+        },
+        {
+          "id": "91f4a0fd-c325-595f-9377-d01e1d687d75",
+          "name": "202",
+          "weight_tons": 19.86
+        },
+        {
+          "id": "d65a1203-b34d-5eee-ae72-6756eeb49f9c",
+          "name": "203",
+          "weight_tons": 16.55
+        },
+        {
+          "id": "e1c71df6-79df-5475-be05-c9c7666d9c4f",
+          "name": "204",
+          "weight_tons": 16.55
+        },
+        {
+          "id": "42cc587e-f08a-53e0-a775-13582f7237d7",
+          "name": "205",
+          "weight_tons": 16.55
+        },
+        {
+          "id": "a9c6ec6d-0fde-593e-b89b-01a77c4b2cf2",
+          "name": "206",
+          "weight_tons": 16.55
+        },
+        {
+          "id": "51087d24-8d53-5a17-8185-763a4c29a1ca",
+          "name": "207",
+          "weight_tons": 16.55
+        },
+        {
+          "id": "3ff66e5a-3935-58ae-8d8b-39d1d4975958",
+          "name": "208",
+          "weight_tons": 16.55
+        },
+        {
+          "id": "2b8d4e35-9166-597f-90bb-1badad18e07e",
+          "name": "209",
+          "weight_tons": 16.55
+        },
+        {
+          "id": "5777b1df-6275-535f-adca-4ca8dabcc610",
+          "name": "210",
+          "weight_tons": 16.55
+        },
+        {
+          "id": "2cb745d6-806b-565d-8f1d-3f9c2ae217ab",
+          "name": "211",
+          "weight_tons": 19.86
+        },
+        {
+          "id": "73bb9ae6-2df1-53e4-ba6b-0feaa8b4cec2",
+          "name": "212",
+          "weight_tons": 19.86
+        },
+        {
+          "id": "ab1408be-1745-5a96-9204-50662a5c5249",
+          "name": "213",
+          "weight_tons": 16.55
+        },
+        {
+          "id": "b6b1d1db-f79c-5cab-b46c-6185966571c1",
+          "name": "301",
+          "weight_tons": 13.24
+        },
+        {
+          "id": "99d21db5-135a-5e61-bfb8-2c2fd04a9eca",
+          "name": "302",
+          "weight_tons": 13.24
+        },
+        {
+          "id": "c0798cc4-e2c8-5b4b-976c-59125651af97",
+          "name": "303",
+          "weight_tons": 13.24
+        },
+        {
+          "id": "27d264da-dcec-56c3-bfcc-3cc81d3af9fe",
+          "name": "304",
+          "weight_tons": 13.24
+        },
+        {
+          "id": "925390da-25ca-5f49-a783-6d0c55374f7e",
+          "name": "305",
+          "weight_tons": 13.24
+        },
+        {
+          "id": "62f3f3d3-e45a-5590-bdfd-aa3653b60d7d",
+          "name": "306",
+          "weight_tons": 13.24
+        },
+        {
+          "id": "6f4661e1-a33d-5fbd-9dfc-06b595610cc1",
+          "name": "307",
+          "weight_tons": 13.24
+        },
+        {
+          "id": "539a2def-addc-5719-a295-a4cbc23eaf2b",
+          "name": "308",
+          "weight_tons": 13.24
+        },
+        {
+          "id": "61b2a25c-e27d-5386-9ff3-cb367fbc03be",
+          "name": "309",
+          "weight_tons": 13.24
+        },
+        {
+          "id": "65f05a39-3c2c-52fa-949f-e12a2cdcb040",
+          "name": "310",
+          "weight_tons": 13.24
+        },
+        {
+          "id": "562d5e6a-ccb3-51ed-9e17-884d01705950",
+          "name": "401",
+          "weight_tons": 13.24
+        },
+        {
+          "id": "69f07588-b3c8-56ef-8afa-50fd5d465f8c",
+          "name": "402",
+          "weight_tons": 13.24
+        },
+        {
+          "id": "866bf192-29ec-51ec-9cf4-2d5deb04724e",
+          "name": "403",
+          "weight_tons": 13.24
+        },
+        {
+          "id": "7d1d6f5e-5aaf-526e-af65-a0166bcb7f77",
+          "name": "404",
+          "weight_tons": 13.24
+        },
+        {
+          "id": "d34abad5-c750-53b9-a565-984ab69533ed",
+          "name": "405",
+          "weight_tons": 13.24
+        },
+        {
+          "id": "75bd1280-6004-5993-a3ed-beceb82548c5",
+          "name": "406",
+          "weight_tons": 13.24
+        }
+      ]
+    },
+    {
+      "id": "4b0d4c39-1071-5451-a559-283f4e63db48",
+      "name": "Persiapan, Mouldloft, Pengemalan",
+      "type": "standard",
+      "stages": [
+        {
+          "id": "4bb63a6d-dcda-5a41-8ae4-c3d0a32f7b3f",
+          "name": "Mouldloft",
+          "weight": 50
+        },
+        {
+          "id": "5c5ae596-6dd1-5db8-8b7f-282c8a270bd1",
+          "name": "Building berth",
+          "weight": 50
+        }
+      ],
+      "source": "B.Jasa!G14; B.Jasa!O14: bobot mouldloft 50%, building berth 50%",
+      "items": [
+        {
+          "id": "ecae1afa-690c-5fd6-a16f-a9db13892f0a",
+          "name": "Pekerjaan mouldloft, pengemalan, persiapan",
+          "weight": 0.152
+        }
+      ]
+    },
+    {
+      "id": "9bc81003-b1e6-5227-b7cd-efb2b225a1f9",
+      "name": "Peluncuran",
+      "type": "standard",
+      "stages": [
+        {
+          "id": "a01c6b67-d6c3-52d5-830b-75a0c746b47b",
+          "name": "Peluncuran",
+          "weight": 100
+        }
+      ],
+      "source": "B.Jasa!G16; Asumsi: lembar tidak merinci tahap",
+      "items": [
+        {
+          "id": "3bd43627-4156-5eba-8bfb-1ec3d1fece9a",
+          "name": "Peluncuran",
+          "weight": 0.198
+        }
+      ]
+    },
+    {
+      "id": "912f6436-0cf9-5fea-b8dc-27ef61b576ee",
+      "name": "Perlengkapan Lambung dan Geladak (Jasa)",
+      "type": "standard",
+      "stages": [
+        {
+          "id": "8d79fc7d-d467-537f-94c2-93e30389b88d",
+          "name": "Fabrikasi",
+          "weight": 50
+        },
+        {
+          "id": "799b15b2-48a5-5a14-bd4b-aadd39549ca1",
+          "name": "Install",
+          "weight": 45
+        },
+        {
+          "id": "04772e42-9a4f-5968-ae7c-2b5d1f741ecd",
+          "name": "Inspection",
+          "weight": 5
+        }
+      ],
+      "source": "B.Jasa!G18; perleng.lambung!H10:J10",
+      "items": [
+        {
+          "id": "7af79eb7-63e5-586b-9311-16066c28bd8c",
+          "name": "Instalasi perlengkapan lambung dan geladak",
+          "weight": 2.096
+        }
+      ]
+    },
+    {
+      "id": "bdc87cb5-b905-56b0-8812-23c3826427bb",
+      "name": "Interior Ruangan (Jasa)",
+      "type": "standard",
+      "stages": [
+        {
+          "id": "c58efa5e-17ea-5d45-b960-16af9c713302",
+          "name": "Fabrikasi",
+          "weight": 50
+        },
+        {
+          "id": "f241438a-3b4e-5e9d-8f37-77b299ef4666",
+          "name": "Install",
+          "weight": 45
+        },
+        {
+          "id": "d8c026a5-3759-55b3-960d-e946f6773e30",
+          "name": "Inspection",
+          "weight": 5
+        }
+      ],
+      "source": "B.Jasa!G19; interior ruangan!H10:J10",
+      "items": [
+        {
+          "id": "1d13447b-e037-5b72-b5b9-ab6333669bbd",
+          "name": "Interior ruangan",
+          "weight": 1.558
+        }
+      ]
+    },
+    {
+      "id": "b6a48fb6-7168-5ae9-a4cc-073f2479e5e1",
+      "name": "Pengecatan dan Perlindungan Karat (Jasa)",
+      "type": "standard",
+      "stages": [
+        {
+          "id": "d21b5230-9af1-5405-9fe4-5e40df8d84fa",
+          "name": "Surface Preparation",
+          "weight": 40
+        },
+        {
+          "id": "eb50f1a8-d670-5d13-a90e-b4663b47d336",
+          "name": "Primer Coating",
+          "weight": 20
+        },
+        {
+          "id": "72e2462c-13d0-5398-bb31-7462f0113dc6",
+          "name": "Intermediate Coating",
+          "weight": 15
+        },
+        {
+          "id": "020cee92-6cae-5fe1-a0bd-bdf2ebc21a6a",
+          "name": "Final Coating",
+          "weight": 15
+        },
+        {
+          "id": "b6294e69-fe34-5e8f-87f4-f24fdc3385fb",
+          "name": "Inspeksi",
+          "weight": 10
+        }
+      ],
+      "source": "B.Jasa!G20; pengecatan!G11:K11",
+      "items": [
+        {
+          "id": "54fc6cd5-ad1e-54f6-8a87-85b736c269de",
+          "name": "Pengecatan dan perlindungan karat",
+          "weight": 1.489
+        }
+      ]
+    },
+    {
+      "id": "51c03104-1e56-563a-af3b-6c81e4a4625b",
+      "name": "Instalasi Mesin Geladak",
+      "type": "standard",
+      "stages": [
+        {
+          "id": "01567680-85ed-5164-aeb4-e86c887dba25",
+          "name": "Install",
+          "weight": 80
+        },
+        {
+          "id": "47e64234-a326-5dcf-bcac-4843c7d30880",
+          "name": "Start up/Commissioning",
+          "weight": 15
+        },
+        {
+          "id": "acd1ca0b-8d37-5938-8bf2-f3ce988553ad",
+          "name": "Function/Inspection",
+          "weight": 5
+        }
+      ],
+      "source": "B.Jasa!G22; ins.mesin geladak!H10:J10",
+      "items": [
+        {
+          "id": "1fbd8a74-f0e7-5a73-86b7-ea0e32a8d0db",
+          "name": "Instalasi mesin-mesin geladak",
+          "weight": 0.668
+        }
+      ]
+    },
+    {
+      "id": "e8878292-5a7b-5a39-a12d-fde9f60834aa",
+      "name": "Instalasi Mesin Induk",
+      "type": "standard",
+      "stages": [
+        {
+          "id": "653edf73-2565-5ecb-832d-e3fdb4adb63b",
+          "name": "Install",
+          "weight": 80
+        },
+        {
+          "id": "b59cebae-fcd4-510a-9e27-5e91c60d77f3",
+          "name": "Start up/Commissioning",
+          "weight": 15
+        },
+        {
+          "id": "8cf5d2e6-182d-5cef-82f1-003f65efaacf",
+          "name": "Function/Inspection",
+          "weight": 5
+        }
+      ],
+      "source": "B.Jasa!G23; ins.mesin induk!H10:J10",
+      "items": [
+        {
+          "id": "aeebd5db-cd96-5943-87b6-0b04a913fbfc",
+          "name": "Instalasi mesin induk",
+          "weight": 1.059
+        }
+      ]
+    },
+    {
+      "id": "a3ef35e0-4a0b-527d-8976-1dc6e5e977d3",
+      "name": "Instalasi Mesin Bantu",
+      "type": "standard",
+      "stages": [
+        {
+          "id": "6dc37f70-59ae-5419-bfd7-cf5ec9e2ea6a",
+          "name": "Install",
+          "weight": 80
+        },
+        {
+          "id": "403f9314-cf5e-574d-b370-4e216524774c",
+          "name": "Start up/Commissioning",
+          "weight": 15
+        },
+        {
+          "id": "50ebea54-b604-5715-8d5a-598847970719",
+          "name": "Function/Inspection",
+          "weight": 5
+        }
+      ],
+      "source": "B.Jasa!G24; ins.mesin bantu!H10:J10",
+      "items": [
+        {
+          "id": "c15fd9ff-5e7b-5146-bc7c-fe0b92859799",
+          "name": "Instalasi mesin bantu",
+          "weight": 0.454
+        }
+      ]
+    },
+    {
+      "id": "52ad4a96-f2e9-5813-b657-7c2b7d640fd5",
+      "name": "Instalasi Perlengkapan Kamar Mesin",
+      "type": "standard",
+      "stages": [
+        {
+          "id": "2e940a93-0ff7-5c6a-adb6-f6c4de478c62",
+          "name": "Install",
+          "weight": 80
+        },
+        {
+          "id": "2b604d8a-c789-5029-8cc4-2b2661ccd795",
+          "name": "Start up/Commissioning",
+          "weight": 15
+        },
+        {
+          "id": "bc9ab862-a8cd-5ea4-a673-ade803752e8a",
+          "name": "Function/Inspection",
+          "weight": 5
+        }
+      ],
+      "source": "B.Jasa!G25; ins.perleng.kamar mesin!H10:J10",
+      "items": [
+        {
+          "id": "cf428ceb-7ac2-5139-9a27-66840cfeb1c7",
+          "name": "Instalasi perlengkapan dalam kamar mesin",
+          "weight": 1.484
+        }
+      ]
+    },
+    {
+      "id": "9e40afa5-10dd-59c4-9a6c-3dd04d4a8112",
+      "name": "Instalasi Perpipaan",
+      "type": "standard",
+      "stages": [
+        {
+          "id": "6f34530a-0701-5572-b44b-57978c31c51a",
+          "name": "Fabrication",
+          "weight": 60,
+          "children": [
+            {
+              "id": "db378ec9-0109-5269-92f0-0f7bb919b4e0",
+              "name": "Fit Up",
+              "weight": 40
+            },
+            {
+              "id": "05f1c382-0cc4-5dc7-88f7-5416d96865f1",
+              "name": "Welding",
+              "weight": 60
+            }
+          ]
+        },
+        {
+          "id": "af4815bb-23ac-5d19-8dc1-5893cc8fd775",
+          "name": "Installation",
+          "weight": 40,
+          "children": [
+            {
+              "id": "1f077ac3-534d-59ff-b50a-c0cf620b9007",
+              "name": "Fit-Up & Support",
+              "weight": 80
+            },
+            {
+              "id": "def97001-77cd-5f2b-94db-3b20c941aaf3",
+              "name": "Pres.Test",
+              "weight": 15
+            },
+            {
+              "id": "b92a4937-5cca-5190-b057-dc75779cb24b",
+              "name": "Inspect",
+              "weight": 5
+            }
+          ]
+        }
+      ],
+      "source": "B.Jasa!G26; ins.perpipaan!H10:M12",
+      "items": [
+        {
+          "id": "1471e1bc-9ad9-5fc4-9881-0caf04b207d2",
+          "name": "Instalasi perpipaan",
+          "weight": 2.225
+        }
+      ]
+    },
+    {
+      "id": "4314ca26-16eb-5e5d-a9e2-981b22dd1c46",
+      "name": "Instalasi Kabel Listrik dan Fitting",
+      "type": "standard",
+      "stages": [
+        {
+          "id": "d82da871-88f7-5a12-a767-302917431e2c",
+          "name": "Steel Work",
+          "weight": 50,
+          "children": [
+            {
+              "id": "9064e2ac-7acb-56a6-8ae0-298d50e5ce5d",
+              "name": "Fabrikasi",
+              "weight": 40
+            },
+            {
+              "id": "46055e49-bbb3-5d94-a344-de7a455cde8d",
+              "name": "Install",
+              "weight": 60
+            }
+          ]
+        },
+        {
+          "id": "f2fa1b51-5ec7-5167-a41b-d7835bc289e3",
+          "name": "Electric Equipment",
+          "weight": 50,
+          "children": [
+            {
+              "id": "089c76f5-8b19-5e45-94c5-f5a30bd38930",
+              "name": "Install Cables",
+              "weight": 40
+            },
+            {
+              "id": "7a1844f5-4a88-5115-8190-b710c1ba44cd",
+              "name": "Install Equipment",
+              "weight": 30
+            },
+            {
+              "id": "4ff509ab-5847-56e2-952a-d3fa0a7a5d89",
+              "name": "Connection",
+              "weight": 25
+            },
+            {
+              "id": "22d23bf3-56ae-5a90-a938-b384c83223a0",
+              "name": "Function/Inspect",
+              "weight": 5
+            }
+          ]
+        }
+      ],
+      "source": "B.Jasa!G28; ins.kabel listrik & fitting!H9:O12. Asumsi: Cable tray dan Pondasi memakai sebaran Fabrikasi 40 / Install 60 yang sama",
+      "items": [
+        {
+          "id": "5b9c91e2-e242-508f-a438-54b854a37778",
+          "name": "Instalasi kabel-kabel listrik dan fitting",
+          "weight": 1.12
+        }
+      ]
+    },
+    {
+      "id": "d9d8ca9f-d059-577e-98c6-b1fdedef580c",
+      "name": "Instalasi Panel Listrik",
+      "type": "standard",
+      "stages": [
+        {
+          "id": "7c91ebf4-2944-5314-891e-862075b10a41",
+          "name": "Steel Work",
+          "weight": 50,
+          "children": [
+            {
+              "id": "9ff4a975-e946-5e0a-924b-e9dc98f78f9b",
+              "name": "Fabrikasi",
+              "weight": 40
+            },
+            {
+              "id": "65ab5813-99b8-5505-bf8d-a2adad33e3c3",
+              "name": "Install",
+              "weight": 60
+            }
+          ]
+        },
+        {
+          "id": "415506f0-8738-57fb-a024-0563269fabe5",
+          "name": "Electric Equipment",
+          "weight": 50,
+          "children": [
+            {
+              "id": "b7c5fc28-a135-53a2-b0b4-b9b864f62880",
+              "name": "Install Cables",
+              "weight": 40
+            },
+            {
+              "id": "63eea640-4d78-5b15-9088-025e5524310b",
+              "name": "Install Equipment",
+              "weight": 30
+            },
+            {
+              "id": "9dbad36b-b3ac-525e-8738-90c18cef0a51",
+              "name": "Connection",
+              "weight": 25
+            },
+            {
+              "id": "8fde81c3-96a1-5814-843e-563ff74a4050",
+              "name": "Function/Inspect",
+              "weight": 5
+            }
+          ]
+        }
+      ],
+      "source": "B.Jasa!G29; ins.panel listrik!H9:M12",
+      "items": [
+        {
+          "id": "d43068cc-e448-5c84-a9f1-18de85f30d13",
+          "name": "Instalasi panel-panel",
+          "weight": 0.373
+        }
+      ]
+    },
+    {
+      "id": "5554a933-c04b-5a11-adbe-5b5cd73ee0c8",
+      "name": "Pemeriksaan dan Pengujian Konstruksi",
+      "type": "standard",
+      "stages": [
+        {
+          "id": "5730641f-e701-56ae-9348-1aa1ebf406cb",
+          "name": "Pemeriksaan dan pengujian",
+          "weight": 100
+        }
+      ],
+      "source": "B.Jasa!G31; Asumsi: tahap template, matriks W/R belum berbobot angka",
+      "items": [
+        {
+          "id": "753d3f5f-362c-5a46-9fa1-737d22fae4da",
+          "name": "Pemeriksaan dan pengujian konstruksi",
+          "weight": 0.323
+        }
+      ]
+    },
+    {
+      "id": "79b2ea5b-931f-5ee1-8a36-d829d8879718",
+      "name": "Pemeriksaan dan Pengujian Permesinan",
+      "type": "standard",
+      "stages": [
+        {
+          "id": "d0a0ac27-8402-50ad-bd17-a7da22a98ddc",
+          "name": "Pemeriksaan dan pengujian",
+          "weight": 100
+        }
+      ],
+      "source": "B.Jasa!G32; Asumsi: tahap template",
+      "items": [
+        {
+          "id": "b299647e-0b56-5ced-b4cc-3791c5b40306",
+          "name": "Pemeriksaan dan pengujian permesinan",
+          "weight": 0.323
+        }
+      ]
+    },
+    {
+      "id": "0eb75c39-bf43-53d4-abc6-aec594686470",
+      "name": "Pemeriksaan dan Pengujian Kelistrikan",
+      "type": "standard",
+      "stages": [
+        {
+          "id": "4b2d33f3-d57f-55b7-9212-916e7062fa01",
+          "name": "Pemeriksaan dan pengujian",
+          "weight": 100
+        }
+      ],
+      "source": "B.Jasa!G33; Asumsi: tahap template",
+      "items": [
+        {
+          "id": "b8f0984f-9a0d-5896-ab28-8b1ba2c9a356",
+          "name": "Pemeriksaan dan pengujian kelistrikan",
+          "weight": 0.323
+        }
+      ]
+    },
+    {
+      "id": "7fe7f553-0d2a-58e0-94f6-9da1067e05ed",
+      "name": "Pemeriksaan dan Pengujian Pompa dan Valve",
+      "type": "standard",
+      "stages": [
+        {
+          "id": "dd61b74f-4f29-50a2-9732-3241c333c4ae",
+          "name": "Pemeriksaan dan pengujian",
+          "weight": 100
+        }
+      ],
+      "source": "B.Jasa!G34; Asumsi: tahap template",
+      "items": [
+        {
+          "id": "f1325f8b-8a49-50a2-8fc2-eb1dda3eb860",
+          "name": "Pemeriksaan dan pengujian pompa dan valve",
+          "weight": 0.323
+        }
+      ]
+    },
+    {
+      "id": "145f1cbc-b3e0-5dbc-98b6-2e58887c790c",
+      "name": "Dock Trial dan Sea Trial",
+      "type": "standard",
+      "stages": [
+        {
+          "id": "aa24deb9-1f0e-5437-a818-fda1963d92f7",
+          "name": "Dock trial dan sea trial",
+          "weight": 100
+        }
+      ],
+      "source": "B.Jasa!G35; Asumsi: lembar tidak merinci tahap",
+      "items": [
+        {
+          "id": "0dad2767-74e1-5064-8522-f64c22602523",
+          "name": "Dock trial dan sea trial",
+          "weight": 0.685
+        }
+      ]
+    },
+    {
+      "id": "c77d3638-8391-54d2-85eb-1a251639a500",
+      "name": "Desain, Gambar Kerja, dan Final Drawing",
+      "type": "standard",
+      "stages": [
+        {
+          "id": "ef377744-d6dc-5ff7-94f6-e009da52e04a",
+          "name": "Diterima galangan",
+          "weight": 50
+        },
+        {
+          "id": "ee50b5c0-8ef3-5432-a292-ee360a1535eb",
+          "name": "Owner/OS approved",
+          "weight": 25
+        },
+        {
+          "id": "77503361-7c4d-5771-a4aa-a84626895fda",
+          "name": "Approved Class",
+          "weight": 12.5
+        },
+        {
+          "id": "c8713a2b-759f-59fc-a23c-e6b8382fd32e",
+          "name": "Approved Government",
+          "weight": 12.5
+        }
+      ],
+      "source": "C.Drawing!G14; Det.Drawing!C7:F7",
+      "items": [
+        {
+          "id": "1e82f17b-c95a-5c30-8aac-14db8493fbf1",
+          "name": "Desain, gambar kerja dan final drawing",
+          "weight": 0.727
+        }
+      ]
+    },
+    {
+      "id": "a9e31f17-2abd-5eb0-8806-88745ad16fdb",
+      "name": "Jasa Pihak Lain",
+      "type": "standard",
+      "stages": [
+        {
+          "id": "b75a80c2-d35c-56ce-ac20-2e7b5e311130",
+          "name": "Realisasi",
+          "weight": 100
+        }
+      ],
+      "source": "D.Jasa Pihak Lain!G13:G18. Asumsi: lembar tidak merinci tahap",
+      "items": [
+        {
+          "id": "5e1454e7-0c8c-5e0c-b85b-de5dac3ac603",
+          "name": "1) Pengawasaan dan Klasifikasi",
+          "weight": 0.436
+        },
+        {
+          "id": "87145f46-ae59-541e-b1bf-4d4f071e5243",
+          "name": "2) Pengurusan Perijinan",
+          "weight": 0.436
+        },
+        {
+          "id": "4e257b3f-1f14-59c2-8ca6-98b898c58648",
+          "name": "3) Familiarisasi",
+          "weight": 0.182
+        },
+        {
+          "id": "23df3dba-d794-5510-82a7-da3d87b3d078",
+          "name": "Asuransi Pembangunan sampai dengan Serah Terima",
+          "weight": 0.85
+        },
+        {
+          "id": "f4731d10-4bab-5d7c-babc-9f7147b7f357",
+          "name": "Jaminan Pemeliharaan",
+          "weight": 0.121
+        }
+      ]
+    }
+  ]
+}

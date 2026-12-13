@@ -9,7 +9,9 @@ import type {
     Group,
     Item,
     Monitoring,
+    Stage,
     Weight,
+    WorkRow,
 } from '@/types/monitoring';
 import { percent } from '@/types/monitoring';
 
@@ -27,6 +29,210 @@ function newId() {
         hex.slice(16, 20),
         hex.slice(20),
     ].join('-');
+}
+
+function sumOfWeights(rows: WorkRow[]) {
+    return rows.reduce((sum, row) => sum + Number(row.weight ?? 0), 0);
+}
+
+/** Left over (positive) or over (negative) against 100%, written out so the status never relies on color. */
+function totalNote(total: number) {
+    const gap = Math.round((100 - total) * 1_000_000) / 1_000_000;
+
+    if (gap === 0) {
+        return 'lengkap';
+    }
+
+    return gap > 0
+        ? `kurang ${percent(gap)}`
+        : `lebih ${percent(Math.abs(gap))}`;
+}
+
+/** Stages of one group: a stage may hold weighted sub-stages, and realization is entered on the lowest level only. */
+function StageTreeEditor({
+    stages,
+    construction,
+    onChange,
+}: {
+    stages: Stage[];
+    construction: boolean;
+    onChange: (stages: Stage[]) => void;
+}) {
+    function patchStage(id: string, patch: Partial<Stage>) {
+        onChange(
+            stages.map((stage) =>
+                stage.id === id ? { ...stage, ...patch } : stage,
+            ),
+        );
+    }
+    function patchChild(parent: Stage, id: string, patch: Partial<WorkRow>) {
+        patchStage(parent.id, {
+            children: parent.children?.map((child) =>
+                child.id === id ? { ...child, ...patch } : child,
+            ),
+        });
+    }
+    function addChild(parent: Stage) {
+        const first = !parent.children?.length;
+
+        patchStage(parent.id, {
+            children: [
+                ...(parent.children ?? []),
+                { id: newId(), name: '', weight: first ? 100 : '' },
+            ],
+        });
+    }
+    function removeChild(parent: Stage, id: string) {
+        const children = (parent.children ?? []).filter(
+            (child) => child.id !== id,
+        );
+
+        patchStage(parent.id, {
+            children: children.length > 0 ? children : undefined,
+        });
+    }
+
+    return (
+        <div className="mt-4 border-t pt-4">
+            <h2>Tahap pengukuran</h2>
+            <p>
+                {construction
+                    ? 'Semua blok dalam kelompok memakai tahap ini.'
+                    : 'Semua item dalam kelompok memakai tahap ini.'}{' '}
+                Tahap bisa dipecah menjadi sub-tahap. Realisasi diisi pada
+                sub-tahap.
+            </p>
+            {stages.map((stage) => (
+                <div key={stage.id} className="my-3 border-b pb-3">
+                    <div className="flex flex-wrap items-end gap-2">
+                        <label className="min-w-36 flex-1">
+                            Nama
+                            <Input
+                                value={stage.name ?? ''}
+                                placeholder="Mis. Owner Approval"
+                                onChange={(e) =>
+                                    patchStage(stage.id, {
+                                        name: e.target.value,
+                                    })
+                                }
+                            />
+                        </label>
+                        <label className="w-32">
+                            Bobot tahap (%)
+                            <Input
+                                type="number"
+                                min="0"
+                                max="100"
+                                step="any"
+                                value={stage.weight ?? ''}
+                                onChange={(e) =>
+                                    patchStage(stage.id, {
+                                        weight: e.target.value,
+                                    })
+                                }
+                            />
+                        </label>
+                        <Button
+                            variant="outline"
+                            className="cursor-pointer max-sm:min-h-11"
+                            aria-label={`Tambah sub-tahap pada ${stage.name || 'tahap ini'}`}
+                            onClick={() => addChild(stage)}
+                        >
+                            + Sub-tahap
+                        </Button>
+                        <Button
+                            aria-label={'Hapus ' + stage.name}
+                            variant="outline"
+                            className="cursor-pointer max-sm:min-h-11 max-sm:min-w-11"
+                            onClick={() =>
+                                onChange(
+                                    stages.filter((s) => s.id !== stage.id),
+                                )
+                            }
+                        >
+                            ×
+                        </Button>
+                    </div>
+                    {stage.children && stage.children.length > 0 && (
+                        <div className="mt-3 ml-3 border-l pl-4">
+                            {stage.children.map((child) => (
+                                <div
+                                    key={child.id}
+                                    className="mb-3 flex flex-wrap items-end gap-2"
+                                >
+                                    <label className="min-w-36 flex-1">
+                                        Nama sub-tahap
+                                        <Input
+                                            value={child.name ?? ''}
+                                            placeholder="Mis. Welding"
+                                            onChange={(e) =>
+                                                patchChild(stage, child.id, {
+                                                    name: e.target.value,
+                                                })
+                                            }
+                                        />
+                                    </label>
+                                    <label className="w-32">
+                                        Bobot di {stage.name || 'tahap'} (%)
+                                        <Input
+                                            type="number"
+                                            min="0"
+                                            max="100"
+                                            step="any"
+                                            value={child.weight ?? ''}
+                                            onChange={(e) =>
+                                                patchChild(stage, child.id, {
+                                                    weight: e.target.value,
+                                                })
+                                            }
+                                        />
+                                    </label>
+                                    <p className="m-0 text-sm text-muted-foreground">
+                                        Bobot efektif{' '}
+                                        {percent(
+                                            (Number(stage.weight ?? 0) *
+                                                Number(child.weight ?? 0)) /
+                                                100,
+                                        )}
+                                    </p>
+                                    <Button
+                                        aria-label={'Hapus ' + child.name}
+                                        variant="outline"
+                                        className="cursor-pointer max-sm:min-h-11 max-sm:min-w-11"
+                                        onClick={() =>
+                                            removeChild(stage, child.id)
+                                        }
+                                    >
+                                        ×
+                                    </Button>
+                                </div>
+                            ))}
+                            <p className="text-sm">
+                                Total sub-tahap{' '}
+                                <strong>
+                                    {percent(sumOfWeights(stage.children))}
+                                </strong>{' '}
+                                · {totalNote(sumOfWeights(stage.children))}
+                            </p>
+                        </div>
+                    )}
+                </div>
+            ))}
+            <p>
+                Total bobot tahap{' '}
+                <strong>{percent(sumOfWeights(stages))}</strong> ·{' '}
+                {totalNote(sumOfWeights(stages))}
+            </p>
+            <Button
+                variant="outline"
+                onClick={() =>
+                    onChange([...stages, { id: newId(), name: '', weight: '' }])
+                }
+            >
+                + Tahap
+            </Button>
+        </div>
+    );
 }
 
 function amount(value: Weight | undefined) {
@@ -341,24 +547,18 @@ export function WbsEditor({
                                 .
                             </p>
                         )}
-                        {(['items', 'stages'] as const).map((key) => (
+                        {(['items'] as const).map((key) => (
                             <div key={key} className="mt-4 border-t pt-4">
                                 <h2>
-                                    {key === 'items'
-                                        ? construction
-                                            ? 'Daftar blok'
-                                            : 'Item pekerjaan'
-                                        : 'Tahap pengukuran'}
+                                    {construction
+                                        ? 'Daftar blok'
+                                        : 'Item pekerjaan'}
                                 </h2>
-                                {(key === 'stages' || !construction) && (
+                                {!construction && (
                                     <p>
-                                        {key === 'items'
-                                            ? hasEstimate
-                                                ? 'Saat baseline terbit, bobot item dihitung dari biaya pada Engineering Estimate.'
-                                                : 'Bobot item terhadap seluruh proyek.'
-                                            : construction
-                                              ? 'Semua blok dalam kelompok memakai tahap ini.'
-                                              : 'Semua item dalam kelompok memakai tahap ini.'}
+                                        {hasEstimate
+                                            ? 'Saat baseline terbit, bobot item dihitung dari biaya pada Engineering Estimate.'
+                                            : 'Bobot item terhadap seluruh proyek.'}
                                     </p>
                                 )}
                                 {group[key].map((row: Item, i) => {
@@ -449,13 +649,9 @@ export function WbsEditor({
                                                         />
                                                     </label>
                                                 )}
-                                            {(key === 'stages' ||
-                                                (!construction &&
-                                                    !hasEstimate)) && (
+                                            {!construction && !hasEstimate && (
                                                 <label className="w-32">
-                                                    {key === 'items'
-                                                        ? 'Bobot dalam proyek (%)'
-                                                        : 'Bobot tahap (%)'}
+                                                    Bobot dalam proyek (%)
                                                     <Input
                                                         type="number"
                                                         min="0"
@@ -564,23 +760,6 @@ export function WbsEditor({
                                         </div>
                                     );
                                 })}
-                                {key === 'stages' && (
-                                    <p>
-                                        Total bobot tahap{' '}
-                                        <strong>
-                                            {percent(
-                                                group.stages.reduce(
-                                                    (sum, stage) =>
-                                                        sum +
-                                                        Number(
-                                                            stage.weight ?? 0,
-                                                        ),
-                                                    0,
-                                                ),
-                                            )}
-                                        </strong>
-                                    </p>
-                                )}
                                 <Button
                                     variant="outline"
                                     onClick={() =>
@@ -596,15 +775,15 @@ export function WbsEditor({
                                         })
                                     }
                                 >
-                                    +{' '}
-                                    {key === 'items'
-                                        ? construction
-                                            ? 'Blok'
-                                            : 'Item'
-                                        : 'Tahap'}
+                                    + {construction ? 'Blok' : 'Item'}
                                 </Button>
                             </div>
                         ))}
+                        <StageTreeEditor
+                            stages={group.stages}
+                            construction={construction}
+                            onChange={(stages) => change({ stages })}
+                        />
                     </section>
                 )}
             </div>

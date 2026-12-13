@@ -146,9 +146,16 @@ export function FormBuilderWorkspace({
                                 : { weight: requestWeight(weight) }),
                         }),
                     ),
-                    stages: group.stages.map((stage) => ({
+                    stages: group.stages.map(({ children, ...stage }) => ({
                         ...stage,
                         weight: requestWeight(stage.weight),
+                        ...(children &&
+                            children.length > 0 && {
+                                children: children.map((child) => ({
+                                    ...child,
+                                    weight: requestWeight(child.weight),
+                                })),
+                            }),
                     })),
                 };
             }),

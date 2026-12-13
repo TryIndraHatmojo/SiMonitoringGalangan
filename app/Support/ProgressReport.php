@@ -26,6 +26,8 @@ class ProgressReport
                 : array_sum(array_column($group['items'], 'weight'));
             $group['contribution'] = null;
             $group['progress'] = null;
+            $leafStages = WorkBreakdown::leafStages($group);
+            $group['leaf_stages'] = $leafStages;
             foreach ($group['items'] as &$item) {
                 $projectWeight = $item['weight'] ?? 0;
                 if (! $construction) {
@@ -36,7 +38,7 @@ class ProgressReport
                 $item['values'] = [];
                 $item['progress'] = null;
                 $active = ! WorkBreakdown::isCancelled($item);
-                foreach ($group['stages'] as $stage) {
+                foreach ($leafStages as $stage) {
                     $expected += (int) $active;
                     $value = $values->get($item['id'])?->get($stage['id']);
                     $item['values'][$stage['id']] = $value;

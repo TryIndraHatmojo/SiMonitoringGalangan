@@ -9,7 +9,8 @@ use Illuminate\Validation\ValidationException;
 /**
  * @phpstan-type Weight int|float|numeric-string|null
  * @phpstan-type WorkRow array{id: string, name: ?string, weight?: Weight, weight_tons?: Weight, group_weight?: Weight, cancelled?: bool}
- * @phpstan-type WorkGroup array{id: string, name: ?string, items: list<WorkRow>, stages: list<WorkRow>, type?: ?string, manual_project_weight?: Weight, project_weight?: Weight}
+ * @phpstan-type WorkStage array{id: string, name: ?string, weight?: Weight, children?: list<WorkRow>}
+ * @phpstan-type WorkGroup array{id: string, name: ?string, items: list<WorkRow>, stages: list<WorkStage>, type?: ?string, manual_project_weight?: Weight, project_weight?: Weight}
  */
 class WorkBreakdown
 {
@@ -63,6 +64,64 @@ class WorkBreakdown
         return (int) round(($weight ?? 0) * self::UNITS_PER_PERCENT);
     }
 
+    /**
+     * Flatten the stage tree into the stages that take realization. A stage without children is a leaf with
+     * its own weight; a child gets an effective weight (parent weight x local weight / 100) that is allocated
+     * in whole units, so the leaves of a group always add up to exactly the weight of their parents.
+     *
+     * @param  WorkGroup  $group
+     * @return list<array{id: string, name: ?string, weight: float, parent_id: ?string, parent_name: ?string, local_weight: ?float}>
+     */
+    public static function leafStages(array $group): array
+    {
+        $leaves = [];
+        foreach ($group['stages'] as $stage) {
+            $children = $stage['children'] ?? [];
+            if ($children === []) {
+                $leaves[] = [
+                    'id' => $stage['id'],
+                    'name' => $stage['name'] ?? null,
+                    'weight' => (float) ($stage['weight'] ?? 0),
+                    'parent_id' => null,
+                    'parent_name' => null,
+                    'local_weight' => null,
+                ];
+
+                continue;
+            }
+
+            $local = array_map(fn (array $child): BigDecimal => BigDecimal::of((string) ($child['weight'] ?? 0)), $children);
+            $total = array_reduce($local, fn (BigDecimal $sum, BigDecimal $weight): BigDecimal => $sum->plus($weight), BigDecimal::zero());
+            $effective = $total->isPositive() ? self::allocate($local, $total, self::units($stage['weight'] ?? null)) : [];
+            foreach ($children as $index => $child) {
+                $leaves[] = [
+                    'id' => $child['id'],
+                    'name' => $child['name'] ?? null,
+                    'weight' => self::percent($effective[$index] ?? 0),
+                    'parent_id' => $stage['id'],
+                    'parent_name' => $stage['name'] ?? null,
+                    'local_weight' => (float) ($child['weight'] ?? 0),
+                ];
+            }
+        }
+
+        return $leaves;
+    }
+
+    /**
+     * @param  WorkGroup  $group
+     * @return array<string, string>
+     */
+    public static function stageLabels(array $group): array
+    {
+        $labels = [];
+        foreach (self::leafStages($group) as $leaf) {
+            $labels[$leaf['id']] = $leaf['parent_name'] === null ? (string) $leaf['name'] : $leaf['parent_name'].' › '.$leaf['name'];
+        }
+
+        return $labels;
+    }
+
     /** @param list<WorkGroup> $groups */
     public static function validateBaseline(array $groups, bool $useManualWeights): void
     {
@@ -70,9 +129,7 @@ class WorkBreakdown
         $hasConstruction = false;
         foreach ($groups as $group) {
             $name = $group['name'];
-            if (array_sum(array_map(self::units(...), array_column($group['stages'], 'weight'))) !== self::FULL_WEIGHT) {
-                throw ValidationException::withMessages(['groups' => 'Total bobot tahap '.$name.' harus 100%.']);
-            }
+            self::validateStages($group);
             $activeItems = array_filter($group['items'], fn (array $item): bool => ! self::isCancelled($item));
             if ($activeItems === []) {
                 throw ValidationException::withMessages(['groups' => 'Kelompok '.$name.' harus punya minimal satu item aktif.']);
@@ -106,6 +163,36 @@ class WorkBreakdown
                     ? 'Total bobot item dan kelompok Konstruksi seluruh proyek harus 100%.'
                     : 'Total bobot item seluruh proyek harus 100%.',
             ]);
+        }
+    }
+
+    /** @param WorkGroup $group */
+    private static function validateStages(array $group): void
+    {
+        $name = $group['name'];
+        if (array_sum(array_map(self::units(...), array_column($group['stages'], 'weight'))) !== self::FULL_WEIGHT) {
+            throw ValidationException::withMessages(['groups' => 'Total bobot tahap '.$name.' harus 100%.']);
+        }
+
+        $ids = [];
+        foreach ($group['stages'] as $stage) {
+            $ids[] = $stage['id'];
+            $children = $stage['children'] ?? [];
+            if ($children === []) {
+                continue;
+            }
+            if (array_sum(array_map(self::units(...), array_column($children, 'weight'))) !== self::FULL_WEIGHT) {
+                throw ValidationException::withMessages(['groups' => 'Total bobot sub-tahap '.($stage['name'] ?? '').' di kelompok '.$name.' harus 100%.']);
+            }
+            foreach ($children as $child) {
+                if (($child['children'] ?? []) !== []) {
+                    throw ValidationException::withMessages(['groups' => 'Sub-tahap '.($child['name'] ?? '').' di kelompok '.$name.' tidak boleh punya sub-tahap lagi.']);
+                }
+                $ids[] = $child['id'];
+            }
+        }
+        if (count($ids) !== count(array_unique($ids))) {
+            throw ValidationException::withMessages(['groups' => 'Id tahap di kelompok '.$name.' harus unik.']);
         }
     }
 

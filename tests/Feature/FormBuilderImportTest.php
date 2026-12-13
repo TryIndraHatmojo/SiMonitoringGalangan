@@ -45,8 +45,8 @@ class FormBuilderImportTest extends TestCase
 
         $this->preview($project, $file)->assertOk()
             ->assertJsonCount(9, 'groups')
-            ->assertJsonPath('groups.0', ['name' => 'Design & Approval Drawing', 'item_count' => 4, 'stage_count' => 2])
-            ->assertJsonPath('groups.2', ['name' => 'Hull Construction', 'item_count' => 12, 'stage_count' => 3, 'type' => 'construction', 'cost_count' => 7])
+            ->assertJsonPath('groups.0', ['name' => 'Design & Approval Drawing', 'item_count' => 4, 'stage_count' => 2, 'stage_group_count' => 0])
+            ->assertJsonPath('groups.2', ['name' => 'Hull Construction', 'item_count' => 12, 'stage_count' => 3, 'stage_group_count' => 0, 'type' => 'construction', 'cost_count' => 7])
             ->assertJsonPath('item_count', 309)
             ->assertJsonPath('exchange_rate_idr_per_usd', '13138')
             ->assertJsonPath('exchange_rate_date', null)
@@ -72,8 +72,8 @@ class FormBuilderImportTest extends TestCase
         $preview = $this->preview($project, $file)->assertOk()
             ->assertJsonPath('item_count', 4)
             ->assertJsonPath('groups', [
-                ['name' => 'Perpipaan', 'item_count' => 3, 'stage_count' => 0],
-                ['name' => 'Listrik', 'item_count' => 1, 'stage_count' => 0],
+                ['name' => 'Perpipaan', 'item_count' => 3, 'stage_count' => 0, 'stage_group_count' => 0],
+                ['name' => 'Listrik', 'item_count' => 1, 'stage_count' => 0, 'stage_group_count' => 0],
             ])
             ->assertJsonPath('exchange_rate_idr_per_usd', '20')
             ->assertJsonPath('exchange_rate_date', '2024-01-01')
@@ -249,8 +249,8 @@ class FormBuilderImportTest extends TestCase
         $preview = $this->preview($project, $file)->assertOk()
             ->assertJsonPath('item_count', 3)
             ->assertJsonPath('groups', [
-                ['name' => 'Konstruksi Lambung', 'item_count' => 2, 'stage_count' => 0, 'type' => 'construction', 'cost_count' => 2],
-                ['name' => 'Desain', 'item_count' => 1, 'stage_count' => 0],
+                ['name' => 'Konstruksi Lambung', 'item_count' => 2, 'stage_count' => 0, 'stage_group_count' => 0, 'type' => 'construction', 'cost_count' => 2],
+                ['name' => 'Desain', 'item_count' => 1, 'stage_count' => 0, 'stage_group_count' => 0],
             ]);
         $this->applyImport($project, $file, $preview->json('preview_token'))->assertSessionHasNoErrors();
 
@@ -302,7 +302,7 @@ class FormBuilderImportTest extends TestCase
         );
 
         $preview = $this->preview($project, $file)->assertOk()
-            ->assertJsonPath('groups', [['name' => 'Kelistrikan', 'item_count' => 1, 'stage_count' => 0]]);
+            ->assertJsonPath('groups', [['name' => 'Kelistrikan', 'item_count' => 1, 'stage_count' => 0, 'stage_group_count' => 0]]);
         $this->applyImport($project, $file, $preview->json('preview_token'))->assertSessionHasNoErrors();
 
         $this->assertDatabaseHas('engineering_estimate_lines', ['description' => 'Kabel', 'source_reference' => 'Item Pekerjaan!B9:I9']);
@@ -356,6 +356,65 @@ class FormBuilderImportTest extends TestCase
 
         $this->preview($project, $file)->assertUnprocessable()
             ->assertJsonPath('errors.file.0', 'Total bobot tahap kelompok “Desain” pada lembar Tahap Pekerjaan harus 100%.');
+    }
+
+    public function test_import_builds_sub_stages_from_the_parent_column_and_allows_publishing(): void
+    {
+        $project = $this->createProject();
+        $file = $this->workbook(
+            ['B9' => 'Perpipaan', 'D9' => 'Pipa', 'G9' => 10, 'H9' => 'Total (lump sum)'],
+            stages: [
+                'B9' => 'Perpipaan', 'C9' => 'Fabrication', 'D9' => 60,
+                'B10' => 'Perpipaan', 'C10' => 'Fit up', 'D10' => 40, 'E10' => 'Fabrication',
+                'B11' => 'Perpipaan', 'C11' => 'Installation', 'D11' => 40,
+                'B12' => 'Perpipaan', 'C12' => 'Welding', 'D12' => 60, 'E12' => 'Fabrication',
+            ],
+        );
+
+        $preview = $this->preview($project, $file)->assertOk()
+            ->assertJsonPath('groups.0.stage_count', 3)
+            ->assertJsonPath('groups.0.stage_group_count', 1);
+        $this->applyImport($project, $file, $preview->json('preview_token'))->assertSessionHasNoErrors();
+
+        $groups = json_decode(DB::table('projects')->where('id', $project)->value('draft'), true, flags: JSON_THROW_ON_ERROR);
+        $this->assertSame(['Fabrication', 'Installation'], array_column($groups[0]['stages'], 'name'));
+        $this->assertSame(['Fit up', 'Welding'], array_column($groups[0]['stages'][0]['children'], 'name'));
+        $this->assertEquals([40, 60], array_column($groups[0]['stages'][0]['children'], 'weight'));
+        $this->assertArrayNotHasKey('children', $groups[0]['stages'][1]);
+        $this->put(route('projects.formBuilder.update', $project), ['groups' => $groups, 'publish' => true])
+            ->assertSessionHasNoErrors();
+    }
+
+    public function test_import_rejects_a_sub_stage_whose_parent_is_unknown_or_itself_a_sub_stage(): void
+    {
+        $project = $this->createProject();
+        $file = $this->workbook(
+            ['B9' => 'Desain', 'D9' => 'Gambar', 'G9' => 10, 'H9' => 'Total (lump sum)'],
+            stages: [
+                'B9' => 'Desain', 'C9' => 'Gambar', 'D9' => 100,
+                'B10' => 'Desain', 'C10' => 'Revisi', 'D10' => 100, 'E10' => 'Tidak ada',
+                'B11' => 'Desain', 'C11' => 'Detail', 'D11' => 100, 'E11' => 'Revisi',
+            ],
+        );
+
+        $this->preview($project, $file)->assertUnprocessable()
+            ->assertJsonValidationErrors(['stages.E10', 'stages.E11']);
+    }
+
+    public function test_import_requires_sub_stage_weights_of_a_parent_to_total_one_hundred(): void
+    {
+        $project = $this->createProject();
+        $file = $this->workbook(
+            ['B9' => 'Desain', 'D9' => 'Gambar', 'G9' => 10, 'H9' => 'Total (lump sum)'],
+            stages: [
+                'B9' => 'Desain', 'C9' => 'Gambar', 'D9' => 100,
+                'B10' => 'Desain', 'C10' => 'Sketsa', 'D10' => 40, 'E10' => 'Gambar',
+                'B11' => 'Desain', 'C11' => 'Final', 'D11' => 50, 'E11' => 'Gambar',
+            ],
+        );
+
+        $this->preview($project, $file)->assertUnprocessable()
+            ->assertJsonPath('errors.file.0', 'Total bobot sub-tahap “Gambar” di kelompok “Desain” pada lembar Tahap Pekerjaan harus 100%.');
     }
 
     private function createProject(?User $owner = null): int
